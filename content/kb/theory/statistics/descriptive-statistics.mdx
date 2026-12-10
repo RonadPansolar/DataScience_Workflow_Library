@@ -1,0 +1,89 @@
+---
+id: descriptive-statistics
+title: 기술 통계
+type: theory
+description: 평균·중앙값·표준편차·사분위수로 데이터의 중심과 퍼짐을 몇 개의 숫자로 요약합니다
+status: published
+level: beginner
+domain: statistics
+prerequisites:
+  - data-types
+sources:
+  - title: NIST/SEMATECH e-Handbook — Measures of Location
+    url: https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm
+  - title: NIST/SEMATECH e-Handbook — Measures of Scale
+    url: https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm
+  - title: pandas 문서 — DataFrame.describe
+    url: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html
+tags:
+  - 기술 통계
+  - EDA
+aliases:
+  - descriptive statistics
+  - 요약 통계
+  - summary statistics
+  - 대표값
+  - 산포도
+  - 사분위수
+created: 2026-12-10
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+**기술 통계**는 데이터를 몇 개의 숫자로 요약합니다. **중심**(평균, 중앙값, 최빈값)과 **퍼짐**(표준편차, 사분위범위 IQR, 범위)을 함께 봐야 합니다. 평균은 극단값에 끌려가지만 중앙값은 거의 움직이지 않으므로, 두 값이 크게 다르면 분포가 한쪽으로 치우쳤거나 이상치가 있다는 신호입니다. pandas에서는 `df.describe()` 한 줄로 개수, 평균, 표준편차, 최솟값, 사분위수, 최댓값을 얻습니다.
+
+</Block>
+
+## 왜 필요한가
+
+행이 수백, 수천 개인 표를 눈으로 훑어서는 아무것도 알 수 없습니다. 기술 통계는 "보통 어느 정도인가"와 "얼마나 들쭉날쭉한가"를 숫자로 보여 줘서, 그래프를 그리기 전에 이상한 열을 빠르게 골라내게 해 줍니다.
+
+실습 데이터에서 `describe()`를 실행하면 age의 평균은 41.7세인데 중앙값은 38세, 표준편차는 63.1이고 최댓값은 999입니다. 사람 나이의 표준편차가 60을 넘을 수는 없으니, 입력 오류가 섞였다는 것을 그래프 없이도 알 수 있습니다.
+
+## 원리
+
+<Block id="formula">
+
+표본 평균과 표본 표준편차($n$은 값의 개수):
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,
+\qquad
+s = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2}
+$$
+
+사분위범위는 가운데 50%가 퍼진 폭입니다($Q_1$은 25% 지점, $Q_3$은 75% 지점):
+
+$$
+\mathrm{IQR} = Q_3 - Q_1
+$$
+
+</Block>
+
+pandas의 `std()`는 기본으로 $n-1$로 나누는 표본 표준편차를 계산합니다(`ddof=1`). NumPy의 `np.std()`는 기본이 $n$으로 나누므로 두 결과가 조금 다를 수 있습니다.
+
+## 방법 비교
+
+<Block id="compare">
+
+| 대표값 | 계산 | 극단값 영향 | 잘 맞는 경우 |
+| --- | --- | --- | --- |
+| 평균 | 모두 더해 개수로 나눔 | 크게 받음 | 대칭에 가까운 수치형 분포 |
+| 중앙값 | 정렬했을 때 가운데 값 | 거의 없음 | 치우친 분포, 소득·결제액 |
+| 최빈값 | 가장 많이 나온 값 | 없음 | 범주형 변수 |
+
+| 퍼짐 | 계산 | 극단값 영향 | 함께 쓰는 대표값 |
+| --- | --- | --- | --- |
+| 표준편차 | 평균에서 떨어진 정도의 제곱 평균의 제곱근 | 크게 받음 | 평균 |
+| 사분위범위(IQR) | $Q_3 - Q_1$ | 거의 없음 | 중앙값 |
+| 범위 | 최댓값 − 최솟값 | 가장 크게 받음 | 참고용 |
+
+</Block>
+
+## 주의점
+
+- **`describe()`는 기본으로 수치형 열만 요약합니다.** 범주형 열은 `include` 옵션이나 `value_counts()`로 따로 봅니다.
+- **0/1 변수의 평균은 비율입니다.** 실습 데이터에서 churned의 평균 0.39는 이탈률 약 39%를 뜻합니다.
+- **숫자 요약만 믿지 마세요.** 요약 통계가 같아도 분포 모양은 전혀 다를 수 있습니다. 반드시 그래프로 확인합니다. [[exploratory-data-analysis]]

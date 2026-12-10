@@ -1,0 +1,31 @@
+---
+id: term-outlier
+title: 이상치
+type: term
+description: 다른 값들과 동떨어진 값. 입력 오류일 수도, 진짜 극단값일 수도 있음
+status: published
+term_en: outlier
+theory: outlier-detection
+tags:
+  - 이상치
+aliases:
+  - 이상값
+  - 극단값
+  - 아웃라이어
+created: 2026-12-10
+---
+
+<Block id="definition">
+
+**이상치**는 다른 값들의 일반적인 범위에서 크게 벗어난 값입니다. 입력 오류일 수도 있고 실제로 드문 값일 수도 있으므로, 찾은 뒤 원인을 확인하고 처리 방법을 정합니다.
+
+</Block>
+
+## 예시
+
+- 나이 999 → 입력 오류
+- 누적 결제액이 다른 고객의 열 배인 고객 → 진짜 우수 고객일 수 있음
+
+## 자세히
+
+찾는 기준(IQR, Z 점수, 규칙)과 처리 방법은 [[outlier-detection]]에, 코드는 [[pandas-outlier-iqr]]에 있습니다.

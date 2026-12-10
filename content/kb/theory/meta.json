@@ -1,0 +1,5 @@
+{
+  "title": "이론",
+  "icon": "BookOpen",
+  "pages": ["business", "statistics", "preprocessing", "visualization"]
+}

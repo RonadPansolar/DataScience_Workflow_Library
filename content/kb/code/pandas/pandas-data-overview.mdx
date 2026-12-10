@@ -1,0 +1,89 @@
+---
+id: pandas-data-overview
+title: 데이터 구조 한눈에 보기
+type: code
+description: shape·columns·info()로 행·열 수, 자료형, 결측 개수를 한 번에 확인합니다
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-data-overview.ipynb#overview-info
+browser_runnable: true
+theories:
+  - data-types
+  - tidy-data
+tags:
+  - pandas
+  - 자료형
+  - 데이터 구조
+aliases:
+  - df.info
+  - info()
+  - df.shape
+  - 데이터 개요
+created: 2026-12-10
+---
+
+## 목적
+
+데이터를 불러온 직후 "몇 행 몇 열인지, 열마다 어떤 자료형인지, 빈 값이 얼마나 있는지"를 한 번에 확인합니다. 데이터 기술 보고서의 뼈대가 되는 정보입니다.
+
+## 언제 쓰나
+
+- 데이터를 처음 불러왔을 때
+- 숫자여야 할 열이 문자열로 읽혔는지 확인할 때
+- 전처리 전후로 행 수와 결측 개수가 어떻게 바뀌었는지 비교할 때
+
+## 코드
+
+`shape`와 `columns`로 크기와 열 이름을 봅니다.
+
+<NotebookCell src="notebooks/pandas/pandas-data-overview.ipynb#overview-shape" />
+
+`info()` 한 번이면 열 이름, 결측이 아닌 값의 개수(Non-Null Count), 자료형(Dtype)이 모두 나옵니다.
+
+<Block id="code">
+
+<NotebookCell src="notebooks/pandas/pandas-data-overview.ipynb#overview-info" />
+
+</Block>
+
+## 입력·출력 예시
+
+위 결과에서 읽어 낼 수 있는 것을 정리하면 이렇습니다.
+
+<Block id="output">
+
+| 관찰 | 뜻 |
+| --- | --- |
+| 511 entries | 행이 511개. 고객 수(500명)와 다르면 중복을 의심 |
+| age 477 non-null, `float64` | 결측 34개. 결측 때문에 정수가 아니라 실수로 읽힘 |
+| region 493 non-null | 결측 18개 |
+| monthly_fee `str` | 숫자여야 하는데 문자열. "9,900"처럼 쉼표가 들어 있음 |
+| signup_date, last_login `str` | 날짜인데 문자열. 날짜 계산을 하려면 바꿔야 함 |
+
+</Block>
+
+### 문자열을 숫자로 바꾸다 나는 에러
+
+monthly_fee를 바로 정수로 바꾸려고 하면 쉼표 때문에 에러가 납니다.
+
+<NotebookCell src="notebooks/pandas/pandas-data-overview.ipynb#astype-error" />
+
+쉼표를 지운 뒤 바꾸면 됩니다. 자세한 내용은 [[pandas-valueerror-astype-comma-number]]를 보세요.
+
+<NotebookCell src="notebooks/pandas/pandas-data-overview.ipynb#astype-fixed" />
+
+## 파라미터
+
+| 코드 | 결과 | 설명 |
+| --- | --- | --- |
+| `df.shape` | `(행 수, 열 수)` | 괄호 없이 씁니다(속성) |
+| `df.columns.tolist()` | 열 이름 목록 | 열 이름의 철자와 공백을 확인할 때 |
+| `df.dtypes` | 열별 자료형 | `info()`보다 짧게 자료형만 볼 때 |
+| `df.info(show_counts=True)` | 요약 표 | 열이 많아도 결측이 아닌 값의 개수를 표시 |
+| `df.info(memory_usage='deep')` | 요약 표 | 문자열 열까지 포함해 메모리 사용량을 정확히 계산 |
+
+## 버전 메모
+
+- pandas 3.0부터 `info()`의 첫 줄이 `<class 'pandas.DataFrame'>`로 짧아졌고, 문자열 열의 자료형이 `str`로 표시됩니다. pandas 2.x에서는 각각 `pandas.core.frame.DataFrame`, `object`로 나옵니다.

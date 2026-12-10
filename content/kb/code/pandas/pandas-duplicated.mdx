@@ -1,0 +1,74 @@
+---
+id: pandas-duplicated
+title: 중복 행 찾기
+type: code
+description: duplicated()로 완전히 같은 행과 키만 겹치는 행을 구분해 찾습니다
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-duplicated.ipynb#dup-exact
+browser_runnable: true
+theories:
+  - duplicate-records
+tags:
+  - pandas
+  - 중복
+  - 데이터 품질
+aliases:
+  - duplicated
+  - drop_duplicates
+  - 중복 찾기
+created: 2026-12-10
+---
+
+## 목적
+
+모든 열이 같은 **완전 중복**과, 고객 번호 같은 키만 겹치는 **키 중복**을 나눠 찾습니다. 둘은 처리 방법이 다르기 때문에 따로 세어야 합니다.
+
+## 언제 쓰나
+
+- 데이터 품질 검증에서 유일성을 확인할 때
+- 여러 파일을 합친 뒤 같은 행이 두 번 들어가지 않았는지 볼 때
+- "행 하나 = 고객 한 명" 같은 규칙이 지켜지는지 확인할 때
+
+## 코드
+
+<Block id="code">
+
+<NotebookCell src="notebooks/pandas/pandas-duplicated.ipynb#dup-exact" />
+
+</Block>
+
+`df.duplicated().sum()`은 두 번째로 나온 행부터 셉니다. 짝을 모두 보려고 `keep=False`로 골라 고객 번호 순으로 정렬했습니다.
+
+## 입력·출력 예시
+
+키 중복은 "키는 같지만 완전 중복은 아닌 행"으로 찾습니다. 아래 세 고객은 마지막 접속일이 서로 달라서 어느 행이 맞는지 판단이 필요합니다.
+
+<Block id="output">
+
+<NotebookCell src="notebooks/pandas/pandas-duplicated.ipynb#dup-key" />
+
+</Block>
+
+## 파라미터
+
+| 파라미터 | 기본값 | 설명 |
+| --- | --- | --- |
+| `subset` | 모든 열 | 중복을 판단할 열 목록. 예: `subset=['customer_id']` |
+| `keep` | `'first'` | `'first'`: 첫 행은 표시하지 않음, `'last'`: 마지막 행은 표시하지 않음, `False`: 중복된 행을 모두 표시 |
+
+지울 때는 같은 파라미터로 `drop_duplicates()`를 씁니다. 지우기 전후의 행 수를 꼭 기록하세요.
+
+```python
+before = len(df)
+df = df.drop_duplicates()                       # 완전 중복 제거
+df = (df.sort_values('last_login')
+        .drop_duplicates('customer_id', keep='last'))  # 키 중복은 최신 기록만
+print(f'{before}행 → {len(df)}행')
+```
+
+## 버전 메모
+
+- `duplicated()`와 `drop_duplicates()`의 동작은 pandas 2.x와 3.x에서 같습니다.

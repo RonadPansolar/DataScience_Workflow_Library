@@ -1,0 +1,76 @@
+---
+id: pandas-outlier-iqr
+title: IQR로 이상치 찾기
+type: code
+description: 사분위범위(IQR) 경계로 튀는 값을 찾고, 있을 수 없는 값은 규칙으로 따로 셉니다
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-outlier-iqr.ipynb#iqr-function
+browser_runnable: true
+theories:
+  - outlier-detection
+  - descriptive-statistics
+tags:
+  - pandas
+  - 이상치
+  - matplotlib
+aliases:
+  - IQR
+  - 사분위범위
+  - quantile
+  - 이상치 코드
+created: 2026-12-10
+---
+
+## 목적
+
+IQR 규칙으로 이상치 후보를 찾고, 상자 그림으로 확인합니다. 통계 기준으로는 잡히지 않는 "있을 수 없는 값"은 도메인 규칙으로 따로 셉니다.
+
+## 언제 쓰나
+
+- 데이터 품질 검증에서 튀는 값을 찾을 때
+- 기술 통계에서 평균과 중앙값이 크게 다른 열을 발견했을 때
+
+## 코드
+
+경계 계산을 함수로 만들어 두면 열마다 다시 쓸 수 있습니다.
+
+<Block id="code">
+
+<NotebookCell src="notebooks/pandas/pandas-outlier-iqr.ipynb#iqr-function" />
+
+</Block>
+
+하한이 음수(−188,300원)로 나온 것은 결제액 분포가 오른쪽으로 길게 치우쳤기 때문입니다. 이런 열은 상한만 의미가 있습니다. 상한을 넘은 7건 가운데 위의 네 건은 나머지보다 훨씬 커서 입력 오류인지 확인이 필요하고, 아래 세 건(57만 원에서 63만 원 사이)은 모두 premium 요금제라 오래 이용한 고객의 정상적인 값일 수 있습니다.
+
+## 입력·출력 예시
+
+상자 그림에서 수염 밖의 점이 IQR 규칙의 이상치 후보입니다. 빨간 점선이 위에서 계산한 상한입니다.
+
+<Block id="output">
+
+<NotebookCell src="notebooks/pandas/pandas-outlier-iqr.ipynb#iqr-boxplot" />
+
+</Block>
+
+### 규칙으로 찾는 오류
+
+나이 999나 가입일보다 이른 마지막 접속일은 통계 기준이 아니라 "있을 수 없다"는 규칙으로 찾습니다.
+
+<NotebookCell src="notebooks/pandas/pandas-outlier-iqr.ipynb#rule-check" />
+
+## 파라미터
+
+| 코드 | 기본값 | 설명 |
+| --- | --- | --- |
+| `iqr_bounds(s, k=1.5)` | `k=1.5` | 경계 계수. 3이면 아주 먼 값만 잡음 |
+| `s.quantile([0.25, 0.75])` | | 1사분위수와 3사분위수 |
+| `s.between(1, 120)` | 양 끝 포함 | 범위 안에 있으면 `True` |
+| `ax.boxplot(..., orientation='horizontal')` | 세로 | 가로 상자 그림 |
+
+## 버전 메모
+
+- matplotlib 3.11부터 `boxplot()`의 `vert=False`는 사용 중단 예고(deprecated) 경고가 납니다. 대신 `orientation='horizontal'`을 씁니다.
+- 한글 그래프 설정은 [[matplotlib-distribution-plots]]의 첫 셀을 참고하세요.

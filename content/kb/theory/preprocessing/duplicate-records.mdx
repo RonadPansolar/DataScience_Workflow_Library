@@ -1,0 +1,76 @@
+---
+id: duplicate-records
+title: 중복 레코드
+type: theory
+description: 완전히 같은 행과 키만 겹치는 행을 구분해 찾고, 어느 행을 남길지 기준을 정합니다
+status: published
+level: beginner
+domain: preprocessing
+prerequisites:
+  - tidy-data
+  - data-quality-dimensions
+sources:
+  - title: pandas 문서 — DataFrame.duplicated
+    url: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html
+  - title: pandas 문서 — DataFrame.drop_duplicates
+    url: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html
+  - title: Wikipedia — Record linkage
+    url: https://en.wikipedia.org/wiki/Record_linkage
+tags:
+  - 중복
+  - 데이터 품질
+  - 전처리
+aliases:
+  - 중복 데이터
+  - duplicates
+  - 중복 제거
+  - deduplication
+created: 2026-12-10
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+**중복**은 같은 대상이 표에 두 번 이상 들어간 것입니다. 모든 열이 같은 **완전 중복**은 보통 수집·병합 과정의 실수라서 하나만 남기면 됩니다. 키(예: 고객 번호)만 같고 다른 열이 다른 **키 중복**은 어느 행이 맞는지 판단해야 합니다. 최신 기록을 남길지, 합칠지, 원천 시스템에 확인할지 기준을 정하고 기록하세요. 중복을 그대로 두면 개수와 합계가 부풀고, 같은 대상이 학습 데이터와 평가 데이터에 나뉘어 들어가 성능이 실제보다 좋게 나옵니다.
+
+</Block>
+
+## 왜 필요한가
+
+타이디 데이터에서 "행 하나 = 관측 하나"라는 규칙이 깨진 상태가 중복입니다. 고객 수를 세면 실제보다 많이 나오고, 같은 고객의 기록이 두 번 반영되어 평균과 비율이 틀어집니다. 특히 모델링에서는 똑같은 행이 학습용과 평가용에 하나씩 들어가면 모델이 "답을 미리 본" 셈이 되어 평가 점수를 믿을 수 없게 됩니다.
+
+## 원리
+
+중복을 찾는 기준은 **무엇을 같은 대상으로 볼 것인가**에 달려 있습니다. 그 기준이 되는 열의 묶음을 키라고 합니다.
+
+- 모든 열을 키로 보면 완전 중복을 찾습니다: `df.duplicated()`
+- 고객 번호만 키로 보면 같은 고객의 여러 행을 찾습니다: `df.duplicated(subset=['customer_id'])`
+- 표기가 다른 같은 값(공백, 대소문자, "서울시"와 "서울")은 먼저 표기를 통일해야 중복으로 잡힙니다.
+
+`duplicated()`는 기본으로 **첫 행은 빼고 두 번째부터** 표시합니다(`keep='first'`). 중복된 행을 짝지어 모두 보려면 `keep=False`를 씁니다.
+
+## 방법 비교
+
+<Block id="compare">
+
+| 종류 | 찾는 코드 | 처리 | 실습 데이터 |
+| --- | --- | --- | --- |
+| 완전 중복 | `df.duplicated()` | `drop_duplicates()`로 하나만 남김 | 8건 |
+| 키 중복 | `df.duplicated(subset=[키], keep=False)` | 기준을 정해 한 행만 남기거나 합침 | 고객 3명(C0071, C0240, C0248) |
+| 표기만 다른 중복 | 표기를 통일한 뒤 다시 검사 | 공백·대소문자·별칭을 정리 | 지역 이름 표기 혼용 |
+
+</Block>
+
+키 중복에서 한 행을 고르는 흔한 기준은 다음과 같습니다.
+
+| 기준 | 코드 예 |
+| --- | --- |
+| 가장 최근 기록 | `df.sort_values('last_login').drop_duplicates('customer_id', keep='last')` |
+| 가장 완전한 기록 | 결측 개수가 적은 행을 남김 |
+| 합치기 | `groupby('customer_id').agg(...)`로 열마다 규칙을 정해 합침 |
+
+## 주의점
+
+- **지우기 전에 원인을 보세요.** 완전 중복이 많다면 데이터를 내려받거나 합치는 과정에 문제가 있을 수 있습니다. 원인을 고치지 않으면 다음에 받은 데이터에도 같은 중복이 생깁니다.
+- **지우기 전후의 행 수를 기록하세요.** 데이터 정제 보고서에 "511행 → 500행"처럼 남깁니다.

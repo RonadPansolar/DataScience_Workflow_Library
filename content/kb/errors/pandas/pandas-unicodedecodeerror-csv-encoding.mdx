@@ -1,0 +1,79 @@
+---
+id: pandas-unicodedecodeerror-csv-encoding
+title: 한글 CSV를 읽을 때 UnicodeDecodeError
+type: error
+description: 엑셀에서 저장한 CP949 한글 CSV를 기본 설정(UTF-8)으로 읽을 때 나는 에러와 해결
+status: published
+level: beginner
+library: pandas
+error_type: UnicodeDecodeError
+error_message: "'utf-8' codec can't decode byte 0xb1 in position 123: invalid start byte"
+environment: Python 3.13, pandas 3.0.5, Jupyter 커널(ipykernel 7.4)
+occurred: 2026-12-10
+resolved: true
+steps:
+  - du-collect-initial-data
+code:
+  - pandas-read-csv
+tags:
+  - pandas
+  - 인코딩
+  - 데이터 수집
+aliases:
+  - utf-8 codec can't decode
+  - 인코딩 에러
+  - cp949
+  - euc-kr
+  - 한글 CSV 깨짐
+created: 2026-12-10
+---
+
+## 증상
+
+엑셀에서 저장한 한글 CSV를 `pd.read_csv()`로 읽자 바로 에러가 났습니다.
+
+```text
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb1 in position 123: invalid start byte
+```
+
+<NotebookCell src="notebooks/pandas/pandas-read-csv.ipynb#read-cp949-error" hideCode />
+
+## 환경
+
+- Python 3.13, pandas 3.0.5
+- 파일: `notebooks/data/customers_cp949.csv` (같은 데이터를 CP949로 저장한 사본)
+- 운영체제와 상관없이 일어납니다. 엑셀(한국어 윈도우)에서 "CSV(쉼표로 분리)"로 저장한 파일에서 흔합니다.
+
+## 원인
+
+파일과 프로그램이 글자를 바이트로 바꾸는 규칙(인코딩)이 서로 다릅니다.
+
+- `read_csv()`는 기본으로 파일을 **UTF-8**로 해석합니다.
+- 이 파일은 한국어 윈도우의 기본 인코딩인 **CP949**(EUC-KR을 확장한 방식)로 저장되어 있습니다.
+- 에러가 가리킨 위치 123(0부터 셉니다)의 바이트 `0xb1`은 첫 번째 고객의 지역 "광주"에서 "광"을 CP949로 저장한 첫 바이트입니다. 그 앞까지는 영어와 숫자뿐이라 문제없이 읽히다가, 처음 나온 한글에서 멈춘 것입니다. UTF-8 규칙에서는 이 바이트로 글자가 시작될 수 없어서 `invalid start byte` 에러가 납니다.
+
+## 해결
+
+<Block id="fix">
+
+파일의 인코딩을 `encoding`으로 알려 줍니다.
+
+```python
+df = pd.read_csv('customers_cp949.csv', encoding='cp949')
+```
+
+인코딩을 모를 때는 이 순서로 시도해 보세요.
+
+| 시도 | 맞는 경우 |
+| --- | --- |
+| `encoding='utf-8'` (기본) | 대부분의 시스템이 내보낸 파일 |
+| `encoding='utf-8-sig'` | 엑셀의 "CSV UTF-8"로 저장한 파일. 첫 열 이름에 보이지 않는 문자(BOM)가 붙는 것을 막음 |
+| `encoding='cp949'` | 엑셀의 "CSV(쉼표로 분리)"로 저장한 한글 파일 |
+
+</Block>
+
+## 재발 방지
+
+- **수집 보고서에 파일 인코딩을 적으세요.** 다음에 같은 출처에서 받을 때 바로 맞는 옵션을 쓸 수 있습니다.
+- **저장은 UTF-8로 통일하세요.** 결과 파일을 엑셀로도 열어야 한다면 `df.to_csv('파일.csv', index=False, encoding='utf-8-sig')`로 저장하면 엑셀에서도 한글이 깨지지 않습니다.
+- **원본은 고치지 마세요.** 인코딩을 바꿔 다시 저장한 파일은 원본과 따로 둡니다.

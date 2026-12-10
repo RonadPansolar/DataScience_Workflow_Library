@@ -1,0 +1,85 @@
+/**
+ * 템플릿으로 새 페이지를 만듭니다. (정책: 작성·검수 워크플로 1단계)
+ *
+ *   pnpm new <유형> <id> [하위 폴더]
+ *
+ *   pnpm new theory feature-scaling preprocessing   → content/kb/theory/preprocessing/feature-scaling.mdx
+ *   pnpm new code sklearn-train-test-split          → content/kb/code/sklearn/sklearn-train-test-split.mdx
+ *   pnpm new error pandas-settingwithcopy-chained   → content/kb/errors/pandas/…
+ *   pnpm new term term-overfitting                  → content/kb/glossary/term-overfitting.mdx
+ *
+ * 새 페이지는 status: draft로 시작합니다. 내용을 채운 뒤 pnpm index로 검사하세요.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { ID_PATTERN, PHASES, PHASE_INFO, THEORY_DOMAINS, TYPE_FOLDER, type Phase } from '../lib/kb-schema';
+
+type Kind = keyof typeof TYPE_FOLDER;
+const KINDS = Object.keys(TYPE_FOLDER) as Kind[];
+
+const [kindArg, id, subArg] = process.argv.slice(2);
+
+function fail(msg: string): never {
+  console.error(`✖ ${msg}`);
+  console.error('  사용법: pnpm new <step|theory|code|error|term|guide> <id> [하위 폴더]');
+  process.exit(1);
+}
+
+if (!kindArg || !id) fail('유형과 id를 적어 주세요.');
+if (!KINDS.includes(kindArg as Kind)) fail(`알 수 없는 유형 "${kindArg}"`);
+const kind = kindArg as Kind;
+if (!ID_PATTERN.test(id)) fail(`id "${id}"는 영문 소문자, 숫자, 하이픈만 쓸 수 있습니다.`);
+
+const kbRoot = path.join(process.cwd(), 'content', 'kb');
+
+// 전체에서 id가 유일한지 확인
+function walk(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const full = path.join(dir, d.name);
+    return d.isDirectory() ? walk(full) : d.name.endsWith('.mdx') ? [full] : [];
+  });
+}
+const clash = walk(kbRoot).find((f) => path.basename(f, '.mdx') === id);
+if (clash) fail(`id "${id}"는 이미 있습니다: ${path.relative(process.cwd(), clash)}`);
+
+// 하위 폴더 결정
+let sub = subArg ?? '';
+let phase: Phase | undefined;
+if (kind === 'step') {
+  const code = id.split('-')[0] as Phase;
+  if (!PHASES.includes(code)) fail(`작업 단계 id는 ${PHASES.join('|')}- 로 시작해야 합니다.`);
+  phase = code;
+  sub = PHASE_INFO[code].folder;
+} else if (kind === 'theory') {
+  sub = sub || 'statistics';
+  if (!(THEORY_DOMAINS as readonly string[]).includes(sub)) fail(`이론 하위 폴더는 ${THEORY_DOMAINS.join(', ')} 중 하나입니다.`);
+} else if (kind === 'code' || kind === 'error') {
+  sub = sub || id.split('-')[0];
+} else if (kind === 'term' && !id.startsWith('term-')) {
+  fail('용어 id는 term- 으로 시작합니다.');
+} else if (kind === 'guide' && !id.startsWith('guide-')) {
+  fail('튜토리얼 id는 guide- 로 시작합니다.');
+}
+
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; // 이 컴퓨터 시간대 기준
+let body = fs
+  .readFileSync(path.join(process.cwd(), 'templates', `${kind}.mdx`), 'utf8')
+  .replaceAll('{{id}}', id)
+  .replaceAll('{{date}}', today);
+
+if (phase) body = body.replace(/^phase: .*$/m, `phase: ${phase}`);
+if (kind === 'theory') body = body.replace(/^domain: .*$/m, `domain: ${sub}`);
+if (kind === 'code' || kind === 'error') body = body.replace(/^library: .*$/m, `library: ${sub}`);
+
+const dir = path.join(kbRoot, TYPE_FOLDER[kind], sub);
+const file = path.join(dir, `${id}.mdx`);
+fs.mkdirSync(dir, { recursive: true });
+fs.writeFileSync(file, body);
+
+console.log(`✔ 만들었습니다: ${path.relative(process.cwd(), file)}`);
+if (sub && !fs.existsSync(path.join(dir, 'meta.json'))) {
+  console.log(`  새 폴더입니다. 화면의 폴더 제목을 정하려면 ${path.relative(process.cwd(), dir)}/meta.json 을 만드세요.`);
+}
+console.log('  내용을 채운 뒤 pnpm index 로 검사하세요.');

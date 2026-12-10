@@ -1,0 +1,66 @@
+{
+  "name": "ds-process-library",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "build": "tsx scripts/build-index.ts && next build",
+    "start": "serve out",
+    "index": "tsx scripts/build-index.ts",
+    "new": "tsx scripts/new-page.ts",
+    "canvas:export": "tsx scripts/build-index.ts && tsx scripts/roadmap-canvas.ts export",
+    "canvas:import": "tsx scripts/roadmap-canvas.ts import && tsx scripts/build-index.ts",
+    "notebooks": "tsx scripts/notebooks.ts",
+    "types:check": "tsx scripts/build-index.ts && next typegen && tsc --noEmit",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@fumadocs/language": "^0.2.22",
+    "@xyflow/react": "12.12.1",
+    "cn": "^0.5.2",
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "16.0.1",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.1",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.87.0",
+    "next": "16.5.0",
+    "next-themes": "^0.4.6",
+    "pretendard": "^1.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdast": "^4.0.4",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.5.0",
+    "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
+    "mdast-util-to-string": "^4.0.0",
+    "postcss": "^8.5.34",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "vfile": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

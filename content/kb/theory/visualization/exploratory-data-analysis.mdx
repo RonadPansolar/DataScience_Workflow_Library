@@ -1,0 +1,71 @@
+---
+id: exploratory-data-analysis
+title: 탐색적 데이터 분석(EDA)
+type: theory
+description: 정해 둔 가설 없이 데이터를 요약하고 그려 보며 패턴·이상·가설을 찾는 분석 방식
+status: published
+level: beginner
+domain: visualization
+prerequisites:
+  - descriptive-statistics
+  - data-types
+sources:
+  - title: NIST/SEMATECH e-Handbook — What is EDA?
+    url: https://itl.nist.gov/div898/handbook/eda/section1/eda11.htm
+  - title: Wikipedia — Exploratory data analysis
+    url: https://en.wikipedia.org/wiki/Exploratory_data_analysis
+  - title: matplotlib 문서 — Plot types
+    url: https://matplotlib.org/stable/plot_types/index.html
+tags:
+  - EDA
+  - 시각화
+  - 기술 통계
+aliases:
+  - EDA
+  - Exploratory Data Analysis
+  - 탐색적 분석
+  - 데이터 탐색
+created: 2026-12-10
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+**탐색적 데이터 분석**(EDA)은 모델을 만들기 전에 데이터를 요약하고 그려 보며 "데이터가 무엇을 말하는지" 듣는 과정입니다. 통계학자 존 튜키(John Tukey)가 정리한 방식으로, 정해 둔 가설을 확인하는 분석과 달리 **가설을 만들기 위한** 단계입니다. 변수 하나의 분포 → 두 변수의 관계 → 목표 변수와의 관계 순서로 보고, 발견한 것은 가설 목록으로 남깁니다. 그래프는 정답이 아니라 다음에 던질 질문을 줍니다.
+
+</Block>
+
+## 왜 필요한가
+
+요약 통계만으로는 데이터의 모양을 알 수 없습니다. 통계학자 앤스컴(Anscombe)은 평균, 분산, 상관계수, 회귀선이 거의 같지만 그림으로 그리면 전혀 다른 네 데이터셋(앤스컴 콰르텟)을 만들어 이것을 보였습니다. EDA를 건너뛰면 이상치 하나에 끌려간 평균이나, 직선이 아닌 관계에 맞춘 선형 모델을 그대로 믿게 됩니다.
+
+## 원리
+
+EDA는 정해진 공식보다 **질문의 순서**가 중요합니다.
+
+1. **변수 하나씩**: 어떤 값이 얼마나 자주 나오나? 치우쳤나? 이상한 값은 없나?
+2. **두 변수씩**: 함께 움직이나? 그룹마다 다른가?
+3. **목표 변수와 함께**: 이탈한 고객과 남은 고객은 무엇이 다른가?
+4. **기록**: "basic 요금제의 이탈률이 높다" 같은 발견을 가설로 적고, 확인할 방법을 함께 적습니다.
+
+보려는 것과 변수 종류에 따라 그래프를 고릅니다.
+
+<Block id="compare">
+
+| 보고 싶은 것 | 변수 조합 | 그래프 | matplotlib |
+| --- | --- | --- | --- |
+| 분포 | 수치형 1개 | 히스토그램, 상자 그림 | `ax.hist()`, `ax.boxplot()` |
+| 빈도 | 범주형 1개 | 막대 그래프 | `value_counts()` + `ax.bar()` |
+| 관계 | 수치형 2개 | 산점도 | `ax.scatter()` |
+| 그룹 비교 | 범주형과 수치형 | 그룹별 상자 그림 | `ax.boxplot(그룹별 목록)` |
+| 비율 비교 | 범주형과 0/1 목표 | 그룹별 비율 막대 | `groupby().mean()` + `ax.bar()` |
+| 시간 흐름 | 날짜와 수치형 | 선 그래프 | `ax.plot()` |
+
+</Block>
+
+## 주의점
+
+- **발견한 문제는 이 단계에서 바로 고치지 말고 기록하세요.** 고치는 일은 데이터 준비 단계에서 합니다. 탐색 중에 고치면 무엇을 왜 바꿨는지 추적하기 어렵습니다.
+- **같은 데이터로 찾고 확인하면 우연을 사실로 믿게 됩니다.** EDA에서 세운 가설은 모델링 단계의 검증 데이터로 따로 확인합니다.
+- **한글 그래프는 폰트부터 설정하세요.** 설정하지 않으면 글자가 깨집니다. [[matplotlib-glyph-missing-korean-font]]

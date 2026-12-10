@@ -1,0 +1,37 @@
+{
+  "$comment": "지식 베이스에서 쓸 수 있는 태그 목록입니다. 새 태그는 여기에 먼저 등록하세요. (정책: 공통 속성 tags)",
+  "tags": [
+    { "name": "pandas", "group": "라이브러리" },
+    { "name": "numpy", "group": "라이브러리" },
+    { "name": "matplotlib", "group": "라이브러리" },
+    { "name": "seaborn", "group": "라이브러리" },
+    { "name": "scikit-learn", "group": "라이브러리" },
+
+    { "name": "CRISP-DM", "group": "주제" },
+    { "name": "기획", "group": "주제" },
+    { "name": "데이터 수집", "group": "주제" },
+    { "name": "데이터 구조", "group": "주제" },
+    { "name": "자료형", "group": "주제" },
+    { "name": "EDA", "group": "주제" },
+    { "name": "기술 통계", "group": "주제" },
+    { "name": "시각화", "group": "주제" },
+    { "name": "데이터 품질", "group": "주제" },
+    { "name": "결측치", "group": "주제" },
+    { "name": "이상치", "group": "주제" },
+    { "name": "중복", "group": "주제" },
+    { "name": "전처리", "group": "주제" },
+    { "name": "특성 공학", "group": "주제" },
+    { "name": "모델링", "group": "주제" },
+    { "name": "검증", "group": "주제" },
+    { "name": "평가", "group": "주제" },
+    { "name": "배포", "group": "주제" },
+    { "name": "모니터링", "group": "주제" },
+    { "name": "문서화", "group": "주제" },
+    { "name": "회고", "group": "주제" },
+
+    { "name": "인코딩", "group": "문제 유형" },
+    { "name": "한글 폰트", "group": "문제 유형" },
+    { "name": "열 이름", "group": "문제 유형" },
+    { "name": "형 변환", "group": "문제 유형" }
+  ]
+}

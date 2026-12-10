@@ -1,0 +1,13 @@
+# 노트북 실행 환경 (정책: 코드·노트북 정책 "라이브러리 버전은 requirements.txt에 고정")
+# 지식 베이스의 코드 결과는 아래 버전(Python 3.13)으로 실행한 것입니다.
+numpy==2.5.3
+pandas==3.0.5
+matplotlib==3.11.2
+
+# 노트북 다시 실행 (pnpm notebooks → scripts/run_notebooks.py)
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+
+# 직접 열어 볼 때 (선택)
+jupyterlab

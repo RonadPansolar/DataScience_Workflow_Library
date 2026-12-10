@@ -1,0 +1,85 @@
+---
+id: outlier-detection
+title: 이상치 탐지
+type: theory
+description: IQR·Z 점수·도메인 규칙으로 튀는 값을 찾고, 입력 오류인지 진짜 값인지 가립니다
+status: published
+level: beginner
+domain: preprocessing
+prerequisites:
+  - descriptive-statistics
+sources:
+  - title: NIST/SEMATECH e-Handbook — What are outliers in the data?
+    url: https://itl.nist.gov/div898/handbook/prc/section1/prc16.htm
+  - title: scikit-learn 문서 — Novelty and Outlier Detection
+    url: https://scikit-learn.org/stable/modules/outlier_detection.html
+  - title: Wikipedia — Outlier
+    url: https://en.wikipedia.org/wiki/Outlier
+tags:
+  - 이상치
+  - 데이터 품질
+  - 기술 통계
+aliases:
+  - outlier
+  - 극단값
+  - IQR 규칙
+  - 튜키 울타리
+  - Tukey fences
+  - Z 점수
+created: 2026-12-10
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+**이상치**는 다른 값들과 동떨어진 값입니다. 찾는 방법은 크게 **통계 기준**(IQR, Z 점수)과 **도메인 규칙**(나이는 0보다 크고 120보다 작다처럼 있을 수 없는 값)으로 나뉩니다. 찾았다고 바로 지우면 안 됩니다. **입력 오류**(나이 999)는 고치거나 결측으로 바꾸고, **진짜 극단값**(결제액이 아주 큰 우수 고객)은 남겨 두고 로그 변환이나 별도 분석으로 다룹니다. 어느 쪽인지는 데이터를 잘 아는 사람과 함께 판단하세요.
+
+</Block>
+
+## 왜 필요한가
+
+이상치 몇 개가 평균, 표준편차, 회귀선을 크게 움직입니다. 실습 데이터에서 age의 표준편차가 63이나 되는 것도 999라는 값 두 개 때문입니다. 반대로 진짜 극단값을 오류로 보고 지우면, 가장 중요한 고객이나 사건을 분석에서 빼 버리게 됩니다. 그래서 "찾기"와 "판단하기"를 나눠서 합니다.
+
+## 원리
+
+<Block id="formula">
+
+IQR 규칙(튜키 울타리): 상자 그림의 수염 밖에 있는 값을 이상치 후보로 봅니다.
+
+$$
+\mathrm{IQR} = Q_3 - Q_1,
+\qquad
+\text{하한} = Q_1 - 1.5 \times \mathrm{IQR},
+\qquad
+\text{상한} = Q_3 + 1.5 \times \mathrm{IQR}
+$$
+
+Z 점수: 평균에서 표준편차 몇 개만큼 떨어졌는지 봅니다. 보통 $\lvert z \rvert > 3$이면 후보로 봅니다.
+
+$$
+z_i = \frac{x_i - \bar{x}}{s}
+$$
+
+</Block>
+
+계수 1.5는 관례입니다. 튜키는 3배 밖에 있는 값을 "아주 먼" 이상치로 따로 구분했습니다.
+
+## 방법 비교
+
+<Block id="compare">
+
+| 방법 | 기준 | 장점 | 단점 |
+| --- | --- | --- | --- |
+| IQR 규칙 | $Q_1 - 1.5\,\mathrm{IQR}$ 미만, $Q_3 + 1.5\,\mathrm{IQR}$ 초과 | 이상치에 덜 휘둘림, 상자 그림과 같은 기준 | 치우친 분포에서는 긴 꼬리 쪽 값이 많이 잡힘 |
+| Z 점수 | $\lvert z \rvert > 3$ | 계산이 간단함 | 평균·표준편차가 이상치에 끌려감, 정규분포 가정 |
+| 도메인 규칙 | 있을 수 없는 값 (나이 1세 미만, 120세 초과) | 오류를 확실하게 잡음 | 규칙을 아는 사람이 필요 |
+| 모델 기반 | `IsolationForest`, `LocalOutlierFactor` | 여러 변수를 함께 봄 | 왜 이상치인지 설명하기 어려움 |
+
+</Block>
+
+## 주의점
+
+- **치우친 분포에서는 하한이 의미 없을 수 있습니다.** 실습 데이터의 누적 결제액은 오른쪽으로 긴 분포라 IQR 하한이 −188,300원으로 음수가 나옵니다. 이런 열은 로그 변환 후에 보거나 상한만 봅니다.
+- **경계값은 학습 데이터에서 계산하세요.** 결측치 대체와 마찬가지로 평가 데이터의 정보가 섞이지 않게 합니다.
+- **지우지 말고 표시부터 하세요.** `is_outlier` 같은 열을 만들어 두면, 나중에 처리 방법을 바꿔 가며 비교하기 쉽습니다.

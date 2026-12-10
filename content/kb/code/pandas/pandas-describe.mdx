@@ -1,0 +1,86 @@
+---
+id: pandas-describe
+title: 기술 통계 요약표 만들기
+type: code
+description: describe()와 value_counts()로 수치형·범주형 열의 분포를 숫자로 요약합니다
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-describe.ipynb#describe-numeric
+browser_runnable: true
+theories:
+  - descriptive-statistics
+  - exploratory-data-analysis
+tags:
+  - pandas
+  - 기술 통계
+  - EDA
+aliases:
+  - describe
+  - value_counts
+  - 요약 통계표
+  - 빈도표
+created: 2026-12-10
+---
+
+## 목적
+
+열마다 개수, 평균, 표준편차, 사분위수를 한 표로 보고, 범주형 열은 값별 빈도를 셉니다. 데이터 탐색에서 가장 먼저 실행하는 코드입니다.
+
+## 언제 쓰나
+
+- 그래프를 그리기 전에 이상한 열을 빠르게 골라낼 때
+- 평균과 중앙값(50%)을 비교해 분포가 치우쳤는지 볼 때
+- 범주형 열에 표기가 다른 같은 값이 섞였는지 확인할 때
+
+## 코드
+
+<Block id="code">
+
+<NotebookCell src="notebooks/pandas/pandas-describe.ipynb#describe-numeric" />
+
+</Block>
+
+위 표에서 age의 최댓값(999)과 최솟값(0), 그리고 평균(41.7)과 중앙값(38)의 차이가 눈에 띕니다. total_spent도 평균이 중앙값보다 훨씬 커서 큰 값 몇 개가 평균을 끌어올렸다는 것을 알 수 있습니다.
+
+## 입력·출력 예시
+
+범주형 열은 `include`로 골라 요약합니다. `unique`는 서로 다른 값의 개수, `top`과 `freq`는 가장 많은 값과 그 개수입니다.
+
+<NotebookCell src="notebooks/pandas/pandas-describe.ipynb#describe-object" />
+
+customer_id의 `unique`가 500인데 `count`는 511이므로 같은 고객 번호가 여러 번 나온다는 뜻입니다.
+
+<Block id="output">
+
+`value_counts(dropna=False)`로 빈도를 세면 결측(NaN)과 표기 불일치가 함께 드러납니다.
+
+<NotebookCell src="notebooks/pandas/pandas-describe.ipynb#value-counts" />
+
+</Block>
+
+"서울", "서울시", "Seoul"은 같은 지역이지만 다른 값으로 세어졌습니다. 이런 문제는 데이터 품질 보고서에 기록합니다.
+
+### 열 이름을 잘못 쓰면
+
+열 이름은 대소문자를 구분합니다. 없는 열 이름을 쓰면 `KeyError`가 납니다.
+
+<NotebookCell src="notebooks/pandas/pandas-describe.ipynb#keyerror" />
+
+실제 열 이름을 확인하는 방법은 [[pandas-keyerror-column-name]]에 있습니다.
+
+## 파라미터
+
+| 함수 | 파라미터 | 기본값 | 설명 |
+| --- | --- | --- | --- |
+| `describe()` | `percentiles` | `[.25, .5, .75]` | 보여 줄 분위수. 예: `[.05, .5, .95]` |
+| `describe()` | `include` | 수치형만 | `'all'`이면 모든 열, `['object', 'string']`이면 문자열 열 |
+| `value_counts()` | `normalize` | `False` | `True`면 개수 대신 비율 |
+| `value_counts()` | `dropna` | `True` | `False`면 결측도 하나의 값으로 셈 |
+| `value_counts()` | `sort` | `True` | 많은 순으로 정렬 |
+
+## 버전 메모
+
+- pandas 3.0에서는 문자열 열이 `str` 자료형이므로, 문자열 열을 고를 때 `include=['object', 'string']`처럼 둘 다 적어 두면 2.x와 3.x에서 모두 동작합니다.
+- `round(1)`을 붙이면 소수점 아래 한 자리로 보기 쉽게 줄일 수 있습니다.

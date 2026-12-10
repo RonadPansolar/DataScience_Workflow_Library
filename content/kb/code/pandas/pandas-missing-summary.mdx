@@ -1,0 +1,69 @@
+---
+id: pandas-missing-summary
+title: 결측치 요약표 만들기
+type: code
+description: 열마다 결측 개수와 비율을 계산해 많은 순으로 보여 주는 함수와 막대 그래프
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-missing-summary.ipynb#missing-table
+browser_runnable: true
+theories:
+  - missing-values
+  - data-quality-dimensions
+tags:
+  - pandas
+  - 결측치
+  - 데이터 품질
+aliases:
+  - isna
+  - isnull
+  - 결측 비율
+  - missing summary
+created: 2026-12-10
+---
+
+## 목적
+
+열마다 결측 개수와 비율을 계산해, 결측이 있는 열만 많은 순으로 보여 줍니다. 데이터 품질 보고서의 "완전성" 항목을 이 표로 채웁니다.
+
+## 언제 쓰나
+
+- 데이터 품질을 검증할 때
+- 결측 처리 전후를 비교할 때
+- 새로 받은 데이터의 결측이 이전보다 늘었는지 확인할 때
+
+## 코드
+
+함수로 만들어 두면 어떤 데이터프레임에도 다시 쓸 수 있습니다.
+
+<Block id="code">
+
+<NotebookCell src="notebooks/pandas/pandas-missing-summary.ipynb#missing-table" />
+
+</Block>
+
+## 입력·출력 예시
+
+비율을 막대 그래프로 그리면 열이 많을 때 한눈에 들어옵니다. 그래프에 한글을 쓰려면 먼저 한글 폰트를 설정해야 합니다([[matplotlib-glyph-missing-korean-font]]).
+
+<Block id="output">
+
+<NotebookCell src="notebooks/pandas/pandas-missing-summary.ipynb#missing-bar" />
+
+</Block>
+
+## 파라미터
+
+| 코드 | 설명 |
+| --- | --- |
+| `data.isna()` | 칸마다 결측이면 `True`인 같은 모양의 표. `isnull()`과 같음 |
+| `.sum()` | 열마다 `True`의 개수 = 결측 개수 |
+| `count / len(data) * 100` | 결측 비율(%) |
+| `table[table['결측 개수'] > 0]` | 결측이 있는 열만 남김 |
+| `sort_values(..., ascending=False)` | 많은 순으로 정렬 |
+
+## 버전 메모
+
+- `isna()`는 `NaN`, `None`, `NA`, `NaT`를 모두 결측으로 셉니다. 빈 문자열(`''`)이나 `'없음'` 같은 값은 결측으로 세지 않으므로, `read_csv(na_values=[...])`나 `replace()`로 먼저 바꿔야 합니다.

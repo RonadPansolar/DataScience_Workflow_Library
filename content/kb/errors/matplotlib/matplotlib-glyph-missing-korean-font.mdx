@@ -1,0 +1,86 @@
+---
+id: matplotlib-glyph-missing-korean-font
+title: matplotlib 그래프에서 한글이 깨짐
+type: error
+description: 기본 폰트에 한글이 없어 그래프 글자가 □나 흩어진 자모로 보이는 문제와 폰트 설정법
+status: published
+level: beginner
+library: matplotlib
+error_type: 글꼴 누락 (UserWarning 또는 경고 없음)
+error_message: 'Glyph 45208 (\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.'
+environment: Python 3.13, matplotlib 3.11.2, Linux(Noto Sans CJK 설치됨)
+occurred: 2026-12-10
+resolved: true
+steps:
+  - du-explore-data
+code:
+  - matplotlib-distribution-plots
+tags:
+  - matplotlib
+  - 한글 폰트
+  - 시각화
+aliases:
+  - 한글 깨짐
+  - 네모 글자
+  - tofu
+  - Glyph missing from font
+  - 폰트 설정
+  - 한글 폰트
+created: 2026-12-10
+---
+
+## 증상
+
+한글 폰트를 설정하지 않은 상태에서 그래프 제목을 "나이"로 달았더니 글자가 제대로 나오지 않았습니다. matplotlib 버전에 따라 증상이 다릅니다.
+
+| 버전 | 증상 |
+| --- | --- |
+| 3.10 이하 | 한글이 네모(□)로 나오고 `UserWarning: Glyph 45208 (\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.` 같은 경고가 글자마다 나옴. 더 오래된 버전에서는 끝부분이 `missing from current font.` |
+| 3.11.2 (이 저장소) | **경고 없이** 자모가 흩어진 모양(ㄴㅏㅇㅣ)으로 그려짐 |
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-distribution-plots.ipynb#font-warning" />
+
+경고가 없다고 안심하면 안 됩니다. 3.11부터는 그림을 눈으로 확인해야 이 문제를 알아챌 수 있습니다.
+
+## 환경
+
+- Python 3.13, matplotlib 3.11.2
+- Linux, 한글 폰트(Noto Sans CJK)는 설치되어 있지만 matplotlib에 지정하지 않은 상태
+
+## 원인
+
+matplotlib의 기본 폰트인 **DejaVu Sans에는 한글 음절 글자가 없습니다.** 그래서 폰트를 따로 지정하지 않으면 한글을 그릴 수 없습니다.
+
+증상이 버전마다 다른 이유는 matplotlib 3.11에서 글자 처리 엔진이 libraqm·HarfBuzz 기반으로 바뀌었기 때문입니다. 이전 버전은 없는 글자를 네모로 그리고 경고를 냈습니다. 3.11.2에서는 완성된 글자("나") 대신 폰트에 있는 자모 조각("ㄴ", "ㅏ")을 늘어놓아 그린 것으로 보입니다. 어느 쪽이든 해결 방법은 같습니다.
+
+## 해결
+
+<Block id="fix">
+
+그래프를 그리기 전에 설치된 한글 폰트를 지정합니다. 노트북 첫 셀에 넣어 두세요.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-distribution-plots.ipynb#korean-font" />
+
+운영체제별로 흔한 한글 폰트는 윈도우 `Malgun Gothic`, macOS `AppleGothic`, 리눅스 `NanumGothic` 또는 `Noto Sans CJK KR`입니다.
+
+</Block>
+
+### 한글 폰트가 아예 없는 환경 (Colab, 서버)
+
+폰트를 먼저 설치하고, matplotlib에 파일을 등록합니다.
+
+```python
+# 터미널 또는 셀에서: !apt-get -qq install fonts-nanum
+from matplotlib import font_manager
+import matplotlib.pyplot as plt
+
+font_manager.fontManager.addfont('/usr/share/fonts/truetype/nanum/NanumGothic.ttf')
+plt.rcParams['font.family'] = 'NanumGothic'
+plt.rcParams['axes.unicode_minus'] = False
+```
+
+## 재발 방지
+
+- **노트북 첫 셀에 폰트 설정을 넣으세요.** 이 저장소의 노트북은 모두 같은 설정 셀로 시작합니다.
+- **그림을 눈으로 확인하세요.** matplotlib 3.11부터는 경고가 나오지 않을 수 있습니다.
+- **`axes.unicode_minus`도 함께 끄세요.** 한글 폰트에 따라 음수 부호(−)가 네모로 나오는 문제를 막습니다.

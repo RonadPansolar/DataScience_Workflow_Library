@@ -1,0 +1,35 @@
+# deps
+/node_modules
+
+# generated content
+.source
+# 빌드 스크립트(scripts/build-index.ts)가 만드는 색인
+/.generated/
+# Obsidian Canvas 편집용 사본 (pnpm canvas:export). 기준 데이터는 crisp-dm.json
+/content/roadmap/*.canvas
+
+# test & build
+/coverage
+/.next/
+/out/
+/build
+*.tsbuildinfo
+
+# python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# misc
+.DS_Store
+*.pem
+/.pnp
+.pnp.js
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# others
+.env*.local
+.vercel
+next-env.d.ts

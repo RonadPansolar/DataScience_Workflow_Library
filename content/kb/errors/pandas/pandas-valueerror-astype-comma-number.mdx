@@ -1,0 +1,81 @@
+---
+id: pandas-valueerror-astype-comma-number
+title: 쉼표가 든 숫자를 정수로 바꿀 때 ValueError
+type: error
+description: '"14,900"처럼 천 단위 쉼표가 든 문자열을 astype(int)로 바꿀 때 나는 에러와 해결'
+status: published
+level: beginner
+library: pandas
+error_type: ValueError
+error_message: "invalid literal for int() with base 10: '9,900'"
+environment: Python 3.13, pandas 3.0.5, Jupyter 커널(ipykernel 7.4)
+occurred: 2026-12-10
+resolved: true
+steps:
+  - du-describe-data
+code:
+  - pandas-data-overview
+  - pandas-read-csv
+tags:
+  - pandas
+  - 형 변환
+  - 자료형
+aliases:
+  - invalid literal for int() with base 10
+  - astype 에러
+  - 쉼표 제거
+  - 천 단위 구분 기호
+  - 문자열을 숫자로
+created: 2026-12-10
+---
+
+## 증상
+
+월 요금 열(monthly_fee)을 정수로 바꾸려고 `astype(int)`를 실행하자 에러가 났습니다.
+
+```text
+ValueError: invalid literal for int() with base 10: '9,900'
+```
+
+<NotebookCell src="notebooks/pandas/pandas-data-overview.ipynb#astype-error" hideCode />
+
+## 환경
+
+- Python 3.13, pandas 3.0.5
+- 파일: `notebooks/data/customers.csv`, `read_csv()`를 옵션 없이 실행한 상태
+
+## 원인
+
+monthly_fee 열의 값이 숫자가 아니라 `"9,900"`처럼 **쉼표가 들어간 문자열**로 저장되어 있습니다. `info()` 결과에서도 이 열의 자료형이 `str`로 나옵니다.
+
+`astype(int)`는 값마다 파이썬의 `int()`를 적용하는데, `int()`는 쉼표를 숫자의 일부로 해석하지 못합니다. 그래서 첫 값 `'9,900'`에서 멈춥니다.
+
+## 해결
+
+<Block id="fix">
+
+방법 1. 읽을 때부터 쉼표를 천 단위 구분 기호로 알려 줍니다. 가장 깔끔한 방법입니다.
+
+```python
+df = pd.read_csv('customers.csv', thousands=',')
+```
+
+방법 2. 이미 읽은 열이라면 쉼표를 지운 뒤 바꿉니다.
+
+```python
+df['monthly_fee'] = df['monthly_fee'].str.replace(',', '', regex=False).astype(int)
+```
+
+</Block>
+
+숫자가 아닌 값이 섞여 있을 수 있다면 `pd.to_numeric(..., errors='coerce')`로 바꾸고, 바뀌지 못해 결측이 된 개수를 꼭 확인합니다.
+
+```python
+fee = pd.to_numeric(df['monthly_fee'].str.replace(',', '', regex=False), errors='coerce')
+print('숫자로 못 바꾼 값:', fee.isna().sum() - df['monthly_fee'].isna().sum())
+```
+
+## 재발 방지
+
+- **불러온 직후 `info()`로 자료형을 확인하세요.** 숫자여야 할 열이 `str`(pandas 2.x에서는 `object`)이면 쉼표, 단위(원, %), 공백이 섞였는지 의심합니다.
+- **`errors='coerce'`를 쓸 때는 개수를 세세요.** 바꾸지 못한 값이 조용히 결측이 되어 데이터가 줄어들 수 있습니다.

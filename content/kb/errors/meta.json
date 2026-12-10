@@ -1,0 +1,5 @@
+{
+  "title": "에러 복기",
+  "icon": "Bug",
+  "pages": ["pandas", "matplotlib"]
+}

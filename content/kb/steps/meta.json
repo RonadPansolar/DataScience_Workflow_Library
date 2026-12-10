@@ -1,0 +1,13 @@
+{
+  "title": "작업 단계",
+  "icon": "ListChecks",
+  "defaultOpen": true,
+  "pages": [
+    "business-understanding",
+    "data-understanding",
+    "data-preparation",
+    "modeling",
+    "evaluation",
+    "deployment"
+  ]
+}

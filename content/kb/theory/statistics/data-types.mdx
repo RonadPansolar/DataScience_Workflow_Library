@@ -1,0 +1,71 @@
+---
+id: data-types
+title: 자료형과 측정 척도
+type: theory
+description: 변수가 범주형인지 수치형인지 가리고, 그에 맞는 통계와 pandas 자료형을 고르는 법
+status: published
+level: beginner
+domain: statistics
+prerequisites: []
+sources:
+  - title: Stevens, S. S. (1946). On the Theory of Scales of Measurement. Science, 103(2684)
+    url: https://doi.org/10.1126/science.103.2684.677
+  - title: pandas 문서 — dtypes
+    url: https://pandas.pydata.org/docs/user_guide/basics.html#dtypes
+tags:
+  - 자료형
+  - 기술 통계
+  - pandas
+aliases:
+  - 측정 척도
+  - 변수 유형
+  - levels of measurement
+  - 데이터 타입
+  - 범주형 수치형
+created: 2026-12-10
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+변수는 값의 성질에 따라 **범주형**(명목, 순서)과 **수치형**(구간, 비율)으로 나뉩니다. 척도에 따라 의미 있는 계산이 달라서, 명목형은 빈도와 최빈값, 순서형은 중앙값까지, 수치형은 평균과 표준편차까지 쓸 수 있습니다. pandas의 자료형(dtype)은 **저장 형식**일 뿐이라 척도와 꼭 맞지 않습니다. 고객 번호나 우편번호처럼 숫자로 된 범주는 문자열로 두고, 숫자인데 문자열로 읽힌 열("14,900")은 숫자로 바꿔야 합니다.
+
+</Block>
+
+## 왜 필요한가
+
+척도를 잘못 판단하면 계산은 되지만 뜻이 없는 결과가 나옵니다. 지역 코드(11, 26, 27…)의 평균을 내거나, 만족도 1~5점 사이 간격이 모두 같다고 가정하는 것이 대표적입니다. 반대로 숫자여야 할 열이 문자열로 읽히면 합계나 평균을 아예 낼 수 없습니다. 그래서 데이터를 받으면 열마다 **의도한 척도**와 **실제 dtype**을 함께 확인합니다.
+
+## 원리
+
+스티븐스(S. S. Stevens)는 측정값을 네 가지 척도로 나눴습니다. 아래로 갈수록 할 수 있는 계산이 늘어납니다.
+
+<Block id="compare">
+
+| 척도 | 뜻 | 예 (실습 데이터) | 의미 있는 계산 | 대표값 |
+| --- | --- | --- | --- | --- |
+| 명목 | 이름만 다른 범주 | gender, region, plan | 같다·다르다 | 최빈값 |
+| 순서 | 순서가 있는 범주 | 만족도 1~5점, 등급 | 크다·작다 | 중앙값 |
+| 구간 | 간격이 같지만 0이 임의 | 섭씨 온도, 연도 | 더하기·빼기 | 평균 |
+| 비율 | 0이 "없음"을 뜻함 | age, visits_30d, total_spent | 곱하기·나누기 | 평균 |
+
+</Block>
+
+### pandas 자료형과의 대응
+
+| pandas dtype | 담는 값 | 알아 둘 점 |
+| --- | --- | --- |
+| `int64` | 정수 | 결측이 하나라도 있으면 `float64`로 읽힙니다 |
+| `Int64` | 결측을 담을 수 있는 정수 | 대문자 I. `astype('Int64')`로 바꿉니다 |
+| `float64` | 실수 | 결측(NaN)을 담을 수 있습니다 |
+| `str` | 문자열 | pandas 3.0부터 문자열 열의 기본 자료형입니다 (2.x에서는 `object`) |
+| `category` | 정해진 범주 | 메모리를 아끼고 순서를 지정할 수 있습니다 |
+| `datetime64` | 날짜·시각 | `parse_dates`나 `pd.to_datetime()`으로 바꿉니다 |
+| `bool` | 참·거짓 | 결측이 있으면 `boolean`(소문자 b로 시작)을 씁니다 |
+
+## 주의점
+
+- **0/1 변수는 범주형이지만 평균이 쓸모 있습니다.** 이탈 여부(churned)의 평균은 곧 이탈률입니다.
+- **결측이 있는 정수 열은 실수로 읽힙니다.** 실습 데이터의 age가 `float64`로 보이는 이유입니다.
+- **숫자처럼 보이는 문자열을 조심하세요.** 쉼표, 단위, 공백이 섞이면 문자열로 읽힙니다. 바꾸는 방법은 [[pandas-valueerror-astype-comma-number]]를 보세요.

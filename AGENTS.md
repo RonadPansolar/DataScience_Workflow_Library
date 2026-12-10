@@ -1,0 +1,25 @@
+# 작업 안내 (AI 코딩 도구용)
+
+이 저장소는 CRISP-DM 기반 "DataScience 작업 프로세스 라이브러리"입니다. 사람용 설명은 README.md에 있습니다.
+
+작업을 시작하기 전에 HANDOVER.md(명세서 및 인수인계서)를 먼저 읽으세요. 지금까지의 결정, 콘텐츠 현황, 정책과 다르게 구현한 점, 다음 할 일이 정리되어 있습니다. 작업을 마치면 그 문서의 현황과 다음 할 일도 갱신합니다.
+
+## 반드시 지킬 것
+
+- 내용을 고친 뒤에는 `pnpm index`로 검사합니다. 오류가 0개여야 합니다.
+- 페이지 id는 파일 이름과 같고, 한 번 정하면 바꾸지 않습니다. 바꿔야 하면 새 페이지의 `former_ids`에 옛 id를 남깁니다.
+- 관계는 한쪽에만 적습니다(step→theories/code, code→theories, error→steps/code, guide→steps, term→theory, theory→prerequisites).
+- 같은 설명을 두 번 쓰지 않습니다. 이미 있는 내용은 `[[id]]`로 링크하거나 `![[id#블록]]`으로 삽입합니다.
+- 작업 사이의 흐름은 `content/roadmap/crisp-dm.json`의 엣지에만 적습니다. 로드맵을 바꾸면 `version`을 올리고 `CHANGELOG.md`에 한 줄을 남깁니다.
+- 새 태그는 `content/tags.json`에 먼저 등록합니다.
+- MDX 본문에서 `**굵게**`는 닫는 `**` 바로 앞이 문장부호(`)`, `"`)이고 바로 뒤가 한글이면 깨집니다. `**결측치**(missing)`처럼 괄호를 굵게 밖으로 빼세요.
+- 노트북을 고치면 `pnpm notebooks`로 다시 실행해 출력까지 저장합니다.
+
+## Fumadocs
+
+이 사이트는 Next.js 위의 [Fumadocs](https://fumadocs.dev)로 만들었습니다. API가 학습 데이터와 다를 수 있으니 작업에 맞는 문서를 확인하세요.
+
+- Writing pages: https://fumadocs.dev/docs/next/markdown.md
+- Organizing pages and folders: https://fumadocs.dev/docs/next/page-conventions.md
+- Customizing the UI: https://fumadocs.dev/docs/next/guides/customize-ui.md
+- Other tasks: https://fumadocs.dev/llms.txt

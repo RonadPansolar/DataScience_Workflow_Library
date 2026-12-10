@@ -1,0 +1,86 @@
+---
+id: matplotlib-distribution-plots
+title: 분포 그래프 그리기
+type: code
+description: 히스토그램·상자 그림·막대 그래프로 분포와 그룹 차이를 그리고 한글 폰트를 설정합니다
+status: published
+level: beginner
+library: matplotlib
+library_version: '3.11'
+notebook: notebooks/matplotlib/matplotlib-distribution-plots.ipynb#hist-age
+browser_runnable: true
+theories:
+  - exploratory-data-analysis
+tags:
+  - matplotlib
+  - 시각화
+  - EDA
+  - 한글 폰트
+aliases:
+  - 히스토그램
+  - 상자 그림
+  - boxplot
+  - hist
+  - 막대 그래프
+  - 한글 폰트 설정
+created: 2026-12-10
+---
+
+## 목적
+
+수치형 변수의 분포(히스토그램), 그룹별 분포 비교(상자 그림), 그룹별 목표 변수 비율(막대 그래프)을 그립니다. 데이터 탐색 단계에서 가장 자주 쓰는 세 가지 그래프입니다.
+
+## 언제 쓰나
+
+- 값이 어디에 몰려 있고 얼마나 퍼졌는지 볼 때
+- 요금제처럼 그룹에 따라 분포가 다른지 비교할 때
+- 이탈률처럼 0/1 목표 변수가 그룹마다 어떻게 다른지 볼 때
+
+## 코드
+
+### 0. 한글 폰트 설정 (노트북 첫 셀)
+
+그래프에 한글을 쓰기 전에 반드시 실행합니다. 설치된 한글 폰트 중 하나를 골라 지정하고, 음수 부호가 깨지지 않게 합니다.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-distribution-plots.ipynb#korean-font" />
+
+### 1. 히스토그램: 값 하나의 분포
+
+입력 오류(0, 999)는 빼고 그렸습니다. `bins`는 막대 개수입니다.
+
+<Block id="code">
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-distribution-plots.ipynb#hist-age" />
+
+</Block>
+
+### 2. 상자 그림: 그룹별 분포 비교
+
+상자는 가운데 50%(Q1에서 Q3), 가운데 선은 중앙값, 수염 밖의 점은 이상치 후보입니다.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-distribution-plots.ipynb#box-spent-by-plan" />
+
+## 입력·출력 예시
+
+0/1 목표 변수의 그룹별 평균은 그룹별 비율입니다. basic 요금제의 이탈률이 눈에 띄게 높습니다. 탐색 단계에서는 이것을 "basic 요금제 고객이 더 많이 이탈한다"는 **가설**로 기록합니다.
+
+<Block id="output">
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-distribution-plots.ipynb#churn-by-plan" />
+
+</Block>
+
+## 파라미터
+
+| 함수 | 파라미터 | 설명 |
+| --- | --- | --- |
+| `ax.hist()` | `bins` | 막대 개수(기본 10). 너무 적으면 모양이 뭉개지고 너무 많으면 들쭉날쭉함 |
+| `ax.boxplot()` | `tick_labels` | 상자 아래 이름. matplotlib 3.9부터 `labels` 대신 씀 |
+| `ax.boxplot()` | `orientation` | `'vertical'`(기본) 또는 `'horizontal'` |
+| `ax.bar()` | `color` | 막대 색. 목록으로 주면 막대마다 다르게 |
+| `plt.subplots()` | `figsize` | 그림 크기(인치). `(가로, 세로)` |
+
+## 버전 메모
+
+- 이 페이지의 그림은 matplotlib 3.11.2로 그렸습니다.
+- matplotlib 3.11에서 글자 처리 방식이 크게 바뀌었습니다. 한글 폰트를 설정하지 않았을 때의 증상도 이전 버전과 다릅니다. [[matplotlib-glyph-missing-korean-font]]

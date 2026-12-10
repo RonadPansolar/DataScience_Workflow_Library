@@ -1,0 +1,84 @@
+---
+id: tidy-data
+title: 타이디 데이터
+type: theory
+description: 변수는 열, 관측은 행, 관측 단위는 표 하나. 분석하기 좋은 표의 세 가지 규칙
+status: published
+level: beginner
+domain: preprocessing
+prerequisites: []
+sources:
+  - title: Wickham, H. (2014). Tidy Data. Journal of Statistical Software, 59(10)
+    url: https://www.jstatsoft.org/article/view/v059i10
+  - title: pandas 문서 — Reshaping and pivot tables
+    url: https://pandas.pydata.org/docs/user_guide/reshaping.html
+tags:
+  - 데이터 구조
+  - pandas
+aliases:
+  - Tidy Data
+  - 깔끔한 데이터
+  - 정돈된 데이터
+  - long format
+  - 긴 형식
+created: 2026-12-10
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+**타이디 데이터**(tidy data)는 분석하기 좋은 표의 모양을 정한 세 가지 규칙입니다.
+
+1. 변수 하나는 열 하나입니다.
+2. 관측 하나는 행 하나입니다.
+3. 관측 단위 하나는 표 하나입니다.
+
+표가 이 모양이면 pandas의 필터, 집계, 그래프 함수를 별다른 변형 없이 바로 쓸 수 있습니다. 데이터를 받으면 먼저 "**행 하나가 무엇을 뜻하는가**"를 한 문장으로 말할 수 있는지 확인하세요.
+
+</Block>
+
+## 왜 필요한가
+
+현업에서 받는 표는 사람이 보기 좋게 만든 경우가 많습니다. 예를 들어 월별 매출을 옆으로 펼친 엑셀 표는 읽기에는 편하지만, "월별 매출 추이를 그려라"나 "3월 매출만 골라라" 같은 분석에는 불편합니다. 월이라는 변수가 열 이름 속에 숨어 있기 때문입니다.
+
+| 매장 | 1월 | 2월 | 3월 |
+| --- | --- | --- | --- |
+| 강남점 | 120 | 135 | 128 |
+| 홍대점 | 98 | 110 | 104 |
+
+같은 내용을 타이디하게 바꾸면 "매장, 월, 매출" 세 변수가 각각 열이 되고, 행 하나는 "한 매장의 한 달 매출"이 됩니다.
+
+```python
+import pandas as pd
+
+wide = pd.DataFrame({'매장': ['강남점', '홍대점'],
+                     '1월': [120, 98], '2월': [135, 110], '3월': [128, 104]})
+tidy = wide.melt(id_vars='매장', var_name='월', value_name='매출')
+tidy.head(3)
+#     매장   월   매출
+# 0  강남점  1월  120
+# 1  홍대점  1월   98
+# 2  강남점  2월  135
+```
+
+## 원리
+
+해들리 위컴(Hadley Wickham)은 지저분한 데이터에서 가장 흔한 문제 다섯 가지를 정리했습니다. 대부분은 pandas 함수 하나로 고칠 수 있습니다.
+
+<Block id="compare">
+
+| 흔한 문제 | 예 | pandas로 고치기 |
+| --- | --- | --- |
+| 열 이름이 값이다 | 1월, 2월, 3월이 열 이름 | `melt()` |
+| 한 열에 변수가 여럿 | "남_30대" 같은 합친 값 | `str.split(expand=True)` |
+| 변수가 행과 열 양쪽에 있다 | 측정 항목 이름이 행으로 늘어선 표 | `pivot()` 또는 `pivot_table()` |
+| 한 표에 관측 단위가 여럿 | 고객 정보와 주문 내역이 한 표에 | 표를 나누기 |
+| 한 관측 단위가 여러 표에 | 월마다 따로 저장된 파일 | `concat()` |
+
+</Block>
+
+## 주의점
+
+- **타이디가 항상 최종 형태는 아닙니다.** 보고용 표나 일부 모델의 입력처럼 옆으로 펼친 형태가 필요할 때가 있습니다. 분석은 타이디한 표로 하고, 마지막에 `pivot()`으로 바꾸세요.
+- **"행 하나 = 무엇"이 깨지면 중복을 의심하세요.** 실습 데이터(`customers.csv`)는 행 하나가 고객 한 명이어야 하지만, 실제로는 같은 고객이 두 번 들어간 행이 있습니다. [[duplicate-records]]에서 다룹니다.

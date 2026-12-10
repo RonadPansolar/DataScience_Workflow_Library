@@ -1,0 +1,10 @@
+{
+  "title": "전처리",
+  "pages": [
+    "tidy-data",
+    "data-quality-dimensions",
+    "missing-values",
+    "duplicate-records",
+    "outlier-detection"
+  ]
+}

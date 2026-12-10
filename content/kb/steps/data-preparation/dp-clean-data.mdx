@@ -1,0 +1,61 @@
+---
+id: dp-clean-data
+title: 데이터 정제하기
+type: step
+description: 품질 보고서에서 찾은 결측·오류·중복을 처리해 믿을 수 있는 데이터로 만듭니다
+status: draft
+level: beginner
+phase: dp
+order: 2
+crisp_task: Clean Data
+outputs:
+  - 데이터 정제 보고서
+theories:
+  - missing-values
+  - duplicate-records
+  - outlier-detection
+code: []
+tags:
+  - 전처리
+  - 결측치
+  - 중복
+  - 이상치
+aliases:
+  - Clean Data
+  - 데이터 클리닝
+  - 데이터 정제
+created: 2026-12-10
+---
+
+## 한눈에 보기
+
+[[du-verify-data-quality]]에서 만든 품질 보고서의 문제 목록을 하나씩 처리합니다. 처리 방법과 이유, 처리 전후의 행 수를 모두 기록합니다.
+
+## 선행 조건
+
+<Prerequisites />
+
+## 목표
+
+- [ ] 결측을 다른 값으로 표시한 경우(0, 999 등)를 결측으로 바꾸세요.
+- [ ] 중복 행을 정한 기준에 따라 정리하세요.
+- [ ] 결측치를 열마다 정한 방법으로 처리하세요.
+- [ ] 범주 표기를 통일하세요.
+- [ ] 처리 전후의 행 수와 처리 내역을 정제 보고서에 적으세요.
+
+## 진행 가이드
+
+아직 작성 중인 페이지입니다. 다음 내용을 다룰 예정입니다.
+
+- 결측치 처리 코드(대체, 결측 표시 변수)
+- 중복 정리 코드
+- 표기 통일(replace, map)
+- 정제 보고서 작성 예
+
+이 작업에 필요한 이론은 이미 정리되어 있습니다: [[missing-values]], [[duplicate-records]], [[outlier-detection]].
+
+## 산출물
+
+| 산출물 | 담을 내용 |
+| --- | --- |
+| 데이터 정제 보고서 | 문제마다 처리 방법, 이유, 처리 전후 행 수 |

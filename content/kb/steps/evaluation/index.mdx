@@ -1,0 +1,33 @@
+---
+id: phase-ev
+type: hub
+phase: ev
+title: 5. 평가
+description: 모델이 비즈니스 목표를 실제로 달성하는지 판단하고 다음 행동을 정하는 단계입니다
+aliases:
+  - Evaluation
+---
+
+## 이 단계의 목적
+
+모델링 단계의 평가는 "모델이 잘 맞는가"를 봅니다. 이 단계의 평가는 "**이 결과로 현업이 더 나은 결정을 내릴 수 있는가**"를 봅니다. 그리고 배포할지, 한 번 더 반복할지 결정합니다.
+
+## 핵심 질문
+
+- 비즈니스 성공 기준과 비교하면 결과는 어떤가요?
+- 과정에서 빠뜨린 작업이나 의심스러운 결정은 없었나요?
+- 배포, 반복, 중단 중 무엇을 할까요?
+
+## 작업 목록
+
+<CollectionView
+  collection="step"
+  layout="table"
+  filter={{ phase: "ev" }}
+  columns={["title", "crisp_task", "outputs", "status"]}
+  includeDrafts
+/>
+
+## 이 단계에서 돌아가는 경우
+
+결과가 비즈니스 목표를 달성하지 못하면 비즈니스 이해 단계로 돌아가 목표와 접근을 다시 검토합니다.

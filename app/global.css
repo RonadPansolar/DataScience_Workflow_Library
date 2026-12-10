@@ -1,0 +1,237 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import '@xyflow/react/dist/style.css';
+
+@theme {
+  --font-sans: var(--font-pretendard), 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+html {
+  scrollbar-gutter: stable;
+  word-break: keep-all;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* CRISP-DM 단계 색 (정책: 시각 디자인 규칙 — sky, teal, amber, violet, rose, emerald) */
+/* ------------------------------------------------------------------ */
+:root {
+  --phase-bu: #0284c7;
+  --phase-bu-tint: #f0f9ff;
+  --phase-du: #0d9488;
+  --phase-du-tint: #f0fdfa;
+  --phase-dp: #d97706;
+  --phase-dp-tint: #fffbeb;
+  --phase-mo: #7c3aed;
+  --phase-mo-tint: #f5f3ff;
+  --phase-ev: #e11d48;
+  --phase-ev-tint: #fff1f2;
+  --phase-de: #059669;
+  --phase-de-tint: #ecfdf5;
+  --rf-edge: #94a3b8;
+  --rf-edge-strong: #64748b;
+  --done: #16a34a;
+}
+.dark {
+  --phase-bu: #38bdf8;
+  --phase-bu-tint: rgb(56 189 248 / 0.08);
+  --phase-du: #2dd4bf;
+  --phase-du-tint: rgb(45 212 191 / 0.08);
+  --phase-dp: #fbbf24;
+  --phase-dp-tint: rgb(251 191 36 / 0.08);
+  --phase-mo: #a78bfa;
+  --phase-mo-tint: rgb(167 139 250 / 0.08);
+  --phase-ev: #fb7185;
+  --phase-ev-tint: rgb(251 113 133 / 0.08);
+  --phase-de: #34d399;
+  --phase-de-tint: rgb(52 211 153 / 0.08);
+  --rf-edge: #64748b;
+  --rf-edge-strong: #94a3b8;
+  --done: #4ade80;
+}
+[data-phase='bu'] { --phase: var(--phase-bu); --phase-tint: var(--phase-bu-tint); }
+[data-phase='du'] { --phase: var(--phase-du); --phase-tint: var(--phase-du-tint); }
+[data-phase='dp'] { --phase: var(--phase-dp); --phase-tint: var(--phase-dp-tint); }
+[data-phase='mo'] { --phase: var(--phase-mo); --phase-tint: var(--phase-mo-tint); }
+[data-phase='ev'] { --phase: var(--phase-ev); --phase-tint: var(--phase-ev-tint); }
+[data-phase='de'] { --phase: var(--phase-de); --phase-tint: var(--phase-de-tint); }
+
+/* ------------------------------------------------------------------ */
+/* 지식 베이스                                                          */
+/* ------------------------------------------------------------------ */
+
+/* 사이드바 상태 배지 */
+.kb-status-badge {
+  margin-inline-start: 0.375rem;
+  border-radius: 9999px;
+  padding: 0 0.375rem;
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+  background: var(--color-fd-muted);
+  color: var(--color-fd-muted-foreground);
+}
+.kb-status-badge[data-status='review'] {
+  background: color-mix(in oklab, var(--color-amber-500) 18%, transparent);
+  color: var(--color-amber-700);
+}
+.dark .kb-status-badge[data-status='review'] { color: var(--color-amber-300); }
+
+/* 위키링크: 마우스를 올리면 설명 미리보기 */
+.wikilink-wrap {
+  position: relative;
+  display: inline;
+}
+.wikilink-wrap > a {
+  text-decoration-style: dotted;
+}
+.wikilink-card {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  top: calc(100% + 6px);
+  width: max-content;
+  max-width: min(320px, 80vw);
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-fd-border);
+  background: var(--color-fd-popover);
+  color: var(--color-fd-popover-foreground);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-weight: 400;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  pointer-events: none;
+  white-space: normal;
+}
+.wikilink-wrap:hover > .wikilink-card,
+.wikilink-wrap:focus-within > .wikilink-card {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* 인용 가능한 블록 */
+.kb-block {
+  position: relative;
+  scroll-margin-top: 6rem;
+}
+.kb-block:target {
+  outline: 2px solid color-mix(in oklab, var(--color-fd-primary) 40%, transparent);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+/* 삽입 인용 상자 */
+.kb-embed > :first-child { margin-top: 0; }
+.kb-embed > :last-child { margin-bottom: 0; }
+
+/* 노트북 출력의 DataFrame 표 */
+.nb-html table {
+  font-size: 0.8125rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.nb-html th,
+.nb-html td {
+  padding: 0.25rem 0.625rem;
+  white-space: nowrap;
+}
+.nb-html .dataframe tbody tr th {
+  vertical-align: top;
+}
+
+/* ------------------------------------------------------------------ */
+/* 로드맵 (React Flow)                                                  */
+/* ------------------------------------------------------------------ */
+.roadmap-flow {
+  --xy-edge-stroke-default: var(--rf-edge);
+  --xy-edge-stroke-width-default: 1.5;
+  --xy-background-pattern-dots-color-default: color-mix(in oklab, var(--color-fd-muted-foreground) 35%, transparent);
+  --xy-minimap-background-color-default: var(--color-fd-card);
+  --xy-controls-button-background-color-default: var(--color-fd-card);
+  --xy-controls-button-background-color-hover-default: var(--color-fd-accent);
+  --xy-controls-button-color-default: var(--color-fd-foreground);
+  --xy-controls-button-border-color-default: var(--color-fd-border);
+  --xy-edge-label-background-color-default: var(--color-fd-background);
+  --xy-edge-label-color-default: var(--color-fd-muted-foreground);
+  background: var(--color-fd-background);
+}
+.roadmap-flow .react-flow__node {
+  font-family: inherit;
+}
+.roadmap-flow .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+.roadmap-flow .react-flow__edge.feedback .react-flow__edge-path {
+  stroke-dasharray: 6 5;
+}
+.roadmap-flow .react-flow__edge-text {
+  font-size: 11px;
+}
+.roadmap-flow .react-flow__node.selected > div,
+.roadmap-flow .react-flow__node:focus-visible > div {
+  outline: 2.5px solid var(--color-fd-primary);
+  outline-offset: 2px;
+}
+.roadmap-flow .react-flow__node-phase.selected > div,
+.roadmap-flow .react-flow__node-phase:focus-visible > div {
+  outline-offset: 0;
+}
+.roadmap-flow .react-flow__attribution {
+  background: transparent;
+  font-size: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-flow .react-flow__edge.animated path {
+    animation: none;
+  }
+}
+
+.roadmap-menu .menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.roadmap-menu .menu-item:hover {
+  background: var(--color-fd-accent);
+}
+
+/* 목표 체크리스트(GFM 작업 목록): 글머리 기호 대신 체크 상자만 보이게 */
+.prose ul.contains-task-list {
+  list-style: none;
+  padding-inline-start: 0.25rem;
+}
+.prose ul.contains-task-list > li.task-list-item {
+  padding-inline-start: 0;
+}
+.prose ul.contains-task-list > li.task-list-item::marker {
+  content: none;
+}
+.prose li.task-list-item > input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.5rem 0 0;
+  vertical-align: -0.15em;
+  accent-color: var(--done);
+}

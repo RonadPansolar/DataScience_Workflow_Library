@@ -1,0 +1,37 @@
+---
+id: term-dataframe
+title: 데이터프레임
+type: term
+description: 행과 열에 이름이 붙은 2차원 표 자료구조. pandas의 핵심 객체
+status: published
+term_en: DataFrame
+theory: tidy-data
+tags:
+  - pandas
+  - 데이터 구조
+aliases:
+  - DataFrame
+  - df
+  - 판다스 데이터프레임
+created: 2026-12-10
+---
+
+<Block id="definition">
+
+**데이터프레임**(DataFrame)은 행과 열로 된 표 모양의 자료구조로, 열마다 이름과 자료형을 따로 가집니다. pandas에서 데이터를 다루는 기본 단위이며, 열 하나를 꺼내면 시리즈(Series)가 됩니다.
+
+</Block>
+
+## 예시
+
+```python
+import pandas as pd
+
+df = pd.read_csv('customers.csv')   # 데이터프레임
+df['age']                           # 열 하나 → 시리즈
+df.shape                            # (행 수, 열 수)
+```
+
+## 자세히
+
+분석하기 좋은 데이터프레임의 모양은 [[tidy-data]]에서, 열마다 다른 자료형은 [[data-types]]에서 다룹니다.

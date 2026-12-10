@@ -1,0 +1,10 @@
+{
+  "title": "2. 데이터 이해",
+  "defaultOpen": true,
+  "pages": [
+    "du-collect-initial-data",
+    "du-describe-data",
+    "du-explore-data",
+    "du-verify-data-quality"
+  ]
+}
