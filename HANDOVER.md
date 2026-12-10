@@ -1,209 +1,189 @@
-# DataScience 작업 프로세스 라이브러리 — 명세서 및 인수인계서
+# DataScience 작업 프로세스 라이브러리 — 명세서 및 인수인계서 (3판)
 
-작성일 2026-12-10 · 같은 내용의 편집용 문서: https://claude.ai/artifact/F7uq1rFwzaW1YqdxkUd6hi
-(이 파일은 저장소 루트의 `HANDOVER.md`이자 claude.ai 프로젝트 문서 `handover/명세서-및-인수인계서.md`입니다.)
+작성일 2026-12-10 · 3판 · 저장소: https://github.com/RonadPansolar/DataScience_Workflow_Library
+(이 파일은 저장소 루트의 `HANDOVER.md`이자 claude.ai 프로젝트 문서 `handover/명세서-및-인수인계서.md`입니다. 1판 https://claude.ai/artifact/F7uq1rFwzaW1YqdxkUd6hi, 2판 https://claude.ai/artifact/PZxdRykU2v8HcyJHYLMHpB)
 
 ## 이 문서의 목적과 이어서 작업하는 법
 
-이 문서 하나로 지금까지 정한 정책, 만든 앱의 구조와 현황, 남은 일을 파악하고 다음 세션에서 바로 이어서 작업할 수 있습니다. 2026-12-09부터 12-10까지 나눈 대화 한 세션의 내용을 정리했습니다.
+이 문서 하나로 지금까지 정한 정책, 만든 앱의 구조와 현황, 남은 일을 파악하고 다음 세션에서 바로 이어서 작업할 수 있습니다. 3판은 2판에 GitHub 저장소 개설, 라이브러리 1.1 구현, GitHub Actions, 2026-12-10 사용자 결정 17개를 반영한 것입니다.
+
+이 문서와 짝을 이루는 문서는 프로젝트 문서 `spec/콘텐츠-입력-명세.md`(1.1)입니다. 이 문서는 라이브러리 자체(코드·구조·현황·할 일)를, 명세는 라이브러리가 받는 입력(관리자용 서비스의 출력) 규칙과 검사 결과 형식을 다룹니다. 두 문서가 겹치는 부분은 명세가 기준입니다.
 
 새 세션에서는 이 순서로 시작합니다.
 
-1. claude.ai 프로젝트(DataScience 작업 프로세스 라이브러리) 안에서 새 대화를 엽니다. 프로젝트 문서(`research/`, `handover/` 폴더)는 새 대화에서도 읽을 수 있습니다.
-2. 소스 코드 `ds-process-library.zip`을 첨부합니다. 이전 세션의 작업 폴더는 새 세션과 공유되지 않으므로, 코드는 이 zip 파일에만 남아 있습니다.
+1. claude.ai 프로젝트(DataScience 작업 프로세스 라이브러리) 안에서 새 대화를 엽니다.
+2. GitHub 저장소 `RonadPansolar/DataScience_Workflow_Library`를 연결합니다. 소스는 저장소에 있으므로 zip은 필요 없습니다.
 3. 맨 아래 "다음 세션 시작용 프롬프트"를 복사해 붙여 넣습니다.
 
-소스 코드를 GitHub 저장소에 올려 두면 다음부터는 zip 대신 저장소를 연결해 작업할 수 있습니다. 이번 세션에서는 GitHub 계정이 연결되어 있지 않아 올리지 못했습니다.
+## 프로젝트 개요와 두 프로젝트의 경계
 
-## 프로젝트 개요
-
-CRISP-DM을 기초로, 데이터 분석을 처음 하는 사람도 순서대로 따라 하면 분석을 끝낼 수 있게 만드는 작업 체계도 웹사이트입니다. 부트캠프에서 배운 이론을 실무 단계별 핵심 작업에 연결하는 것이 목표이고, 누구나 쓸 수 있게 공개하는 것을 전제로 합니다.
+CRISP-DM을 기초로, 데이터 분석을 처음 하는 사람도 순서대로 따라 하면 분석을 끝낼 수 있게 만드는 작업 체계도 웹사이트입니다. 부트캠프에서 배운 이론을 실무 단계별 핵심 작업에 연결하는 것이 목표이고, 누구나 쓸 수 있게 공개합니다(공개 저장소, GitHub Pages).
 
 | 기능 | 하는 일 | 본뜬 곳 |
 | --- | --- | --- |
-| 로드맵 | CRISP-DM 흐름을 블록 흐름도로 보여 줌. 노드를 옮겨 보고, 완료를 체크하고, 눌러서 작업 페이지로 이동 | [EFT Library 스토리 로드맵](https://eftlibrary.com/story/roadmap)의 노드 유형·색 체계 + 퀘스트 로드맵의 드래그·완료 체크 |
+| 로드맵 | CRISP-DM 흐름을 블록 흐름도로 보여 줌. 완료를 체크하고, 눌러서 작업 페이지로 이동. 방문자가 노드를 옮기고·숨기고·연결선을 그어 임시로 고치고 되돌리기·다시 실행·초기화 | [EFT Library 스토리 로드맵](https://eftlibrary.com/story/roadmap)의 노드 유형·색 체계 + 퀘스트 로드맵의 드래그·완료 체크 |
 | 지식 베이스 | 단계별 이론, 실습 코드, 실무 에러와 해결을 노션처럼 정리. 겹치는 이론은 새로 쓰지 않고 인용 | [EFT Library 단계 페이지](https://eftlibrary.com/story/the-labyrinth)의 요구 조건·목표·가이드 구성 |
 
-로드맵의 순서는 프로젝트 파일 `crispdm.png`의 6단계(비즈니스 이해 → 데이터 이해 → 데이터 준비 → 모델링 → 평가 → 배포)를 따릅니다. EFT Library는 게임(이스케이프 프롬 타르코프) 공략 사이트라서 구조와 상호작용만 빌려 오고, 내용은 가져오지 않습니다. 사이트 콘텐츠의 라이선스가 CC BY-NC-ND 4.0이기 때문입니다.
+로드맵의 순서는 프로젝트 파일 `crispdm.png`의 6단계(비즈니스 이해 → 데이터 이해 → 데이터 준비 → 모델링 → 평가 → 배포)를 따릅니다. EFT Library는 게임 공략 사이트라서 구조와 상호작용만 빌려 오고 내용은 가져오지 않습니다(사이트 콘텐츠 라이선스 CC BY-NC-ND 4.0).
+
+### 두 프로젝트의 역할
+
+콘텐츠를 쓰고 고치는 편집 기능은 별도 claude.ai 프로젝트 "DataScience 작업 프로세스 라이브러리 - 관리자용 서버 구축"이 맡고, 이 프로젝트는 그 결과물을 받아 사이트로 만드는 쪽을 맡습니다. 편집 도구는 Obsidian + GitHub 조합이고, 사용자 PC에는 Node.js를 설치하지 않습니다. Node.js 작업은 Claude가 맡고, 검사·빌드·배포는 GitHub Actions에서 합니다.
+
+```text
+관리자용 서비스 (다른 프로젝트)               이 프로젝트 (라이브러리)
+  Obsidian 보관함에서 작성                       content/, notebooks/ 를 입력으로 받음
+  이름·위치·형식 정리, 이미지 변환               GitHub 저장소 RonadPansolar/DataScience_Workflow_Library
+  노트북 실행(기본)                                     │
+  콘텐츠 입력 명세 1.1에 맞춰 출력  ──PR──▶              ▼
+  검사 결과·변경 보고서를 보여 주고      GitHub Actions (Node.js 24.24.0, pnpm 10)
+  사용자가 합치기를 결정           ◀──보고서──  ci.yml: pnpm index → lint·타입 → next build → (PR) 보고서 / (main) Pages 배포
+                                                 notebooks.yml: (보조) 노트북 실행 후 다시 커밋
+```
+
+| 구분 | 이 프로젝트 | 관리자용 서비스 프로젝트 |
+| --- | --- | --- |
+| 맡는 파일 | `app/`, `components/`, `lib/`, `plugins/`, `scripts/`, `templates/`, `.github/`, 설정 파일, 초기 콘텐츠 | `content/`, `notebooks/` 아래 콘텐츠 |
+| 정하는 것 | 입력 규칙(콘텐츠 입력 명세), 검사 규칙, 검사 보고서 형식, 화면 | 편집 화면, Obsidian 설정, 출력 변환, 합치기 화면 |
+| 경계 문서 | 프로젝트 문서 `spec/콘텐츠-입력-명세.md` 1.1 | 같은 문서를 출력 설계에 사용 |
 
 ## 대화 경과와 결정 기록
 
-요청을 차례로 진행했고, 조사(1~3) → 정책 설계(4, 5) → 구현(6) → 인수인계(7) → 실행 환경 결정(8) → 작성 방식 검토(9) 순서입니다. 각 단계의 결정은 다음 단계의 전제가 되었습니다.
-
 | 순서 | 요청 | 결과물 | 핵심 결정 |
 | --- | --- | --- | --- |
-| 1 | 참고 링크 두 개와 CRISP-DM 이미지를 보고 만들려는 것을 파악 | 대화 답변 | 로드맵은 블록 흐름도 + 작업 페이지 연결, 작업 페이지는 요구 조건·목표·가이드 구성, 이론·코드·에러는 별도 데이터베이스에서 인용 |
-| 2 | EFT Library 로드맵의 구현 방식 조사(커뮤니티, GitHub, 검색) | `research/eft-library-roadmap-구현분석.md` | 로드맵은 @xyflow/react 12(React Flow). 노드 좌표를 DB에 손으로 넣고 본문을 HTML 덩어리로 저장하는 방식은 따라 하지 않기로 함 |
-| 3 | EFT Library 아키텍처에서 차용할 것과 다른 해결책 | `research/아키텍처-차용-및-대안.md` | Next.js·React Flow 차용, 백엔드·DB 없이 정적 사이트로 시작. roadmap.sh(노드 id = 파일 이름), JSON Canvas, 위키링크·백링크, 노트북 셀 인용 방식을 가져옴 |
-| 4 | 노션 같은 형식의 데이터베이스(지식 베이스) 구축 정책 | 정책 문서 + `research/지식베이스-구축-정책-요약.md` | MDX 파일 = 페이지, frontmatter = 속성(스키마 검증), 컬렉션 6개, 관계는 한쪽에만, `[[링크]]`와 `![[블록 인용]]`. 노션을 CMS로 쓰는 안은 보류 |
-| 5 | 로드맵 구축 정책 | 정책 문서 + `research/로드맵-구축-정책-요약.md` | 데이터는 `crisp-dm.json` 하나, 노드 id = 작업 페이지 id, 노드 4종·엣지 3종, 격자 자동 배치, 브라우저 저장, Obsidian Canvas 왕복 |
-| 6 | 정책대로 앱 제작 | 소스 zip, 화면 캡처, `research/구현-현황-및-정책-차이.md` | Next.js 16 + Fumadocs 16 + React Flow 12 정적 사이트. 데이터 이해 단계를 먼저 끝까지 완성하고 나머지 20개 작업은 작성 중으로 둠 |
-| 7 | 명세서와 인수인계서 | 이 문서 + `handover/명세서-및-인수인계서.md` | 다음 세션은 이 문서와 소스 zip으로 이어감 |
-| 8 | Node.js 24 LTS로 바꿀 때 생길 수 있는 오류 조사 (사용자 결정: 22는 2027-04-30 지원 종료라 24.24.0 사용) | `research/node24-전환-검토.md`, 소스 zip 갱신 | 24.24.0에서 설치·검사·빌드·실행 모두 통과. 사용자 PC가 Windows x64라서 Windows에서 막히던 두 곳을 고침: `pnpm dev`(scripts/dev.ts가 .cmd를 직접 실행하던 문제)와 `pnpm notebooks`(python3 고정 → scripts/notebooks.ts가 파이썬을 찾음) |
-| 9 | 노션식 기능 18가지가 Obsidian + GitHub 조합에서 되는지 검토 | `research/노션식-작성-기능-검토.md`, 소스 zip 갱신 | 11가지는 그대로 됨. 본문 이미지가 정적 사이트에서 깨지던 버그를 고침(`next.config.mjs`의 `images.unoptimized`). 콜아웃·토글·글씨색·탭·버튼·Obsidian 이미지 붙여넣기는 변환 플러그인을 더하면 가능(사용자 결정 대기). 노션에서 써서 내보내는 방식은 콜아웃·토글·색·링크가 깨져 권하지 않음 |
+| 1 | 참고 링크 두 개와 CRISP-DM 이미지를 보고 만들려는 것을 파악 | 대화 답변 | 로드맵은 블록 흐름도 + 작업 페이지 연결, 작업 페이지는 요구 조건·목표·가이드, 이론·코드·에러는 별도 데이터베이스에서 인용 |
+| 2 | EFT Library 로드맵 구현 방식 조사 | `research/eft-library-roadmap-구현분석.md` | 로드맵은 @xyflow/react 12. 노드 좌표를 DB에 손으로 넣고 본문을 HTML로 저장하는 방식은 따라 하지 않음 |
+| 3 | 차용할 것과 다른 해결책 | `research/아키텍처-차용-및-대안.md` | Next.js·React Flow 차용, 백엔드 없이 정적 사이트. roadmap.sh(노드 id = 파일 이름), JSON Canvas, 위키링크·백링크, 노트북 셀 인용 |
+| 4 | 지식 베이스 구축 정책 | 정책 문서 + `research/지식베이스-구축-정책-요약.md` | MDX 파일 = 페이지, frontmatter = 속성, 컬렉션 6개, 관계는 한쪽에만, `[[링크]]`와 `![[블록 인용]]` |
+| 5 | 로드맵 구축 정책 | 정책 문서 + `research/로드맵-구축-정책-요약.md` | `crisp-dm.json` 하나, 노드 id = 작업 페이지 id, 노드 4종·엣지 3종, 격자 자동 배치, 브라우저 저장, Canvas 왕복 |
+| 6 | 정책대로 앱 제작 | 소스, `research/구현-현황-및-정책-차이.md` | Next.js 16 + Fumadocs 16 + React Flow 12 정적 사이트. 데이터 이해 단계를 먼저 완성 |
+| 7 | 명세서와 인수인계서 | 1판 | 다음 세션은 이 문서로 이어감 |
+| 8 | Node.js 24 전환 검토 | `research/node24-전환-검토.md` | 24.24.0 사용. Windows에서 막히던 `pnpm dev`, `pnpm notebooks` 고침 |
+| 9 | 노션식 기능 18가지 검토 | `research/노션식-작성-기능-검토.md` | 11가지는 그대로 됨. 콜아웃·토글·탭 등은 1.2로. 본문 이미지 버그 고침(`images.unoptimized`) |
+| 10 | 편집 방식과 프로젝트 역할 | 대화 답변 | 편집은 Obsidian + GitHub, 별도 관리자용 서비스 프로젝트. 사용자 PC에 Node.js 설치하지 않음 |
+| 11 | 콘텐츠 입력 명세 | 명세 1.0, `spec/archive/콘텐츠-입력-명세-1.0.md` | 관리자용 서비스의 출력 = `content/`, `notebooks/` 아래 파일. 검사·빌드·배포는 GitHub Actions |
+| 12 | 입출력 호환성 검토 | `research/입출력-호환성-검토.md` | Obsidian 형식과 맞물려 막히는 지점 7개, 조용히 깨지는 지점 4개. 라이브러리 1.1과 명세 1.1로 대응 |
+| 13 | 이미지 업로드 정책 | `research/이미지-업로드-정책-검토.md` | 저장소 안 `_assets/<id>/`, 이름 `<id>--<설명>`, `![[이름\|대체 텍스트\|폭]]`, Mermaid |
+| 14 | 종합 갱신 | 2판, 명세 1.1 초안 | 잠정 결정 10개와 열린 질문 정리. 구현은 다음 채팅 |
+| 15 | **GitHub 저장소 개설, 라이브러리 1.1 구현, Actions** (2026-12-10) | 저장소 첫 커밋 `669fa00`, Pull Request #1, 이 문서(3판), 명세 1.1 확정 | 아래 "사용자 결정 (2026-12-10)" 17개. Actions 검사가 Node.js 24.24.0에서 통과 |
+
+### 사용자 결정 (2026-12-10)
+
+명세 1.1 초안의 잠정 결정 10개 중 용량 기준만 바꾸고 나머지를 확정했고, 열린 질문 7개를 정했습니다. 명세 1.1의 "결정 사항" 표와 같은 내용입니다.
+
+| 항목 | 결정 | 구현 위치 |
+| --- | --- | --- |
+| 이미지 용량 | 400KB 권장, 1MB 경고, 2MB 실패, 가로 1600px 경고 | `scripts/build-index.ts` `IMAGE_LIMITS` |
+| 이미지 위치·이름·변환·총량, 보관함 범위, 첨부 위치, 반영 방식, 태그 띄어쓰기, Mermaid | 잠정 결정대로 확정 | 명세 1.1 |
+| 저장소 | `RonadPansolar/DataScience_Workflow_Library`, 공개 | GitHub |
+| Obsidian 블록 표시 `^id` | 보류 | 검사가 경고만 함 |
+| 노트북 실행 주체 | 기본: 서비스가 Python 환경에서 실행해 결과까지 넣음. 보조: GitHub Actions가 실행해 다시 커밋 | `.github/workflows/notebooks.yml` |
+| 합치기 | 검사를 통과해도 서비스가 결과를 시각화해 보여 주고 사용자가 최종 결정 | `scripts/change-report.ts`, `ci.yml`의 고정 댓글·아티팩트 |
+| 로드맵 편집 화면 | 방문자가 임시로 고침, 세션(탭) 종료 시 리셋, 원본 데이터 불변(절대 원칙), 기본 로드맵은 관리자가 서비스로 갱신한 것, 되돌리기·다시 실행·초기화 버튼 | `lib/roadmap-session.ts`, `components/roadmap/` |
+| 메뉴 순서 | 서비스가 정해 `meta.json`에 적음 | `build-index.ts` 메뉴 검사(빠지면 경고) |
+| 검사 결과 전달 | 서비스 화면과 Pull Request 화면 | `pnpm index --report`, 파일 줄 주석, 고정 댓글, `check-report` 아티팩트 |
 
 ## 산출물 목록
 
-정책 원문 2개는 Claude Docs에, 요약과 기록은 프로젝트 문서에, 앱 소스는 zip 파일에 있습니다. 내용이 다르면 정책 원문보다 "정책과 다르게 구현한 점" 섹션과 소스의 README가 우선입니다.
-
 | 산출물 | 위치 | 내용 |
 | --- | --- | --- |
-| [지식 베이스(데이터베이스) 구축 정책](https://claude.ai/artifact/X23su3haUvV2mTv5AsqiYE) | Claude Docs | 컬렉션, 속성, 관계, 인용, ID, 뷰, 작성·검수 워크플로, 노트북 정책 원문 |
-| [로드맵 구축 정책](https://claude.ai/artifact/CCX5Xmka4X8hetjXoEZ2Ty) | Claude Docs | 노드·엣지, 데이터 형식, 배치, 상호작용, 저장, 검증, 변경 관리 원문 |
-| EFT Library 로드맵 구현 분석 | 프로젝트 `research/eft-library-roadmap-구현분석.md` | 참고 사이트의 라이브러리·코드 구조 분석 |
-| 아키텍처 차용과 대안 | 프로젝트 `research/아키텍처-차용-및-대안.md` | 차용·보류·제외 판단표, 다른 오픈소스 해결책 |
-| 지식 베이스 정책 요약 | 프로젝트 `research/지식베이스-구축-정책-요약.md` | 정책 원문의 핵심 결정 |
-| 로드맵 정책 요약 | 프로젝트 `research/로드맵-구축-정책-요약.md` | 정책 원문의 핵심 결정 |
-| 구현 현황과 정책 차이 | 프로젝트 `research/구현-현황-및-정책-차이.md` | 1단계 구현 요약 |
-| 명세서 및 인수인계서 | [Claude Docs](https://claude.ai/artifact/F7uq1rFwzaW1YqdxkUd6hi), 프로젝트 `handover/명세서-및-인수인계서.md`, 저장소 `HANDOVER.md` (같은 내용) | 전체 명세와 인수인계 |
-| 앱 소스 코드 | 대화에서 받은 `ds-process-library.zip` (약 1MB) | node_modules와 빌드 결과를 뺀 저장소 전체 |
-| 화면 캡처 | `1-로드맵.png`, `2-작업-단계-페이지.png`, `3-인용과-노트북-결과.png` | 빌드한 사이트의 실제 화면 |
+| 앱 소스 | GitHub `RonadPansolar/DataScience_Workflow_Library` (`main` + PR #1 `feature/library-1.1`) | 저장소 전체. 사용자 PC의 `ds-process-library_v.0.0.2`가 첫 커밋의 원본 |
+| 명세서 및 인수인계서 3판 (이 문서) | 저장소 `HANDOVER.md`, 프로젝트 `handover/명세서-및-인수인계서.md` | 전체 명세와 인수인계 |
+| 콘텐츠 입력 명세 1.1 | 프로젝트 `spec/콘텐츠-입력-명세.md` (편집용 원본 https://claude.ai/artifact/9oEDLk367W7XmXfYxkfs7k 은 초안) | 관리자용 서비스의 출력 규칙, 검사 보고서 형식, 사용자 결정 |
+| 콘텐츠 입력 명세 1.0 | 프로젝트 `spec/archive/콘텐츠-입력-명세-1.0.md` | 라이브러리 1.0 기준 (보관) |
+| [지식 베이스 구축 정책](https://claude.ai/artifact/X23su3haUvV2mTv5AsqiYE), [로드맵 구축 정책](https://claude.ai/artifact/CCX5Xmka4X8hetjXoEZ2Ty) | Claude Docs | 정책 원문. 다르게 구현한 점은 이 문서와 README 기준 |
+| 조사·검토 문서 10개 | 프로젝트 `research/` | 위 결정 기록 표의 각 단계 |
 | CRISP-DM 그림 | 프로젝트 파일 `crispdm.png` | 로드맵 순서의 기준 |
 
 ## 시스템 명세
 
-서버와 데이터베이스 없이 Git 저장소의 파일만으로 동작하는 정적 사이트입니다. 빌드할 때 검사 스크립트가 지식 베이스와 로드맵을 검증하고 색인을 만들면, Next.js가 그 색인으로 모든 페이지를 HTML로 만듭니다.
+서버와 데이터베이스 없이 Git 저장소의 파일만으로 동작하는 정적 사이트입니다. 검사 스크립트가 지식 베이스와 로드맵을 검증하고 색인을 만들면, Next.js가 그 색인으로 모든 페이지를 HTML로 만듭니다.
 
 ```text
 작성하는 파일(Git 저장소)
-  content/kb/*.mdx (페이지 64개)  ·  content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 27개)
+  content/kb/**/*.mdx|md (페이지 64개)  ·  …/_assets/<id>/ (이미지, 아직 없음)
+  content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 27개)
         │
         ▼
-scripts/build-index.ts (pnpm index) — 스키마·링크·인용·로드맵 규칙 검사, 오류가 하나라도 있으면 빌드 중단
+scripts/build-index.ts (pnpm index [--report 파일]) — 스키마·링크·앵커·인용·이미지·마크다운 링크·메뉴·로드맵 검사
+        │                                              오류가 하나라도 있으면 종료 코드 1
+        ▼
+.generated/ — kb-index.json(페이지·관계·블록·이미지 이름 색인) · notebook-cells.json · roadmap-view.json (· check-report.json)
         │
         ▼
-.generated/ — kb-index.json · notebook-cells.json · roadmap-view.json
+Next.js 정적 빌드 — Fumadocs가 MDX 컴파일, remark-wiki가 [[링크]]·![[인용]]·![[이미지]]·.md 링크를 바꿈,
+                    remarkMdxMermaid가 ```mermaid를 <Mermaid>로, 페이지 컴포넌트가 색인으로 자동 섹션을 그림
         │
         ▼
-Next.js 정적 빌드 (pnpm build) — Fumadocs가 MDX를 컴파일, remark-wiki가 [[링크]]·![[인용]]을 바꿈,
-                                  페이지 컴포넌트가 색인을 읽어 자동 섹션·목록·노트북 결과를 그림
-        │
-        ▼
-out/ 정적 사이트 (HTML·JS, 검색 색인 /api/search.json) ──▶ 브라우저: 로드맵(React Flow) · 지식 베이스 · 검색,
-                                                            완료 체크와 옮긴 배치는 localStorage에 저장
+out/ 정적 사이트 ──▶ GitHub Pages https://ronadpansolar.github.io/DataScience_Workflow_Library/ (BASE_PATH 자동)
+                     브라우저: 로드맵(React Flow) · 지식 베이스 · 검색
+                     완료 체크는 localStorage, 로드맵 임시 편집은 sessionStorage
 ```
 
 ### 기술 스택
 
 | 영역 | 사용한 것 | 버전 |
 | --- | --- | --- |
-| 프레임워크 | Next.js App Router, 정적 내보내기(`output: 'export'`, `trailingSlash: true`) | Next.js 16.5, React 19.3 |
+| 프레임워크 | Next.js App Router, 정적 내보내기(`output: 'export'`, `trailingSlash`, `images.unoptimized`, `basePath`는 환경 변수 `BASE_PATH`) | Next.js 16.5, React 19.3 |
 | 문서 사이트 | Fumadocs (fumadocs-core, fumadocs-ui = @fumadocs/base-ui, fumadocs-mdx) | 16.20.1 / 16.0.1 |
 | 로드맵 | @xyflow/react (React Flow) | 12.12.1 |
-| 스키마 검증 | Zod (Fumadocs와 검사 스크립트가 같은 스키마 사용) | 4 |
-| 화면 | Tailwind CSS, Pretendard 글꼴(로컬 파일), next-themes, lucide 아이콘 | Tailwind 4 |
-| 수식·검색 | KaTeX(remark-math, rehype-katex), Fumadocs 정적 검색(색인 `/api/search.json`) | |
-| 검사 스크립트 | tsx, unified/remark(mdx, gfm, math, frontmatter), gray-matter | |
-| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, nbclient 0.11 | `requirements.txt`에 고정 |
-| 도구 | Node.js 24 LTS(사용자 결정, 24.24.0에서 확인), pnpm 10 | 처음 빌드는 Node.js 22.23 + pnpm 10.28, 전환 시험은 24.24.0 + pnpm 10.34 |
+| 스키마 검증 | Zod | 4 |
+| 화면 | Tailwind CSS, Pretendard(로컬 파일), next-themes, lucide | Tailwind 4 |
+| 수식·흐름도·검색 | KaTeX, Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | mermaid 12.4.1 |
+| 검사 스크립트 | tsx, unified/remark, gray-matter, github-slugger, image-size | image-size 2.3.0 |
+| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, nbclient 0.11 | `requirements.txt` |
+| 도구 | Node.js 24.24.0, pnpm 10 | GitHub Actions와 Claude 작업 환경에서만 |
+| CI/CD | GitHub Actions: checkout v6, setup-node v6, pnpm/action-setup v4, setup-python v6, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5, github-script v8 | `.github/workflows/` |
 
 ### 폴더 구조
 
 ```text
+.github/workflows/
+  ci.yml               검사·빌드·배포 (작업 이름 "콘텐츠 검사와 빌드" = 필수 검사)
+  notebooks.yml        노트북 실행 (보조)
 content/
-  kb/                  지식 베이스 (파일 하나 = 페이지, 폴더 = 상위 페이지)
+  kb/                  지식 베이스 (파일 하나 = 페이지, 폴더 = 상위 페이지, . 과 _ 로 시작하는 폴더는 무시)
     index.mdx          지식 베이스 첫 화면(작성 현황 보드)
-    steps/             작업 단계 24개, 단계별 폴더 + 단계 개요 index.mdx
-    theory/            이론 (business, statistics, preprocessing, visualization)
-    code/              코드 레시피 (pandas, matplotlib)
-    errors/            에러 복기 (pandas, matplotlib)
-    glossary/          용어
-    guides/            튜토리얼
-  roadmap/
-    crisp-dm.json      로드맵 노드·엣지 (유일한 기준 데이터)
-    CHANGELOG.md       로드맵 변경 기록
-  tags.json            쓸 수 있는 태그 목록
-notebooks/             실습 노트북(출력 포함), data/ 에 합성 데이터
-templates/             페이지 유형별 템플릿 6개
+    steps/ theory/ code/ errors/ glossary/ guides/
+    …/_assets/<id>/    이미지
+  roadmap/crisp-dm.json, CHANGELOG.md
+  tags.json            태그 30개 (공백 없음)
+notebooks/             실습 노트북(출력 포함), data/ 합성 데이터
+templates/             페이지 유형별 템플릿 6개 (1.1 표기 안내 주석 포함)
 scripts/
-  build-index.ts       검사 + 색인 생성 (핵심)
-  dev.ts               개발 서버 + 내용 변경 시 색인 재생성
-  new-page.ts          템플릿으로 새 페이지
-  roadmap-canvas.ts    Obsidian Canvas 내보내기·가져오기
-  notebooks.ts         파이썬을 찾아 run_notebooks.py 실행 (pnpm notebooks)
-  run_notebooks.py     노트북 재실행
-plugins/remark-wiki.ts [[링크]]와 ![[인용]] 변환
-lib/                   kb-schema.ts, roadmap-schema.ts(스키마·배치 상수), kb-index.ts, roadmap-data.ts,
-                       mdx-parse.ts, notebook.ts, progress.ts(브라우저 저장), source.tsx, shared.ts
+  build-index.ts       검사 + 색인 + --report (핵심)
+  change-report.ts     PR 변경 보고서 (Markdown + JSON + Mermaid)
+  dev.ts, new-page.ts, roadmap-canvas.ts, notebooks.ts, run_notebooks.py
+plugins/remark-wiki.ts [[링크]], ![[인용]], ![[이미지]], .md 상대 링크, 삽입 블록 안 상대 경로 보정
+lib/                   kb-schema, roadmap-schema(LAYOUT), kb-index, roadmap-data, mdx-parse(앵커·이미지·링크 분석),
+                       notebook, progress(완료 체크), roadmap-session(임시 편집·되돌리기), source, shared
 components/
-  roadmap/             roadmap-app, nodes, panel, list-view
-  kb/                  collection-view, block, embed, wiki-link, notebook-cell, auto-sections, page-header 등
-  home/                홈 진행 카드
+  roadmap/             roadmap-app(도구 막대: 되돌리기·다시 실행·초기화), nodes, panel(선 잇기·숨기기), list-view
+  kb/                  collection-view, block, embed, wiki-link, notebook-cell, kb-image, mermaid, auto-sections 등
 app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 ```
 
-## 지식 베이스 명세
+## 지식 베이스와 로드맵 요약
 
-지식 베이스는 `content/kb/`의 MDX 파일 64개로 이루어진 노션식 데이터베이스입니다. 파일 맨 위의 속성은 Zod 스키마(`lib/kb-schema.ts`)로, 링크·인용·관계는 빌드 검사로 확인합니다.
+파일 구조, 속성 스키마, 본문 문법, 로드맵 JSON 형식, 검사 규칙은 명세 1.1에 있으므로 여기에는 요약과 명세에 없는 화면 동작만 적습니다.
 
-### 페이지 유형
+### 지식 베이스
 
-| 유형 | 폴더 | 답하는 질문 | 유형별 속성 | 관계(이쪽에만 적음) | 인용 블록 |
-| --- | --- | --- | --- | --- | --- |
-| step 작업 단계 | `steps/{단계 폴더}` | 무엇을 해야 하나 | phase, order(1부터 9), crisp_task, outputs | theories, code | 없음 |
-| theory 이론 | `theory/{분야}` | 왜 그렇게 하나 | domain, sources | prerequisites | summary, formula, compare |
-| code 코드 레시피 | `code/{라이브러리}` | 코드로 어떻게 하나 | library, library_version, notebook(경로#라벨), browser_runnable | theories | code, output |
-| error 에러 복기 | `errors/{라이브러리}` | 왜 나고 어떻게 고치나 | library, error_type, error_message, environment, occurred, resolved | steps, code | fix |
-| term 용어 | `glossary` | 무슨 뜻인가 | term_en, abbreviation | theory | definition |
-| guide 튜토리얼 | `guides` | 처음부터 따라 하기 | dataset, duration_min | steps | 없음 |
-| hub 개요(구현 때 추가) | 각 폴더의 `index.mdx` | 목록과 안내 | phase(단계 개요만) | 없음 | 없음 |
+`content/kb/`의 MDX 파일 64개. 페이지 유형 7가지(step, theory, code, error, term, guide, hub), 첫 번째 폴더가 유형을, 파일 이름이 id를 정합니다. 속성은 Zod 스키마(`lib/kb-schema.ts`)로, 링크·인용·관계·이미지·메뉴는 `scripts/build-index.ts`로 검사합니다.
 
-이론 분야는 business, statistics, preprocessing, visualization, modeling, evaluation 여섯 가지입니다.
-
-### 공통 속성과 ID 규칙
-
-- **id**: 영문 소문자·숫자·하이픈, 파일 이름과 같고 전체에서 유일하며 바꾸지 않습니다. 바꿔야 하면 새 페이지의 `former_ids`에 옛 id를 남깁니다.
-- **형식**: 작업 단계 `{bu|du|dp|mo|ev|de}-{CRISP-DM 작업명}`(로드맵 노드 id와 같음), 코드 `{라이브러리}-{동작}`, 에러 `{라이브러리}-{에러종류}-{상황}`, 용어 `term-…`, 튜토리얼 `guide-{데이터셋}-{목표}`, 단계 개요 `phase-bu` 등. 나머지 개요 페이지는 `hub-폴더명`으로 자동 지정됩니다.
-- **title, description**: 한국어 제목, 80자 이내 한 줄 설명
-- **status**: draft(작성 중) → review(검수 중) → published(공개), 없애는 페이지는 deprecated + `replaced_by`
-- **level**: beginner(입문), intermediate(중급), advanced(고급)
-- **tags, aliases, created**: `content/tags.json`에 등록된 태그만, 검색용 다른 이름, 처음 쓴 날(수정일은 Git에서 자동)
-
-### 페이지 잇는 법
-
-| 방법 | 쓰는 법 | 화면에서의 결과 |
+| 페이지 잇는 법 | 쓰는 법 | 화면 |
 | --- | --- | --- |
-| 관계 속성 | `theories: [missing-values]` | 페이지 아래 자동 섹션, 로드맵 노드의 이론·코드·에러 수 |
-| 본문 링크 | `[[missing-values]]`, `[[id#제목-앵커]]` | 링크와, 마우스를 올리면 보이는 요약 카드 |
-| 삽입 인용 | 문단에 단독으로 `![[missing-values#summary]]` | 원본 `<Block id>` 내용을 상자로 삽입. 원본을 고치면 모든 인용이 바뀜 |
-| 노트북 셀 | `<NotebookCell src="notebooks/…ipynb#라벨" />`, 선택 `hideCode`·`hideOutput` | 셀 코드와 실행 결과(표, 그림, 에러) |
-| 목록 뷰 | `<CollectionView collection layout filter groupBy sort columns includeDrafts />` | 표, 보드(상태별), 갤러리, 목록 |
+| 관계 속성 | `theories: [missing-values]` | 자동 섹션, 로드맵 노드의 이론·코드·에러 수 |
+| 본문 링크 | `[[id]]`, `[[id#제목 글자]]`, `[[id#^블록]]`, `[글자](./id.mdx)` | 링크 + 마우스 올리면 요약 카드 |
+| 삽입 인용 | 단독 문단 `![[id#summary]]`, `![[id#^summary]]` | 원본 `<Block>` 내용을 상자로 삽입 |
+| 이미지 | `![[이름\|대체 텍스트\|폭]]` | `_assets`에서 이름으로 찾아 해시 주소로 복사, 폭은 `<KbImage>` |
+| 노트북 셀 | `<NotebookCell src="notebooks/…ipynb#라벨" />` | 셀 코드와 실행 결과 |
+| 목록 뷰 | `<CollectionView … />` | 표, 보드, 갤러리, 목록 |
+| 흐름도 | ```` ```mermaid ```` | 그림 (다크 모드 따라감) |
 
-링크에 다른 이름을 보이려면 id 뒤에 세로선과 이름을 붙입니다(예: `[[term-dataframe|데이터프레임]]`). 삽입 인용은 한 단계까지만 되고, 인용된 내용 안의 인용은 링크로 바뀝니다. 블록은 20줄 이내로 유지합니다.
+### 로드맵
 
-### 자동으로 붙는 섹션
-
-| 유형 | 페이지 아래에 붙는 것 |
-| --- | --- |
-| 작업 단계 | 관련 이론·코드, 자주 겪는 에러, 이 단계를 다루는 튜토리얼, 다음 단계(로드맵에서 계산), 백링크. 본문의 `<Prerequisites />`는 앞 작업과 가져올 산출물을 보여 줌 |
-| 이론 | 먼저 알아 둘 이론, 이 이론을 쓰는 작업 단계·코드·용어, 다음에 배울 이론, 백링크, 참고 문헌 |
-| 코드 | 관련 이론, 이 코드를 쓰는 작업 단계, 관련 에러 |
-| 에러 | 이 에러가 나는 작업 단계, 관련 코드 |
-| 용어, 튜토리얼 | 자세히 볼 이론, 지나가는 작업 단계 |
-
-### 빌드 검사 규칙 (`pnpm index`)
-
-- **실패**: 속성 스키마 위반, id 중복·파일 이름 불일치, 없는 대상을 가리키는 링크·관계·인용·블록·앵커, 관계 대상의 유형 불일치, 등록되지 않은 태그, replaced_by 없는 deprecated, 이미지 대체 텍스트·파일 누락, 블록 id 중복, 없는 노트북 파일·라벨, 문단 중간의 삽입 인용, 로드맵 규칙 위반
-- **경고**: 20줄이 넘는 인용 블록, 이론이 연결되지 않은 공개 작업 단계, 아무도 링크하지 않는 공개 페이지(작업 단계·튜토리얼 제외), 첫 단계에서 닿지 않는 작업
-- **생성 파일**(`.generated/`): `kb-index.json`(페이지별 속성·관계·역참조·링크·인용·백링크·블록), `notebook-cells.json`("경로#라벨"별 코드와 출력), `roadmap-view.json`(로드맵 화면용 노드·엣지)
-
-## 로드맵 명세
-
-로드맵은 `content/roadmap/crisp-dm.json`(version 1)의 노드 34개와 엣지 33개를 React Flow로 그립니다. 작업 노드의 id가 작업 단계 페이지의 id와 같아서, 노드를 누르면 같은 id의 페이지로 갑니다. 노드의 제목과 설명은 JSON에 적지 않고 지식 베이스 페이지 속성에서 가져옵니다.
-
-### 노드와 엣지
-
-| 종류 | 개수 | 화면 | 비고 |
-| --- | --- | --- | --- |
-| phase 단계 | 6 | 단계 상자. 머리말을 끌면 단계 전체가 움직임 | `phase-bu`, `phase-du`, `phase-dp`, `phase-mo`, `phase-ev`, `phase-de` |
-| task 작업 | 24 | 220×80 카드, 완료 체크, 난이도·작성 중·에러 수 배지 | 부모 = 단계, `optional`이면 선택 표시 |
-| decision 판단 | 2 | 점선 테두리 + 마름모 아이콘 | `dec-data-ok`(데이터가 분석에 충분한가?), `dec-model-ok`(모델이 성공 기준을 넘는가?) |
-| deliverable 최종 산출물 | 2 | 굵은 테두리, 배포 열 아래 | `deliv-final-report`(최종 보고서), `deliv-deployed-model`(운영 중인 결과물) |
-| sequence 진행 엣지 | 25 | 실선 | 단계 안 작업 순서, 단계 사이 BU→DU·DP→MO·EV→DE, 배포→최종 산출물 |
-| branch 분기 엣지 | 4 | 실선 + "예/아니오" 라벨 | 예: 데이터 준비·평가로 / 아니오: `du-collect-initial-data`·`mo-build-model`로 |
-| feedback 되돌아가기 엣지 | 4 | 점선, 움직임 | 데이터 이해→비즈니스 이해 "목표 조정", 모델링→데이터 준비 "데이터 재준비", 평가→비즈니스 이해 "목표 재검토", 배포→비즈니스 이해 "다음 사이클" |
-
-### 작업 ID 24개
+`content/roadmap/crisp-dm.json`(version 1) 노드 34개(phase 6, task 24, decision 2, deliverable 2)와 엣지 33개(sequence 25, branch 4, feedback 4). 작업 노드 id = 작업 단계 페이지 id.
 
 | 단계 | 작업 id (순서대로) |
 | --- | --- |
@@ -212,32 +192,27 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | 3. 데이터 준비 | `dp-select-data`, `dp-clean-data`, `dp-construct-data`, `dp-integrate-data`(선택), `dp-format-data`(선택) |
 | 4. 모델링 | `mo-select-modeling-techniques`, `mo-generate-test-design`, `mo-build-model`, `mo-assess-model` → 판단 `dec-model-ok` |
 | 5. 평가 | `ev-evaluate-results`, `ev-review-process`, `ev-determine-next-steps` |
-| 6. 배포 | `de-plan-deployment`, `de-plan-monitoring-maintenance`, `de-produce-final-report`, `de-review-project` |
+| 6. 배포 | `de-plan-deployment`, `de-plan-monitoring-maintenance`, `de-produce-final-report`, `de-review-project` → `deliv-final-report`, `deliv-deployed-model` |
 
-### 배치 규칙
+**배치:** 좌표를 비워 두면 빌드가 계산합니다(격자 20, 단계 열 260 폭, 열 간격 60, 작업 카드 220×80, y = 60 + (order − 1) × 120, 판단 노드는 마지막 작업 다음 칸). 1.1부터 단계 상자 높이는 가장 아래 자식 + 20을 20 단위로 올린 값 중 가장 큰 값으로 여섯 단계가 같게 늘어납니다(기본 640). 최종 산출물은 배포 상자 아래 60.
 
-- 좌표를 비워 두면 빌드가 계산합니다. JSON에 직접 적은 좌표가 우선입니다.
-- 격자 20px. 단계 열 260×640, 열 간격 60(단계 x = 순번 × 320). 작업 카드 x = 20, y = 60 + (order − 1) × 120.
-- 판단 노드는 그 단계 마지막 작업의 다음 칸, 최종 산출물은 배포 열 아래(y = 700, 가로 140 간격).
-- 되돌아가기 선은 단계 상자 위로 지나가며, 높이는 건너뛰는 열 수 × 30입니다(평가→비즈니스 이해 120, 배포→비즈니스 이해 150).
+**상호작용:** 클릭은 미리보기 패널, 두 번 클릭은 같은 탭 이동, 드래그는 단계 상자 안에서 격자에 맞춰. 검색, 미니맵, 767px 이하 "목록 보기". `/roadmap?focus=<작업 id>`는 해당 작업으로 이동, `/roadmap?edit=1`은 옮긴 배치를 `crisp-dm.json` 형식으로 복사하는 관리자용 편집 모드(원본을 직접 바꾸지는 않음).
 
-### 상호작용과 저장
+**임시 편집 (1.1):** 도구 막대의 되돌리기(Ctrl+Z)·다시 실행(Ctrl+Shift+Z, Ctrl+Y)·초기화 버튼. 미리보기의 "여기서 선 잇기"(다음에 누른 노드로 청록 점선 "내 연결"), "숨기기"(단계 노드 제외, 숨긴 노드의 엣지도 숨김), 내 연결선은 눌러서 지우기(Delete 키도). 편집 중에는 "임시로 고친 로드맵" 안내와 "숨긴 노드 모두 보이기"가 뜹니다. 기본 연결선은 클릭을 가로채지 않게 `pointer-events: none`.
 
-- 클릭은 미리보기 패널, 두 번 클릭이나 "작업 페이지 열기"는 같은 탭 이동입니다. 돌아오면 보던 위치가 복원됩니다.
-- 드래그는 단계 상자 안에서만, 격자에 맞춰 움직입니다. 새 연결선은 만들 수 없습니다.
-- 검색은 제목·별칭·산출물을 먼저, 설명과 관련 이론·코드 제목을 다음으로 찾습니다. Enter를 누르면 첫 결과로 이동합니다.
-- 메뉴(⋯)에는 내 배치 초기화, 진행 초기화, 진행 상황 복사·내려받기·가져오기가 있습니다. 화면 왼쪽 아래에 전체 보기 버튼, 가운데 아래에 미니맵이 있습니다.
-- 767px 이하 화면에서는 드래그를 끄고 첫 단계를 읽을 수 있는 크기로 보여 줍니다. "목록 보기"로 단계별 접이식 목록을 볼 수 있습니다.
-- 주소 옵션: `/roadmap?focus=<작업 id>`는 해당 작업으로 이동해 패널을 엽니다. `/roadmap?edit=1`은 편집 모드로, 옮긴 배치를 JSON으로 복사합니다.
-- 저장: localStorage `dsl:roadmap:crisp-dm` = {schema, roadmapVersion, completed, positions(옮긴 노드만, 부모 id 포함), updatedAt}. 화면 위치는 sessionStorage에 둡니다. 로드맵 version이 바뀌면 없어진 노드와 부모가 바뀐 노드의 위치를 버립니다. 홈의 진행 카드와 작업 페이지의 "완료로 표시" 버튼이 같은 저장소를 씁니다.
+**저장:**
 
-### 로드맵 검사 규칙
+| 키 | 저장소 | 내용 | 사라지는 때 |
+| --- | --- | --- | --- |
+| `dsl:roadmap:crisp-dm:session` | sessionStorage | `{schema 1, roadmapVersion, past[], present, future[]}`, 편집 = `{positions(부모 기준), hidden[], edges[{id: my-N, from, to}]}`, 기록 100번 | 탭 닫기, 초기화, 로드맵 version 변경 |
+| `dsl:roadmap:crisp-dm` | localStorage | `{schema, roadmapVersion, completed, positions: {}(항상 빈 값), updatedAt}` | 진행 초기화 |
+| `dsl:roadmap:crisp-dm:viewport` | sessionStorage | 화면 위치 | 탭 닫기 |
 
-id 유일, 엣지 끝점 존재, 단계마다 단계 노드 1개, 작업 노드와 작업 단계 페이지 1:1, 부모 단계와 페이지 phase 일치, 단계 안 order 중복 금지, 단계 상자 안·겹침 없음, 진행 엣지만으로 도는 순환 금지, 판단 노드는 라벨 있는 분기 2개 이상. 첫 단계에서 진행·분기 엣지로 닿지 않는 작업은 경고합니다.
+1.0에서 localStorage에 남아 있던 옮긴 배치는 읽지 않고, 다음 저장 때 지워집니다.
 
 ## 콘텐츠 현황
 
-페이지 64개 중 공개 31개, 작성 중 20개, 개요 13개입니다. 데이터 이해 단계는 작업부터 이론·코드·에러·용어·튜토리얼까지 끝까지 완성했고, 나머지 다섯 단계는 작업 페이지의 속성·한눈에 보기·목표·다룰 내용 목록만 있습니다.
+페이지 64개 중 공개 31개, 작성 중 20개, 개요 13개입니다. 데이터 이해 단계는 작업부터 이론·코드·에러·용어·튜토리얼까지 완성했고, 나머지 다섯 단계는 작업 페이지의 속성·한눈에 보기·목표·다룰 내용 목록만 있습니다. 본문 이미지는 아직 없습니다.
 
 | 유형 | 공개 | 작성 중 | 페이지 id |
 | --- | --- | --- | --- |
@@ -246,8 +221,10 @@ id 유일, 엣지 끝점 존재, 단계마다 단계 노드 1개, 작업 노드�
 | 코드 레시피 | 7 | 0 | `pandas-read-csv`, `pandas-data-overview`, `pandas-describe`, `pandas-missing-summary`, `pandas-duplicated`, `pandas-outlier-iqr`, `matplotlib-distribution-plots` |
 | 에러 복기 | 4 | 0 | `pandas-unicodedecodeerror-csv-encoding`, `pandas-valueerror-astype-comma-number`, `pandas-keyerror-column-name`, `matplotlib-glyph-missing-korean-font` |
 | 용어 | 6 | 0 | `term-crisp-dm`, `term-dataframe`, `term-dtype`, `term-eda`, `term-missing-value`, `term-outlier` |
-| 튜토리얼 | 1 | 0 | `guide-customer-churn-eda` (데이터 이해 4개 작업, 90분) |
-| 개요 | 13 | 해당 없음 | 지식 베이스 첫 화면, 작업 단계·이론·코드·에러·용어·튜토리얼 목록, 단계 개요 6개 |
+| 튜토리얼 | 1 | 0 | `guide-customer-churn-eda` |
+| 개요 | 13 | 해당 없음 | 지식 베이스 첫 화면, 컬렉션 목록 6개, 단계 개요 6개 |
+
+태그 30개(라이브러리 5, 주제 21, 문제 유형 4). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
 
 ### 노트북 7개 (라벨 셀 27개)
 
@@ -261,142 +238,161 @@ id 유일, 엣지 끝점 존재, 단계마다 단계 노드 1개, 작업 노드�
 | `notebooks/pandas/pandas-outlier-iqr.ipynb` | korean-font, iqr-function, iqr-boxplot, rule-check |
 | `notebooks/matplotlib/matplotlib-distribution-plots.ipynb` | korean-font, hist-age, box-spent-by-plan, churn-by-plan, font-warning |
 
-에러를 일부러 내는 셀(read-cp949-error, astype-error, keyerror)에는 `raises-exception` 태그가 있어 실행이 멈추지 않습니다. 노트북을 만든 생성 스크립트는 저장소에 없으므로, 고칠 때는 노트북을 직접 수정한 뒤 `pnpm notebooks`로 다시 실행합니다.
+에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
 
-### 실습 데이터
+실제 실행에서 확인한 에러: `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb1 in position 123`, `ValueError: invalid literal for int() with base 10: '9,900'`, `KeyError: 'Region'`. matplotlib 3.11.2는 한글 폰트가 없어도 경고 없이 자모가 흩어져 그려집니다(3.10 이하는 □와 Glyph 경고).
 
-`notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42)로 만든 합성 고객 데이터입니다. 511행 × 11열, 고객 500명이고 이탈률은 38.7%입니다. 같은 내용을 CP949로 저장한 `customers_cp949.csv`도 있습니다.
+## 라이브러리 1.1 변경 (구현 완료, PR #1)
 
-| 일부러 넣은 문제 | 건수 |
-| --- | --- |
-| age 결측 / 있을 수 없는 값(0, 999) | 34 / 3 |
-| region 결측 / 표기 불일치(서울시, Seoul) | 18 / 10 |
-| monthly_fee 천 단위 쉼표 문자열 | 전체 |
-| total_spent 부풀린 극단값 (IQR 상한 초과는 7건) | 4 |
-| last_login이 signup_date보다 이른 행 | 10 |
-| 완전 중복 / 고객 번호만 겹침 | 8 / 3명 |
+| # | 변경 | 고친 곳 | 상태 |
+| --- | --- | --- | --- |
+| 1 | `.`·`_`로 시작하는 폴더를 페이지로 읽지 않음 | `build-index.ts` `walk`, `lib/source.tsx` `files` 패턴 | 완료 |
+| 2 | `.md` 허용, 확장자만 다른 같은 이름 오류 | `build-index.ts`, `new-page.ts` | 완료 |
+| 3 | 제목 글자 앵커, `^` 블록 참조 | `lib/mdx-parse.ts` `normalizeAnchor`, `remark-wiki.ts`, `build-index.ts` `checkAnchor` | 완료 |
+| 4 | `![[이름\|대체 텍스트\|폭]]` 이미지 | `mdx-parse.ts` `parseImageEmbed`, `remark-wiki.ts` `imageNode`, `components/kb/kb-image.tsx`, `kb-index.json`의 `images` | 완료 |
+| 5 | 이미지 검사 (400KB 권장·1MB 경고·2MB 실패·1600px 경고 등) | `build-index.ts` "2-1. 이미지", `image-size` | 완료 |
+| 6 | 내부 마크다운 링크 검사·변환 | `build-index.ts` "2-2", `remark-wiki.ts` `rewriteMarkdownLinks` | 완료 |
+| 7 | 태그 하이픈형, 공백·`#` 금지 | `content/tags.json`, 27곳, `build-index.ts` | 완료 |
+| 8 | 단계 상자 높이 자동 조정 | `build-index.ts` 좌표 계산 | 완료 |
+| 9 | `meta.json` `"..."`, 메뉴 검사 | 17개 파일, `build-index.ts` "2-3" | 완료 |
+| 10 | Mermaid | `source.config.ts`(remarkMdxMermaid), `components/kb/mermaid.tsx` | 완료 |
+| 11 | `.gitignore` | `.obsidian/`, `.trash/`, `workspace*.json` | 완료 |
+| 12 | 템플릿·`pnpm new` 1.1 표기 | `templates/*.mdx`, `scripts/new-page.ts` | 완료 |
+| 13 | 시험 | 아래 "시험 기록" | 완료 |
+| 14 | 문서 | README, AGENTS.md, 이 문서, 명세 1.1 | 완료 |
+| + | 로드맵 임시 편집과 되돌리기·다시 실행·초기화 | `lib/roadmap-session.ts`, `roadmap-app.tsx`, `panel.tsx`, `progress.ts` | 완료 |
+| + | 검사 보고서와 변경 보고서 | `build-index.ts --report`, `scripts/change-report.ts` | 완료 |
+| + | GitHub Actions | `.github/workflows/ci.yml`, `notebooks.yml` | 완료 (PR #1에서 검사 통과) |
+| + | GitHub Pages 하위 주소 | `next.config.mjs` `BASE_PATH`, `components/search.tsx` | 완료 |
 
-### 실제 실행에서 확인한 에러 메시지
+### 시험 기록 (2026-12-10)
 
-- `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb1 in position 123: invalid start byte` (첫 한글 "광주"의 "광")
-- `ValueError: invalid literal for int() with base 10: '9,900'`
-- `KeyError: 'Region'` (실제 열 이름은 region)
-- matplotlib 3.11.2에서 한글 폰트를 지정하지 않으면 경고 없이 자모가 흩어져 그려집니다. 3.10 이하는 네모(□)와 `Glyph … missing from font(s) DejaVu Sans.` 경고가 납니다.
+- **GitHub Actions (Node.js 24.24.0):** PR #1에서 설치·`pnpm index`·lint·타입·`next build`·변경 보고서·고정 댓글·아티팩트(check-report 8KB, site-preview 9.6MB) 모두 성공.
+- **Claude 작업 환경 (Node.js 24.22.3):** 저장소 그대로 `pnpm index` 오류·경고 0, lint·types 통과, `BASE_PATH=/DataScience_Workflow_Library` 빌드에서 모든 링크·검색 색인 주소에 앞부분이 붙음.
+- **통과 시나리오:** 명세 부록 예시 5개 + 작업 5개와 판단이 있는 단계(상자 760으로 자동 확대), `.md` 페이지, `_templates`·`.trash` 폴더, 제목 글자·`^` 앵커, `.md`·`/kb/` 링크, 폭 지정 이미지, Mermaid → 오류 0, 빌드 통과, 화면 확인. 템플릿 5종으로 만든 페이지도 검사·빌드 통과.
+- **실패 시나리오 19개:** 공백 태그, `#` 태그, 확장자만 다른 파일, 없는 제목·블록 앵커, 이름 규칙, 2MB 초과, bmp, `_assets` 밖 이미지, 중복 이름(2건), 없는 상대 이미지, 없는 `![[이미지]]`, 대체 텍스트 없음, 잘못된 폭, 죽은 `.md` 링크·`/kb/` 주소·앵커, 없는 meta 항목 → 모두 기대한 오류. 경고 시나리오(1MB 초과, 가로 2000px, 고아 이미지, 공백 경로, `^id`, 메뉴 순서, 접두어 다름)도 확인.
+- **로드맵 화면 (Playwright, Chromium):** 옮기기·숨기기·선 잇기 → 되돌리기·다시 실행·Ctrl+Z·초기화가 기대대로, 같은 탭 새로 고침은 유지, 새 세션은 기본 로드맵, localStorage에는 편집이 들어가지 않음.
+- **변경 보고서:** Mermaid 그림 2종("변경이 닿는 곳", 로드맵 변경)이 mermaid 12로 렌더링됨.
 
 ## 정책과 다르게 구현한 점
 
-구현 중 정책 원문과 달라진 곳은 다섯 군데이고, 다음 세션에서는 아래 내용을 기준으로 합니다. 정책 문서 자체는 고치지 않았습니다.
-
 | 항목 | 정책 원문 | 구현 | 이유 |
 | --- | --- | --- | --- |
-| 판단 노드 위치 | 모델링·평가에 2개 | 데이터 이해(`dec-data-ok`)와 모델링(`dec-model-ok`)에 2개 | 데이터 이해 끝의 판단이 가장 자주 일어나는 되돌아감(데이터 부족 → 다시 수집·목표 조정)을 설명하고, 평가는 "다음 단계 정하기" 작업이 이미 판단 역할을 함 |
-| 단계 사이 진행 엣지 | 단계마다 연결 | BU→DU, DP→MO, EV→DE만. DU→DP와 MO→EV는 판단 노드의 "예" 분기 | 판단을 통과해야 다음 단계로 간다는 것을 그림으로 보여 줌. 도달 검사도 진행·분기 엣지를 함께 따라감 |
-| 페이지 유형 | 6개 | `hub` 추가, 단계 개요 id는 `phase-bu` 등 | 컬렉션·단계 개요(`index.mdx`) 페이지가 필요하고, 로드맵 단계 노드가 이 페이지로 연결됨 |
-| 위키링크 처리 | 공개 플러그인(@flowershow/remark-wiki-link) 예시 | 직접 만든 `plugins/remark-wiki.ts` | ID만으로 주소를 찾고 블록 인용까지 한 번에 처리하려고 |
-| 작성 중 페이지 노출 | 작성 현황 보드에만 | 작업 단계 목록·단계 개요 표에 `includeDrafts`로 표시 | 24개 작업의 전체 흐름을 보여 주려고 |
+| 판단 노드 위치 | 모델링·평가에 2개 | 데이터 이해(`dec-data-ok`)와 모델링(`dec-model-ok`) | 가장 자주 일어나는 되돌아감을 설명, 평가는 "다음 단계 정하기"가 판단 역할 |
+| 단계 사이 진행 엣지 | 단계마다 연결 | BU→DU, DP→MO, EV→DE만. DU→DP, MO→EV는 판단의 "예" 분기 | 판단을 통과해야 다음 단계로 감을 보여 줌 |
+| 페이지 유형 | 6개 | `hub` 추가 | 컬렉션·단계 개요 페이지 |
+| 위키링크 처리 | 공개 플러그인 | 직접 만든 `remark-wiki.ts` | id 주소 해석, 블록 삽입, 이미지, 앵커 정규화 |
+| 작성 중 페이지 노출 | 작성 현황 보드에만 | 작업 목록·단계 개요에 `includeDrafts` | 24개 작업 전체 흐름 |
+| 옮긴 배치 저장 (1.1) | 브라우저에 계속 저장 | 탭을 닫으면 사라지는 임시 편집(sessionStorage), 완료 체크만 계속 저장 | 사용자 결정 2026-12-10 |
+| 로드맵 사용자 편집 (1.1) | 드래그만 | 숨기기·내 연결선·되돌리기·다시 실행·초기화 추가 | 사용자 결정 2026-12-10 |
 
-정책에 없던 구현 선택도 있습니다.
-
-- 태그 목록은 `content/tags.json`에 둡니다.
-- 주소는 끝에 `/`가 붙는 형식(`trailingSlash`)이고, 검색 색인은 `/api/search.json`입니다. 어느 정적 호스팅에서도 그대로 열리게 하려는 선택입니다.
-- 노트북 그림은 고해상도(가로 700px 이상)이면 절반 크기로 표시해 선명하게 보입니다.
-- 보조 스크립트 세 개를 더했습니다: 개발 서버 자동 색인(`dev.ts`), 템플릿으로 새 페이지(`new-page.ts`), Obsidian Canvas 왕복(`roadmap-canvas.ts`).
+정책에 없던 선택: 태그 목록 `content/tags.json`, `trailingSlash`와 `/api/search.json`, 노트북 고해상도 그림 절반 표시, 보조 스크립트(`dev.ts`, `new-page.ts`, `roadmap-canvas.ts`, `notebooks.ts`, `change-report.ts`), `images.unoptimized`, `BASE_PATH`.
 
 ## 운영 방법
 
-일상 작업은 "페이지 만들기 → 쓰기 → `pnpm index`로 검사 → `pnpm build`" 순서입니다. Node.js 24 LTS(22 이상이면 동작)와 pnpm 10이 필요하고, 노트북을 다시 실행하려면 Python 3.11 이상이 필요합니다.
+사용자는 컴퓨터에 Node.js를 설치하지 않습니다. 콘텐츠는 관리자용 서비스(Obsidian)로 쓰고 GitHub Actions가 검사·빌드·배포합니다.
 
-### 명령어
+```text
+평소 흐름
+  Obsidian에서 쓰기 → 관리자용 서비스가 정리·노트북 실행·커밋 → Pull Request
+  → Actions "콘텐츠 검사와 빌드" → 실패: 서비스 화면·PR 화면에 오류 → 고쳐서 다시
+                                 → 통과: 서비스가 변경 보고서를 보여 줌 → 사용자가 합치기 결정
+  → Squash and merge → Actions가 빌드해 GitHub Pages에 공개
+```
+
+라이브러리 코드 작업(이 프로젝트)은 Claude 세션에서 저장소를 연결해 브랜치를 만들고 Pull Request로 올립니다.
+
+### 명령어 (Claude 작업 환경 또는 GitHub Actions)
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `pnpm install` | 의존성 설치 |
-| `pnpm dev` | 색인을 만든 뒤 개발 서버 실행(http://localhost:3000). content·notebooks가 바뀌면 색인을 다시 만듦 |
-| `pnpm index` | 지식 베이스·로드맵 검사와 색인 생성 |
-| `pnpm build` | 검사 후 정적 사이트를 `out/`에 만듦 |
+| `pnpm install` | 의존성 설치 (Actions는 `--frozen-lockfile`) |
+| `pnpm dev` | 색인 후 개발 서버(http://localhost:3000) |
+| `pnpm index [--report 파일]` | 검사와 색인. `--report`는 JSON 보고서 |
+| `pnpm build` | 검사 후 `out/`에 정적 사이트. 하위 주소는 `BASE_PATH=/저장소이름` |
 | `pnpm start` | `out/`을 로컬에서 띄움 |
-| `pnpm new <유형> <id> [하위 폴더]` | 템플릿으로 새 페이지(draft) 생성. 예: `pnpm new theory feature-scaling preprocessing` |
-| `pnpm notebooks` | 노트북을 다시 실행해 출력까지 저장. 먼저 `pip install -r requirements.txt`. 파이썬은 자동으로 찾고(Windows는 python → py → python3), 환경 변수 `PYTHON`으로 지정 가능 |
-| `pnpm canvas:export`, `pnpm canvas:import` | 로드맵을 Obsidian Canvas로 내보내고, 옮긴 좌표만 다시 가져옴 |
+| `pnpm new <유형> <id> [하위 폴더]` | 템플릿으로 새 페이지(draft) |
+| `pnpm notebooks [경로…]` | 노트북 재실행 (`pip install -r requirements.txt` 먼저) |
+| `pnpm canvas:export`, `pnpm canvas:import` | 로드맵 Obsidian Canvas 왕복 (관리자용) |
 | `pnpm lint`, `pnpm types:check` | 코드 검사 |
+| `pnpm exec tsx scripts/change-report.ts --base <main 폴더> --diff <git diff --name-status 결과>` | 변경 보고서 (Actions가 실행) |
 
-### 작업 단계 본문 쓰기 (예: 데이터 정제하기)
+### GitHub 설정 (사용자가 한 번)
 
-1. `content/kb/steps/data-preparation/dp-clean-data.mdx`를 엽니다. 속성과 목표는 이미 있습니다.
-2. 필요한 이론·코드가 이미 있는지 지식 베이스에서 먼저 찾고, 없으면 `pnpm new`로 만듭니다.
-3. 코드가 필요하면 `notebooks/{라이브러리}/{코드 id}.ipynb`를 만들고 셀 첫 줄에 `#| label: 이름`을 달아 `pnpm notebooks`로 실행합니다.
-4. 템플릿 순서(한눈에 보기 → 선행 조건 → 목표 → 진행 가이드 → 산출물)로 본문을 쓰고, 이론 요약과 코드는 `![[id#블록]]`으로 인용합니다.
-5. `status`를 review를 거쳐 published로 바꾸고, `pnpm index`에서 오류 0개를 확인합니다.
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions**
+2. Settings → Branches(또는 Rules → Rulesets) → `main` 보호: Pull Request 필수, 필수 검사 **콘텐츠 검사와 빌드**, 브랜치 최신 상태 요구
+3. (선택) Settings → Actions → General → Workflow permissions: Read and write, "Allow GitHub Actions to create and approve pull requests"는 끔 — 노트북 실행 작업은 작업 파일의 `permissions`로 쓰기 권한을 받으므로 기본값(Read)이어도 동작
+4. (선택) 사용자 도메인을 쓰면 Settings → Secrets and variables → Actions → Variables에 `BASE_PATH` = `/`
 
-### 로드맵 고치기
+### 로드맵 고치기 (관리자)
 
 - 노드·엣지 추가와 삭제는 `crisp-dm.json`에서만 합니다. 작업 노드를 더하면 같은 id의 작업 단계 페이지도 함께 만듭니다.
-- 배치는 `/roadmap?edit=1`에서 옮기고 "JSON 내보내기"를 쓰거나, `canvas:export` → Obsidian 편집 → `canvas:import` 순서로 고칩니다.
-- 바꾼 뒤에는 `version`을 1 올리고 `CHANGELOG.md`에 한 줄을 남깁니다(`canvas:import`는 자동).
-
-### 배포
-
-`pnpm build`로 만든 `out/` 폴더를 GitHub Pages, Netlify, Vercel 같은 정적 호스팅에 올립니다. 하위 주소(예: `사용자.github.io/저장소이름/`)에서 열리면 `next.config.mjs`에 `basePath: '/저장소이름'`을 더해 빌드합니다.
+- 배치는 `/roadmap?edit=1`에서 옮기고 "JSON 내보내기"를 쓰거나, `canvas:export` → Obsidian → `canvas:import` 순서로 고칩니다.
+- 바꾼 뒤에는 `version`을 1 올리고 `CHANGELOG.md`에 한 줄을 남깁니다.
 
 ## 알려진 한계와 작성 시 주의점
 
-기능상 가장 큰 한계는 진행 상황이 브라우저에만 저장된다는 점이고, 작성할 때 가장 자주 부딪히는 것은 MDX 문법 함정입니다.
-
 ### 한계
 
-- **진행 상황**: 완료 체크와 옮긴 배치는 브라우저 localStorage에만 있어 다른 기기와 공유되지 않습니다. 로드맵 메뉴의 내보내기·가져오기로 옮길 수 있습니다.
-- **claude.ai 미리보기 불가**: 아티팩트는 상대 경로 파일만 제공하고 밑줄(`_`)로 시작하는 최상위 이름을 받지 않는데, Next.js 정적 내보내기는 절대 경로 `/_next/…`를 씁니다. 공유는 정적 호스팅으로 합니다.
-- **마지막 수정일**: Git 커밋 기록에서 가져오므로, 저장소를 만들고 커밋한 뒤부터 표시됩니다.
-- **개발 서버의 인용 갱신**: 원본 블록을 고쳐도 인용한 페이지는 그 파일을 다시 저장해야 바뀝니다. `pnpm build`에서는 항상 최신입니다.
+- **진행 상황**: 완료 체크는 브라우저 localStorage에만 있어 다른 기기와 공유되지 않습니다(⋯ 메뉴로 내보내기·가져오기).
+- **임시 편집**: sessionStorage는 탭마다 따로입니다. 브라우저의 "닫은 탭 다시 열기"는 그 탭의 편집을 되살릴 수 있습니다. 모바일 화면에서는 드래그가 꺼져 있고 숨기기·선 잇기만 됩니다.
+- **site-preview**: Pull Request 빌드는 주소 앞부분 없이 만들어 내려받은 폴더에서 바로 열립니다. 하위 주소(`BASE_PATH`) 문제는 `main` 배포에서만 드러나므로, 사이트 코드를 바꾸는 PR은 Claude가 `BASE_PATH`를 주고 따로 빌드해 확인합니다.
+- **노트북 실행 작업이 올린 커밋**: GitHub 규칙상 다른 작업을 깨우지 않아 작업 파일이 검사를 직접 다시 돌립니다(`gh workflow run ci.yml`). 이 검사 결과는 PR의 같은 이름 검사로 붙습니다.
+- **claude.ai 미리보기 불가**: Next.js 정적 내보내기의 `/_next/…` 절대 경로 때문에 아티팩트로 미리 볼 수 없습니다. GitHub Pages나 site-preview로 봅니다.
+- **마지막 수정일**: Git 기록 기준. Actions는 전체 기록을 받아 계산합니다.
+- **개발 서버의 인용 갱신**: 원본 블록을 고쳐도 인용한 페이지 파일을 다시 저장해야 바뀝니다. 빌드는 항상 최신.
 - **검색**: 작성 중 페이지도 검색 결과에 나옵니다.
-- **라이브러리 버전 차이**: pandas 3은 문자열 열을 `str`, 날짜를 `datetime64[us]`로 표시하고 Copy-on-Write가 기본입니다. matplotlib 3.11은 한글 폰트가 없어도 경고를 내지 않을 수 있습니다. 부트캠프 자료(pandas 2.x)와 출력이 다를 수 있습니다.
-- **Windows 실기 시험 전**: 사용자 PC는 Windows x64입니다. Windows에서 막히던 `pnpm dev`·`pnpm notebooks`를 고쳤지만 Linux에서만 시험했으므로, Windows에서 처음 실행할 때 확인이 필요합니다. 자세한 내용은 `research/node24-전환-검토.md`.
-- **작업 환경**: 이번 세션에는 GitHub 계정이 연결되지 않아 저장소에 올리지 못했고, 외부 글꼴 서버가 막혀 있어 Pretendard를 로컬 파일로 넣었습니다.
+- **라이브러리 버전 차이**: pandas 3, matplotlib 3.11은 부트캠프 자료(pandas 2.x)와 출력이 다를 수 있습니다.
+- **Windows 실기 시험 전**: `pnpm dev`·`pnpm notebooks` Windows 수정은 Linux에서만 시험했습니다(사용자가 Node.js를 설치하지 않아 당장 문제 없음).
 
 ### MDX 작성 함정
 
 | 함정 | 증상 | 피하는 법 |
 | --- | --- | --- |
-| 굵게 표시 끝이 문장부호 + 한글 | `**결측치(NaN)**는`처럼 닫는 `**` 앞이 `)`나 `"`이고 뒤가 한글이면 별표가 그대로 보임 | 괄호를 굵게 밖으로: `**결측치**(NaN)는` |
-| 한 문단에 물결표 두 개 | `1~3 … 4~5`가 취소선으로 바뀔 수 있음 | "1부터 3"처럼 쓰거나 물결표 앞뒤에 공백 |
-| 중괄호와 꺾쇠 | 본문의 `{`, `<`가 코드로 해석되어 빌드 실패 | 백틱 코드 안에 쓰기 |
-| 달러 기호 | `$`가 수식의 시작으로 해석됨 | 본문에서는 쓰지 않기. 수식은 `$…$`, `$$…$$` |
-| 따옴표로 시작하는 속성 값 | `description: "14,900"처럼 …`이 YAML 오류 | 값 전체를 작은따옴표로 감싸기. 백슬래시가 든 값도 작은따옴표 |
-| 표 칸 안의 세로선 | 칸이 나뉘어 표가 깨짐 | 역슬래시를 앞에 붙이거나 표 밖에 쓰기 |
-| 표 바로 다음 줄의 문단 | 문단이 표의 행으로 들어감 | 표와 문단 사이에 빈 줄 |
+| 굵게 표시 끝이 문장부호 + 한글 | `**결측치(NaN)**는`의 별표가 그대로 보임 | `**결측치**(NaN)는` |
+| 한 문단에 물결표 두 개 | 취소선으로 바뀜 | "1부터 3" 또는 물결표 앞뒤 공백 |
+| 중괄호와 꺾쇠 | 코드로 해석되어 빌드 실패 | 백틱 코드 안에 |
+| 달러 기호 | 수식 시작으로 해석 | 본문에 쓰지 않기 |
+| 따옴표로 시작하는 속성 값 | YAML 오류 | 값 전체를 작은따옴표로 |
+| 표 칸 안의 세로선 | 표가 깨짐 | 역슬래시를 앞에 |
+| 표 바로 다음 줄의 문단 | 문단이 표의 행으로 | 빈 줄 |
+| HTML 주석·닫지 않은 태그·문자열 style | 빌드 실패 | `{/* */}`, `<br />`, 객체 style |
+| 공백이 든 이미지 경로 | 글자로 보임(경고) | `![[이름\|대체 텍스트]]` 또는 이름 바꾸기 |
 
 ## 다음 할 일
 
-가장 먼저 할 일은 소스를 GitHub에 올려 잃어버리지 않게 하는 것이고, 내용 작업은 데이터 준비 단계부터 이어가는 것을 권합니다. 데이터 준비는 이미 쓴 결측치·중복·이상치 이론과 실습 데이터를 그대로 이어 쓸 수 있습니다.
-
-- [ ] 소스를 GitHub 저장소에 올리고 첫 커밋을 합니다. 다음 세션에서 저장소를 연결할 수 있고, 마지막 수정일도 표시됩니다.
-- [ ] GitHub Pages 같은 정적 호스팅에 배포해 공유 주소를 만듭니다.
-- [ ] 데이터 준비 단계 5개 작업의 본문을 씁니다. `dp-clean-data`부터 시작해 결측치 대체, 중복 제거, 표기 통일, 파생 변수, 표 합치기 코드 레시피를 더합니다.
-- [ ] 모델링·평가 단계를 씁니다. scikit-learn 코드 레시피와 데이터 분할·교차 검증·데이터 누수·평가 지표 이론이 필요합니다.
-- [ ] 비즈니스 이해·배포 단계를 씁니다. 목표 정의서, 프로젝트 계획서, 최종 보고서, 모니터링 계획 같은 산출물 양식이 중심입니다.
-- [ ] 실습하며 만난 에러를 `pnpm new error`로 계속 쌓습니다.
-- [ ] 정책 원문 두 문서에 "정책과 다르게 구현한 점"을 반영할지 정합니다.
-- [ ] 작성 중 페이지를 검색에서 뺄지 정합니다.
-- [ ] 2단계 기능을 검토합니다: Supabase 진행 동기화, Keystatic 웹 편집, giscus 댓글, JupyterLite 브라우저 실행.
+- [x] 콘텐츠 입력 명세 1.0, 호환성 검토, 이미지 정책, 명세 1.1·인수인계서 2판
+- [x] 명세 1.1의 잠정 결정과 열린 질문 확정 (2026-12-10)
+- [x] 소스를 GitHub 저장소에 올림 (`main` 첫 커밋 `669fa00`)
+- [x] 라이브러리 1.1 구현과 시험, GitHub Actions 작업 파일 (PR #1, 검사 통과)
+- [ ] **사용자:** PR #1의 변경 보고서를 확인하고 Squash and merge로 합치기
+- [ ] **사용자:** GitHub Pages(Source: GitHub Actions)와 `main` 브랜치 보호 설정 → 합친 뒤 첫 배포 확인(https://ronadpansolar.github.io/DataScience_Workflow_Library/)
+- [ ] 관리자용 서비스 프로젝트에 명세 1.1(검사 보고서 형식, 합치기·노트북 실행 결정 포함)을 전달
+- [ ] 명세 1.2(Obsidian 콜아웃·토글·탭·버튼·형광펜·주석 변환) 구현 시점 결정과 구현
+- [ ] 데이터 준비 단계 5개 작업 본문. `dp-clean-data`부터, 결측치 대체·중복 제거·표기 통일·파생 변수·표 합치기 코드 레시피
+- [ ] 모델링·평가 단계 (scikit-learn 레시피, 데이터 분할·교차 검증·데이터 누수·평가 지표 이론)
+- [ ] 비즈니스 이해·배포 단계 (목표 정의서, 프로젝트 계획서, 최종 보고서, 모니터링 계획 양식)
+- [ ] 실습 에러를 에러 복기 페이지로 계속 쌓기
+- [ ] 작성 중 페이지를 검색에서 뺄지, 정책 원문 두 문서에 다르게 구현한 점을 반영할지 정하기
+- [ ] 로드맵 Canvas 배치를 서비스가 JSON으로 바꿔 출력할지 정하기 (명세 1.1 남은 질문)
+- [ ] 2단계 검토: Supabase 진행 동기화, giscus 댓글, JupyterLite 브라우저 실행
 
 ## 다음 세션 시작용 프롬프트
 
-이 프로젝트 안에서 새 대화를 열고 `ds-process-library.zip`을 첨부한 뒤, 아래 문장을 붙여 넣습니다. 대괄호 부분만 그날 할 일로 바꿉니다.
-
 ```text
-이 프로젝트의 'DataScience 작업 프로세스 라이브러리'를 이어서 작업하려고 합니다.
+이 프로젝트의 'DataScience 작업 프로세스 라이브러리'를 이어서 작업합니다.
 
-1. 프로젝트 문서 handover/명세서-및-인수인계서.md를 먼저 읽고 지금까지의 결정과 현황을 파악해 주세요.
-   필요하면 research/ 폴더의 정책 요약과, 그 안에 적힌 정책 원문 링크도 확인해 주세요.
-2. 첨부한 ds-process-library.zip을 풀고 pnpm install, pnpm index, pnpm build로
-   현재 상태가 오류 없이 빌드되는지 확인해 주세요.
-3. 확인이 끝나면 [오늘 할 일. 예: 데이터 준비 단계의 dp-clean-data 작업 페이지를 템플릿에 맞춰 완성]을 진행해 주세요.
+1. 프로젝트 문서 handover/명세서-및-인수인계서.md(3판)와 spec/콘텐츠-입력-명세.md(1.1)를
+   먼저 읽고 지금까지의 결정과 현황을 파악해 주세요.
+2. GitHub 저장소 RonadPansolar/DataScience_Workflow_Library를 연결해서 main을 받고,
+   Node.js 24로 pnpm install, pnpm index, pnpm build가 오류 없이 되는지 확인해 주세요.
+3. 확인이 끝나면 [오늘 할 일]을 새 브랜치에서 진행하고 Pull Request로 올려 주세요.
 
 작업 규칙
 - 같은 설명은 한 곳에만 쓰고, 다른 페이지에서는 [[링크]]나 ![[인용]]으로 잇기
-- 내용을 고친 뒤에는 pnpm index 오류 0개
+- 내용을 고친 뒤에는 pnpm index 오류 0개, 메뉴 순서는 meta.json에 적기
 - 로드맵을 바꾸면 version을 올리고 CHANGELOG.md에 기록
-- 끝나면 고친 소스를 zip으로 주고, 인수인계서의 현황·다음 할 일도 갱신
+- 입력 규칙을 바꾸면 콘텐츠 입력 명세도 함께 고치기
+- 사이트 코드를 바꾸면 BASE_PATH=/DataScience_Workflow_Library로도 빌드해 확인
+- 끝나면 인수인계서의 현황·다음 할 일을 갱신 (저장소 HANDOVER.md와 프로젝트 문서 둘 다)
 ```
-
-GitHub 저장소에 올린 뒤에는 2번을 "저장소 `사용자/저장소이름`을 연결해서"로 바꾸면 zip을 첨부하지 않아도 됩니다.
