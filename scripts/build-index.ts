@@ -10,7 +10,12 @@
  *   3. 역참조와 백링크를 계산해 .generated/kb-index.json 작성
  *   4. 노트북의 라벨 셀을 꺼내 .generated/notebook-cells.json 작성
  *   5. 로드맵을 검증하고 좌표를 계산해 .generated/roadmap-view.json 작성
+ *   6. 이미지·마크다운 링크·메뉴(meta.json)를 검사 (콘텐츠 입력 명세 1.1)
  * 오류가 하나라도 있으면 종료 코드 1로 끝나서 빌드가 멈춥니다.
+ *
+ * 옵션
+ *   --report <파일>  검사 결과를 JSON으로 저장 (GitHub Actions·관리자용 서비스가 읽음)
+ *   GitHub Actions 안에서는 오류·경고를 파일 줄 위치 주석(::error file=…)으로도 출력합니다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,11 +36,21 @@ import {
   findHeadingSlugs,
   findImages,
   findInlineEmbeds,
+  findImageEmbeds,
+  findMarkdownLinks,
+  findBrokenImageText,
+  findCaretBlockMarkers,
+  normalizeAnchor,
+  isAllowedImage,
+  isImageName,
+  type ImageEmbed,
+  type MarkdownLink,
 } from '../lib/mdx-parse';
 import { readNotebookCells, type NotebookCell } from '../lib/notebook';
 import {
   roadmapSchema,
   LAYOUT,
+  GRID as GRID_SIZE,
   type RoadmapFile,
   type RoadmapFileNode,
   type RoadmapView,
@@ -46,21 +61,46 @@ import {
 } from '../lib/roadmap-schema';
 import type { IndexPage, KbIndex } from '../lib/kb-index';
 import { visit } from 'unist-util-visit';
+import { imageSize } from 'image-size';
 
 const ROOT = process.cwd();
 const KB_DIR = path.join(ROOT, 'content/kb');
 const OUT_DIR = path.join(ROOT, '.generated');
 const ROADMAP_FILE = path.join(ROOT, 'content/roadmap/crisp-dm.json');
 const TAGS_FILE = path.join(ROOT, 'content/tags.json');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+
+/** 이미지 용량·크기 기준 (사용자 결정 2026-12-10: 400KB 권장, 1MB 경고, 2MB 실패, 가로 1600px 경고) */
+export const IMAGE_LIMITS = {
+  recommendBytes: 400 * 1024,
+  warnBytes: 1024 * 1024,
+  failBytes: 2 * 1024 * 1024,
+  warnWidth: 1600,
+} as const;
+
+const argv = process.argv.slice(2);
+const reportPath = argv.includes('--report') ? argv[argv.indexOf('--report') + 1] : undefined;
 
 /* ------------------------------------------------------------------ */
 /* 결과 보고                                                            */
 /* ------------------------------------------------------------------ */
 
-const errors: string[] = [];
-const warnings: string[] = [];
-const err = (where: string, msg: string) => errors.push(`${where}: ${msg}`);
-const warn = (where: string, msg: string) => warnings.push(`${where}: ${msg}`);
+/** 검사 결과 한 건. where는 "파일" 또는 "파일:줄" */
+interface Finding {
+  file: string;
+  line?: number;
+  message: string;
+}
+const errors: Finding[] = [];
+const warnings: Finding[] = [];
+function finding(where: string, message: string): Finding {
+  const m = where.match(/^(.*):(\d+|\?)$/);
+  if (!m) return { file: where, message };
+  return { file: m[1], line: m[2] === '?' ? undefined : Number(m[2]), message };
+}
+const err = (where: string, msg: string) => errors.push(finding(where, msg));
+const warn = (where: string, msg: string) => warnings.push(finding(where, msg));
+const fmt = (f: Finding) => `${f.file}${f.line ? `:${f.line}` : ''}: ${f.message}`;
 const rel = (p: string) => path.relative(ROOT, p).replace(/\\/g, '/');
 
 /* ------------------------------------------------------------------ */
@@ -96,12 +136,25 @@ const COMMON_KEYS = new Set([
   'staticParams',
 ]);
 
+/** 이름이 . 이나 _ 로 시작하는 폴더(.obsidian, .trash, _templates, _assets 등)는 페이지로 읽지 않습니다. (명세 1.1) */
+const isIgnoredDir = (name: string) => name.startsWith('.') || name.startsWith('_');
+
 function walk(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return walk(full);
+    if (entry.isDirectory()) return isIgnoredDir(entry.name) ? [] : walk(full);
     return /\.mdx?$/.test(entry.name) ? [full] : [];
+  });
+}
+
+/** 이미지 검사용: . 으로 시작하는 폴더만 빼고 모든 파일 */
+function walkFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name.startsWith('.') ? [] : walkFiles(full);
+    return entry.isFile() ? [full] : [];
   });
 }
 
@@ -117,12 +170,23 @@ interface Parsed {
   refs: ReturnType<typeof findWikiRefs>;
   notebookRefs: { src: string; line?: number }[];
   inlineEmbeds: number[];
+  images: ReturnType<typeof findImages>;
+  imageEmbeds: ImageEmbed[];
+  mdLinks: MarkdownLink[];
 }
 
 const tagsData = JSON.parse(fs.readFileSync(TAGS_FILE, 'utf8')) as {
   tags: { name: string; group: string }[];
 };
 const tagNames = new Set(tagsData.tags.map((t) => t.name));
+{
+  const seen = new Set<string>();
+  for (const t of tagsData.tags) {
+    if (/\s/.test(t.name)) err(rel(TAGS_FILE), `태그 "${t.name}"에 공백이 있습니다. 여러 낱말은 하이픈으로 잇습니다 (예: ${t.name.trim().replace(/\s+/g, '-')})`);
+    if (seen.has(t.name)) err(rel(TAGS_FILE), `태그 "${t.name}"가 두 번 등록되어 있습니다`);
+    seen.add(t.name);
+  }
+}
 
 const parsed: Parsed[] = [];
 const files = walk(KB_DIR).sort();
@@ -155,12 +219,13 @@ for (const file of files) {
   const blocks = findBlocks(tree);
   const headingSlugs = findHeadingSlugs(tree);
 
-  // 이미지: 대체 텍스트 필수, 로컬 파일 존재 (정책: 자동 검증 규칙)
-  for (const img of findImages(tree)) {
-    if (!img.alt.trim()) err(`${where}:${img.line}`, `이미지 "${img.url}"에 대체 텍스트(alt)가 없습니다`);
-    if (img.url.startsWith('/') && !fs.existsSync(path.join(ROOT, 'public', img.url))) {
-      err(`${where}:${img.line}`, `이미지 파일이 없습니다: public${img.url}`);
-    }
+  // 이미지 문법처럼 보이지만 이미지로 읽히지 않은 글자 (경고)
+  for (const b of findBrokenImageText(tree)) {
+    warn(`${where}:${b.line ?? '?'}`, `"${b.text}"가 이미지로 읽히지 않았습니다. 경로에 공백이 있으면 ![[이름|대체 텍스트]] 형식을 쓰거나 이름을 바꿉니다`);
+  }
+  // Obsidian 블록 표시 ^id (보류된 기능이라 글자로 보임)
+  for (const c of findCaretBlockMarkers(tree)) {
+    warn(`${where}:${c.line ?? '?'}`, `문단 끝의 블록 표시 "^${c.id}"는 지원하지 않아 사이트에 글자로 보입니다. 인용할 내용은 <Block id="${c.id}">로 감쌉니다`);
   }
 
   // <NotebookCell src="..."> 사용 위치
@@ -187,7 +252,9 @@ for (const file of files) {
 
   // 태그
   for (const tag of (data.tags as string[]) ?? []) {
-    if (!tagNames.has(tag)) err(where, `태그 "${tag}"가 content/tags.json에 없습니다`);
+    if (/\s/.test(tag)) err(where, `태그 "${tag}"에 공백이 있습니다. 태그는 띄어 쓰지 않고 하이픈으로 잇습니다`);
+    else if (tag.startsWith('#')) err(where, `태그 "${tag}"에서 #을 뺍니다 (속성에는 # 없이 씁니다)`);
+    else if (!tagNames.has(tag)) err(where, `태그 "${tag}"가 content/tags.json에 없습니다`);
   }
 
   const relations: Record<string, string[]> = {};
@@ -230,6 +297,9 @@ for (const file of files) {
     refs,
     notebookRefs,
     inlineEmbeds: findInlineEmbeds(tree),
+    images: findImages(tree),
+    imageEmbeds: findImageEmbeds(tree),
+    mdLinks: findMarkdownLinks(tree),
   });
 }
 
@@ -241,7 +311,14 @@ const pages: Record<string, IndexPage> = {};
 const slugsById: Record<string, string[]> = {};
 for (const p of parsed) {
   if (pages[p.page.id]) {
-    err(p.page.file, `ID "${p.page.id}"가 ${pages[p.page.id].file}와 겹칩니다 (ID는 전체에서 유일해야 합니다)`);
+    const other = pages[p.page.id].file;
+    const sameButExt = other.replace(/\.mdx?$/, '') === p.page.file.replace(/\.mdx?$/, '');
+    err(
+      p.page.file,
+      sameButExt
+        ? `확장자만 다른 같은 이름의 파일 ${other}가 있습니다. .md와 .mdx 중 하나만 둡니다`
+        : `ID "${p.page.id}"가 ${other}와 겹칩니다 (ID는 전체에서 유일해야 합니다)`,
+    );
     continue;
   }
   pages[p.page.id] = p.page;
@@ -295,19 +372,35 @@ for (const p of parsed) {
         err(where, `삽입 인용은 블록을 지정해야 합니다: ![[${ref.id}#블록ID]] (페이지 전체 삽입 금지)`);
         continue;
       }
-      if (target.blocks[ref.anchor] === undefined) {
-        err(where, `"${ref.id}"에 블록 "${ref.anchor}"이(가) 없습니다 (<Block id="${ref.anchor}"> 필요)`);
+      const block = ref.anchor.replace(/^\^/, '');
+      if (target.blocks[block] === undefined) {
+        err(where, `"${ref.id}"에 블록 "${block}"이(가) 없습니다 (<Block id="${block}"> 필요)`);
         continue;
       }
-      page.embeds.push({ id: ref.id, block: ref.anchor });
+      page.embeds.push({ id: ref.id, block });
     } else if (ref.anchor) {
-      const ok = target.blocks[ref.anchor] !== undefined || slugsById[ref.id]?.includes(ref.anchor);
-      if (!ok) err(where, `"${ref.id}"에 앵커 "#${ref.anchor}"(블록 또는 제목)가 없습니다`);
+      checkAnchor(ref.id, ref.anchor, where);
     }
     if (ref.id !== page.id) linkSet.add(ref.id);
   }
   page.links = [...linkSet];
   for (const target of linkSet) pages[target].backlinks.push(page.id);
+}
+
+/** [[id#앵커]], [글자](./id.md#앵커)의 앵커가 대상 페이지에 있는가 (블록 id, ^블록 id, 제목 글자, 제목 슬러그) */
+function checkAnchor(id: string, anchor: string, where: string) {
+  const target = pages[id];
+  if (!target) return;
+  const a = normalizeAnchor(anchor, target.blocks);
+  const ok = a.kind === 'block' ? target.blocks[a.value] !== undefined : slugsById[id]?.includes(a.value);
+  if (!ok) {
+    err(
+      where,
+      a.kind === 'block'
+        ? `"${id}"에 블록 "${a.value}"이(가) 없습니다 (<Block id="${a.value}"> 필요)`
+        : `"${id}"에 앵커 "#${anchor}"(블록 또는 제목)가 없습니다`,
+    );
+  }
 }
 
 // 삽입 인용은 문단에 단독으로 (정책: 삽입 인용 규칙)
@@ -316,6 +409,231 @@ for (const p of parsed) {
     err(`${p.page.file}:${line}`, '삽입 인용 ![[...]]은 한 줄에 단독으로 씁니다');
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* 2-1. 이미지 (콘텐츠 입력 명세 1.1 "이미지")                          */
+/* ------------------------------------------------------------------ */
+
+const IMAGE_NAME_RULE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?\.(?:webp|png|jpg|jpeg|gif|svg)$/;
+const kb = (p: string) => rel(p);
+
+/** content/kb 안의 이미지 파일: 이름 → 경로 목록 (루트 기준) */
+const imagesByName = new Map<string, string[]>();
+/** 이미지 파일 → 그 이미지를 쓰는 페이지 */
+const imageUsers = new Map<string, Set<string>>();
+const kbFiles = walkFiles(KB_DIR);
+
+for (const file of kbFiles) {
+  const where = kb(file);
+  const name = path.basename(file);
+  const segments = path.relative(KB_DIR, file).replace(/\\/g, '/').split('/');
+  const inAssets = segments.includes('_assets');
+  const looksImage = isImageName(name);
+  if (!looksImage && !inAssets) continue;
+  if (!looksImage) {
+    if (name !== '.DS_Store') err(where, `_assets 폴더에는 이미지만 둡니다 (허용 확장자: .webp .png .jpg .jpeg .gif .svg)`);
+    continue;
+  }
+  (imagesByName.get(name) ?? imagesByName.set(name, []).get(name)!).push(where);
+  imageUsers.set(where, new Set());
+
+  if (!inAssets) {
+    err(where, '이미지는 이미지를 쓰는 페이지 폴더 아래 _assets/<페이지 id>/ 에 둡니다');
+  }
+  if (!isAllowedImage(name)) {
+    err(where, `허용되지 않은 이미지 확장자입니다 (허용: .webp .png .jpg .jpeg .gif .svg)`);
+    continue;
+  }
+  if (!IMAGE_NAME_RULE.test(name)) {
+    err(where, `이미지 이름 "${name}"이 규칙에 맞지 않습니다. 영문 소문자·숫자·하이픈과 확장자만 씁니다 (예: <페이지 id>--<설명>.webp)`);
+  }
+  // 위치 _assets/<페이지 id>/<페이지 id>--<설명>.<확장자> (권장 형식)
+  const ai = segments.lastIndexOf('_assets');
+  const folderId = segments[ai + 1];
+  if (inAssets && segments.length - ai === 3 && IMAGE_NAME_RULE.test(name) && !name.startsWith(`${folderId}--`)) {
+    warn(where, `이미지 이름은 "${folderId}--<설명>" 형식을 권장합니다 (보관함 전체에서 이름이 겹치지 않게)`);
+  }
+  if (inAssets && segments.length - ai !== 3) {
+    warn(where, '이미지는 _assets/<페이지 id>/ 바로 아래에 둡니다');
+  }
+
+  // 용량과 크기
+  const bytes = fs.statSync(file).size;
+  const kbText = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)}MB` : `${Math.round(n / 1024)}KB`);
+  if (bytes > IMAGE_LIMITS.failBytes) {
+    err(where, `이미지 용량 ${kbText(bytes)}가 한도 2MB를 넘습니다 (권장 400KB 이하, WebP로 바꾸거나 크기를 줄입니다)`);
+  } else if (bytes > IMAGE_LIMITS.warnBytes) {
+    warn(where, `이미지 용량 ${kbText(bytes)}가 1MB를 넘습니다 (권장 400KB 이하)`);
+  }
+  try {
+    const dim = imageSize(fs.readFileSync(file));
+    if (dim.width && dim.width > IMAGE_LIMITS.warnWidth) {
+      warn(where, `이미지 가로 ${dim.width}px가 1600px를 넘습니다 (본문 폭에 맞춰 줄어 보이므로 1600px 이하 권장)`);
+    }
+  } catch (e) {
+    err(where, `이미지를 읽을 수 없습니다: ${(e as Error).message}`);
+  }
+}
+
+for (const [name, list] of imagesByName) {
+  if (list.length > 1) {
+    for (const f of list) err(f, `같은 이름의 이미지 "${name}"가 ${list.length}곳에 있습니다. ![[${name}]]이 어느 것인지 정할 수 없으므로 이름을 바꿉니다`);
+  }
+}
+
+/** 이미지 이름 → 경로 (이름이 하나뿐인 것만). remark-wiki가 ![[이름]]을 경로로 바꿀 때 씁니다. */
+const imageIndex: Record<string, string> = {};
+for (const [name, list] of imagesByName) if (list.length === 1) imageIndex[name] = list[0];
+
+const safeDecode = (s: string) => {
+  try {
+    return decodeURI(s);
+  } catch {
+    return s;
+  }
+};
+const isExternal = (url: string) => /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//');
+
+for (const p of parsed) {
+  const page = pages[p.page.id];
+  if (!page || page !== p.page) continue;
+  const fileDir = path.dirname(path.join(ROOT, page.file));
+
+  // 표준 마크다운 이미지 ![대체 텍스트](경로)
+  for (const img of p.images) {
+    const where = `${page.file}:${img.line ?? '?'}`;
+    if (!img.alt.trim()) err(where, `이미지 "${img.url}"에 대체 텍스트(alt)가 없습니다`);
+    if (isExternal(img.url)) {
+      warn(where, `외부 주소 이미지 "${img.url}"는 원본이 바뀌면 사라집니다. 내려받아 _assets/${page.id}/ 에 넣습니다`);
+      continue;
+    }
+    const clean = safeDecode(img.url.split(/[?#]/)[0]);
+    if (clean.startsWith('/')) {
+      if (!fs.existsSync(path.join(PUBLIC_DIR, clean))) err(where, `이미지 파일이 없습니다: public${clean}`);
+      else warn(where, `public/ 아래 이미지(1.0 방식)입니다. 1.1부터는 _assets/${page.id}/ 에 두고 ![[이름|대체 텍스트]]로 씁니다`);
+      continue;
+    }
+    const full = path.resolve(fileDir, clean);
+    if (!isAllowedImage(clean)) err(where, `허용되지 않은 이미지 확장자입니다: ${img.url}`);
+    if (!fs.existsSync(full)) {
+      err(where, `이미지 파일이 없습니다: ${img.url} (${rel(full)})`);
+      continue;
+    }
+    imageUsers.get(rel(full))?.add(page.id);
+  }
+
+  // Obsidian 이미지 삽입 ![[이름|대체 텍스트|폭]]
+  for (const img of p.imageEmbeds) {
+    const where = `${page.file}:${img.line ?? '?'}`;
+    const list = imagesByName.get(img.name);
+    if (!img.alt) err(where, `이미지 ![[${img.name}]]에 대체 텍스트가 없습니다: ![[${img.name}|그림이 보여 주는 내용]]`);
+    if (img.width !== undefined && !(Number.isInteger(img.width) && img.width > 0)) {
+      err(where, `이미지 ![[${img.name}|…]]의 폭은 px 숫자로 씁니다 (예: |600)`);
+    }
+    if (!isAllowedImage(img.name)) err(where, `허용되지 않은 이미지 확장자입니다: ${img.name}`);
+    if (!list) {
+      err(where, `이미지 "${img.name}"이(가) content/kb 안에 없습니다`);
+      continue;
+    }
+    if (list.length > 1) continue; // 중복 이름은 위에서 오류
+    imageUsers.get(list[0])?.add(page.id);
+  }
+}
+
+for (const [file, users] of imageUsers) {
+  if (users.size === 0 && isAllowedImage(file)) warn(file, '어느 페이지도 쓰지 않는 이미지입니다');
+}
+
+/* ------------------------------------------------------------------ */
+/* 2-2. 마크다운 내부 링크 (명세 1.1 "내부 마크다운 링크")              */
+/* ------------------------------------------------------------------ */
+
+const pageByFile = new Map(Object.values(pages).map((pg) => [pg.file, pg]));
+const pageByUrl = new Map(Object.values(pages).map((pg) => [pg.url, pg]));
+const SITE_PATHS = new Set(['/', '/roadmap']);
+
+for (const p of parsed) {
+  const page = pages[p.page.id];
+  if (!page || page !== p.page) continue;
+  const fileDir = path.dirname(path.join(ROOT, page.file));
+  for (const link of p.mdLinks) {
+    const where = `${page.file}:${link.line ?? '?'}`;
+    const url = link.url.trim();
+    if (!url || url.startsWith('#') || isExternal(url)) continue;
+    const [pathPart, hash] = url.split('#');
+    const clean = safeDecode(pathPart.split('?')[0]);
+    if (clean.startsWith('/')) {
+      const normalized = clean.length > 1 ? clean.replace(/\/+$/, '') : clean;
+      if (normalized === '/kb' || normalized.startsWith('/kb/')) {
+        const target = pageByUrl.get(normalized);
+        if (!target) err(where, `링크 주소 "${url}"에 해당하는 페이지가 없습니다`);
+        else {
+          if (hash) checkAnchor(target.id, hash, where);
+          if (target.id !== page.id && !page.links.includes(target.id)) page.links.push(target.id);
+        }
+      } else if (!SITE_PATHS.has(normalized)) {
+        warn(where, `알 수 없는 사이트 주소 "${url}"입니다`);
+      }
+      continue;
+    }
+    if (/\.mdx?$/i.test(clean)) {
+      const target = pageByFile.get(rel(path.resolve(fileDir, clean)));
+      if (!target) err(where, `링크한 문서 "${url}"이(가) 없습니다. 되도록 [[id]] 형식을 씁니다`);
+      else {
+        if (hash) checkAnchor(target.id, hash, where);
+        if (target.id !== page.id && !page.links.includes(target.id)) page.links.push(target.id);
+      }
+    }
+  }
+}
+// 마크다운 링크로 더한 링크의 백링크
+for (const page of Object.values(pages)) {
+  for (const target of page.links) {
+    if (!pages[target].backlinks.includes(page.id)) pages[target].backlinks.push(page.id);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2-3. 메뉴 설정 meta.json (사용자 결정: 순서는 관리자용 서비스가 적음) */
+/* ------------------------------------------------------------------ */
+
+function checkMeta(dir: string) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const metaFile = path.join(dir, 'meta.json');
+  const children = entries
+    .filter((e) => (e.isDirectory() ? !isIgnoredDir(e.name) : /\.mdx?$/.test(e.name) && !/^index\.mdx?$/.test(e.name)))
+    .map((e) => e.name.replace(/\.mdx?$/, ''));
+  for (const e of entries) if (e.isDirectory() && !isIgnoredDir(e.name)) checkMeta(path.join(dir, e.name));
+  if (!fs.existsSync(metaFile)) return;
+  let meta: { pages?: unknown };
+  try {
+    meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+  } catch (e) {
+    err(rel(metaFile), `JSON을 읽을 수 없습니다: ${(e as Error).message}`);
+    return;
+  }
+  if (!Array.isArray(meta.pages)) return; // pages가 없으면 모두 이름순 표시
+  const listed = new Set<string>();
+  let rest = false;
+  for (const item of meta.pages) {
+    if (typeof item !== 'string') continue;
+    if (item === '...' || item === 'z...a') {
+      rest = true;
+      continue;
+    }
+    if (item.startsWith('---') || item.startsWith('[') || item.startsWith('!')) continue;
+    const name = item.replace(/^\.\.\./, '');
+    if (name === 'index') continue;
+    if (!children.includes(name)) err(rel(metaFile), `pages의 "${item}"에 해당하는 페이지나 폴더가 없습니다`);
+    listed.add(name);
+  }
+  for (const c of children) {
+    if (listed.has(c)) continue;
+    if (rest) warn(rel(metaFile), `"${c}"의 메뉴 순서가 pages에 없어 "..." 자리에 이름순으로 붙습니다 (순서를 정하려면 pages에 적습니다)`);
+    else err(rel(metaFile), `"${c}"가 pages에 없어 메뉴에 보이지 않습니다. pages에 적거나 끝에 "..."를 둡니다`);
+  }
+}
+if (fs.existsSync(KB_DIR)) checkMeta(KB_DIR);
 
 /* ------------------------------------------------------------------ */
 /* 3. 노트북 셀                                                         */
@@ -479,6 +797,26 @@ function buildRoadmap(): RoadmapView | undefined {
       height: L.taskHeight,
     });
   }
+  // 단계 상자 높이 자동 조정 (명세 1.1): 가장 아래 자식 노드 + 여백 20. 모든 단계 상자를 같은 높이로 맞춥니다.
+  // JSON에 height가 적혀 있어도 필요한 높이보다 작으면 필요한 높이를 씁니다.
+  const bottomPad = L.phaseHeight - (L.taskTop + 4 * L.taskStep + L.taskHeight); // 기본 5칸일 때 640이 되도록 (20)
+  let uniformHeight: number = L.phaseHeight;
+  for (const n of phaseNodes) {
+    if (n.type !== 'phase') continue;
+    const kids = roadmap.nodes.filter((c) => (c.type === 'task' || c.type === 'decision') && c.parent === n.id);
+    const lowest = Math.max(0, ...kids.map((c) => {
+      const r = pos.get(c.id);
+      return r ? r.y + r.height : 0;
+    }));
+    const needed = Math.ceil((lowest + bottomPad) / GRID_SIZE) * GRID_SIZE;
+    uniformHeight = Math.max(uniformHeight, needed);
+  }
+  for (const n of phaseNodes) {
+    if (n.type !== 'phase') continue;
+    const r = pos.get(n.id)!;
+    r.height = Math.max(n.height ?? 0, uniformHeight);
+  }
+
   const deployPhase = pos.get(phaseIdOf.get('de') ?? '');
   let dk = 0;
   for (const n of roadmap.nodes) {
@@ -728,6 +1066,7 @@ const index: KbIndex = {
   pages,
   order: parsed.map((p) => p.page.id).filter((id) => pages[id]),
   tags: tagsData.tags,
+  images: imageIndex,
 };
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -754,8 +1093,43 @@ console.log(
 if (roadmapView) {
   console.log(`[roadmap] v${roadmapView.version} · 노드 ${roadmapView.nodes.length}개 · 엣지 ${roadmapView.edges.length}개`);
 }
-for (const w of warnings) console.warn(`  경고  ${w}`);
-for (const e of errors) console.error(`  오류  ${e}`);
+for (const w of warnings) console.warn(`  경고  ${fmt(w)}`);
+for (const e of errors) console.error(`  오류  ${fmt(e)}`);
+
+// GitHub Actions: Pull Request 화면의 파일 줄 위치에 주석으로 보이게 합니다.
+if (process.env.GITHUB_ACTIONS === 'true') {
+  const esc = (s: string) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  const escProp = (s: string) => esc(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+  const annotate = (kind: 'error' | 'warning', f: Finding) =>
+    console.log(`::${kind} file=${escProp(f.file)}${f.line ? `,line=${f.line}` : ''},title=${kind === 'error' ? '콘텐츠 검사 오류' : '콘텐츠 검사 경고'}::${esc(f.message)}`);
+  errors.forEach((f) => annotate('error', f));
+  warnings.forEach((f) => annotate('warning', f));
+}
+
+// 검사 보고서 (관리자용 서비스 화면과 Pull Request 댓글이 이 파일을 읽습니다)
+if (reportPath) {
+  const report = {
+    schema: 1,
+    ok: errors.length === 0,
+    generatedAt: new Date().toISOString(),
+    commit: process.env.GITHUB_SHA ?? null,
+    summary: {
+      pages: Object.keys(pages).length,
+      byType: counts,
+      byStatus,
+      notebookCells: Object.keys(notebookCells).length,
+      images: imageUsers.size,
+      roadmapVersion: roadmapView?.version ?? null,
+      errors: errors.length,
+      warnings: warnings.length,
+    },
+    errors,
+    warnings,
+  };
+  fs.mkdirSync(path.dirname(path.resolve(ROOT, reportPath)), { recursive: true });
+  fs.writeFileSync(path.resolve(ROOT, reportPath), JSON.stringify(report, null, 2));
+}
+
 if (errors.length) {
   console.error(`\n[kb] 오류 ${errors.length}개로 빌드를 멈춥니다.`);
   process.exit(1);

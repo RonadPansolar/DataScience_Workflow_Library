@@ -1,4 +1,7 @@
 {
   "title": "matplotlib",
-  "pages": ["matplotlib-distribution-plots"]
+  "pages": [
+    "matplotlib-distribution-plots",
+    "..."
+  ]
 }

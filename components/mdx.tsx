@@ -10,6 +10,8 @@ import { WikiLink } from './kb/wiki-link';
 import { NotebookCell } from './kb/notebook-cell';
 import { CollectionView } from './kb/collection-view';
 import { Prerequisites } from './kb/auto-sections';
+import { KbImage } from './kb/kb-image';
+import { Mermaid } from './kb/mermaid';
 
 interface Context {
   /** 현재 페이지 ID (<Prerequisites /> 처럼 페이지에 묶인 컴포넌트가 씀) */
@@ -33,6 +35,8 @@ export function getMDXComponents(ctx: Context = {}, components?: MDXComponents) 
     Embed,
     NotebookCell,
     CollectionView,
+    KbImage,
+    Mermaid,
     Prerequisites: () => (ctx.pageId ? <Prerequisites id={ctx.pageId} /> : null),
     a: (props: AnchorHTMLAttributes<HTMLAnchorElement> & { 'data-kb-id'?: string }) => {
       const id = props['data-kb-id'];

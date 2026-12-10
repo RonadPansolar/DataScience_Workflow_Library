@@ -1,0 +1,184 @@
+# 콘텐츠 검사·사이트 빌드·GitHub Pages 배포
+#
+# - Pull Request: 검사(pnpm index)와 빌드만 합니다. 배포하지 않습니다.
+#   결과는 Pull Request 화면(파일 줄 위치 주석, 고정 댓글)과 Actions 요약에 보이고,
+#   관리자용 서비스가 읽을 수 있도록 check-report 아티팩트(JSON)로도 남깁니다.
+# - main에 들어온 커밋: 같은 검사·빌드 뒤 GitHub Pages에 공개합니다. 실패하면 공개된 사이트는 그대로입니다.
+# - 직접 실행(workflow_dispatch): 노트북 실행 작업이 커밋을 올린 뒤 이 검사를 다시 돌릴 때 씁니다.
+#
+# 브랜치 보호의 "필수 검사"에는 아래 check 작업의 이름 "콘텐츠 검사와 빌드"를 고릅니다.
+name: 검사·빌드·배포
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24.24.0
+  PNPM_VERSION: 10
+
+jobs:
+  check:
+    name: 콘텐츠 검사와 빌드
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v6
+        with:
+          # 마지막 수정일을 Git 기록에서 계산하므로 전체 기록을 받습니다.
+          fetch-depth: 0
+
+      - name: pnpm 준비
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Node.js ${{ env.NODE_VERSION }} 준비
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 부품 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 콘텐츠 검사 (pnpm index)
+        id: index
+        run: pnpm index --report .generated/check-report.json
+
+      - name: 코드 검사 (lint, 타입)
+        if: steps.index.outcome == 'success'
+        run: |
+          pnpm lint
+          pnpm exec next typegen
+          pnpm exec tsc --noEmit
+
+      - name: 사이트 빌드
+        id: build
+        if: steps.index.outcome == 'success'
+        run: pnpm exec next build
+        env:
+          # main: GitHub Pages 하위 주소 https://<계정>.github.io/<저장소 이름>/ 에 맞춥니다.
+          #   사용자 도메인을 연결하면 저장소 변수 BASE_PATH를 "/"로 둡니다(Settings → Secrets and variables → Actions → Variables).
+          # Pull Request: 내려받은 미리보기를 어느 폴더에서나 열 수 있게 주소 앞부분 없이 빌드합니다.
+          BASE_PATH: ${{ github.event_name == 'push' && (vars.BASE_PATH || format('/{0}', github.event.repository.name)) || '' }}
+
+      # ---------- Pull Request: 변경 보고서 ----------
+
+      - name: 합칠 대상(main) 색인 만들기
+        if: always() && github.event_name != 'push'
+        continue-on-error: true
+        run: |
+          BASE_REF="origin/${{ github.event.pull_request.base.ref || 'main' }}"
+          git worktree add --detach ../base "$BASE_REF"
+          # 이 브랜치의 검사 스크립트로 main의 콘텐츠를 읽습니다. main에 오류가 있어도 색인은 만들어집니다.
+          (cd ../base && "$GITHUB_WORKSPACE/node_modules/.bin/tsx" "$GITHUB_WORKSPACE/scripts/build-index.ts" > /dev/null 2>&1 || true)
+          git diff --name-status -M "$(git merge-base "$BASE_REF" HEAD)" HEAD > .generated/changed-files.txt
+
+      - name: 변경 보고서 만들기
+        if: always() && github.event_name != 'push'
+        continue-on-error: true
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          pnpm exec tsx scripts/change-report.ts --base ../base --diff .generated/changed-files.txt \
+            --report .generated/check-report.json --out .generated/change-report.md --json .generated/change-report.json
+          cat .generated/change-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pull Request에 결과 댓글 남기기
+        if: always() && github.event_name != 'push'
+        continue-on-error: true
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const file = '.generated/change-report.md';
+            if (!fs.existsSync(file)) return;
+            let body = fs.readFileSync(file, 'utf8');
+            if (body.length > 60000) body = body.slice(0, 60000) + '\n\n…(길어서 잘렸습니다. Actions 요약을 보세요)';
+            let number = context.payload.pull_request?.number;
+            if (!number) {
+              // 직접 실행(노트북 실행 뒤)일 때는 이 브랜치의 열린 Pull Request를 찾습니다.
+              const { data } = await github.rest.pulls.list({ ...context.repo, state: 'open', head: `${context.repo.owner}:${context.ref.replace('refs/heads/', '')}` });
+              number = data[0]?.number;
+            }
+            if (!number) return;
+            const marker = '<!-- dsl-check-report -->';
+            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: number, per_page: 100 });
+            const mine = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes(marker));
+            if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: number, body });
+
+      - name: 검사 보고서 올리기 (관리자용 서비스가 읽음)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-report
+          path: |
+            .generated/check-report.json
+            .generated/change-report.json
+            .generated/change-report.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: 빌드한 사이트 올리기 (합치기 전 미리보기용)
+        if: steps.build.outcome == 'success' && github.event_name != 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-preview
+          path: out
+          retention-days: 14
+
+      # ---------- main: GitHub Pages ----------
+
+      - name: GitHub Pages용으로 올리기
+        if: steps.build.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+      - name: 결과 판정
+        if: always()
+        run: |
+          if [ "${{ steps.index.outcome }}" != "success" ]; then
+            echo "::error title=콘텐츠 검사 실패::pnpm index에서 오류가 났습니다. Pull Request의 파일 주석이나 고정 댓글을 보세요."
+            exit 1
+          fi
+          if [ "${{ steps.build.outcome }}" != "success" ]; then
+            echo "::error title=빌드 실패::사이트 빌드(next build)에서 실패했습니다. '사이트 빌드' 단계 기록을 보세요."
+            exit 1
+          fi
+
+  deploy:
+    name: GitHub Pages 배포
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: 배포
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -42,6 +42,8 @@ export interface KbIndex {
   /** 파일 경로 순서 */
   order: string[];
   tags: { name: string; group: string }[];
+  /** 이미지 이름 → 파일 경로(루트 기준). ![[이름]]을 찾을 때 씀 (명세 1.1) */
+  images: Record<string, string>;
 }
 
 const GENERATED = path.join(process.cwd(), '.generated');

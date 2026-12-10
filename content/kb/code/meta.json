@@ -1,5 +1,9 @@
 {
   "title": "코드 레시피",
   "icon": "Code",
-  "pages": ["pandas", "matplotlib"]
+  "pages": [
+    "pandas",
+    "matplotlib",
+    "..."
+  ]
 }

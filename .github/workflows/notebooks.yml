@@ -1,0 +1,134 @@
+# 노트북 실행 (선택)
+#
+# 기본 방식은 관리자용 서비스가 자기 Python 환경에서 노트북을 실행해 결과까지 넣어 커밋하는 것입니다
+# (사용자 결정 2026-12-10). 이 작업은 필요할 때 쓰는 보조 방식으로, GitHub Actions가 노트북을 실행해
+# 결과를 같은 브랜치에 다시 커밋합니다.
+#
+# 쓰는 법
+#   1) Pull Request에 라벨 "run-notebooks"를 붙이면 그 Pull Request에서 바뀐 노트북만 실행합니다.
+#   2) Actions → "노트북 실행" → Run workflow 에서 브랜치와 노트북 경로(빈칸이면 main 대비 바뀐 노트북, all이면 전부)를 골라 실행합니다.
+# main 브랜치에는 직접 커밋하지 않습니다(브랜치 보호). 작업 브랜치에서 쓰세요.
+name: 노트북 실행
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 실행 결과를 커밋할 브랜치 (main 제외)
+        required: true
+      notebooks:
+        description: '실행할 노트북 경로(공백으로 구분). 빈칸 = main 대비 바뀐 노트북, all = 전부'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+concurrency:
+  group: notebooks-${{ github.event.pull_request.head.ref || inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: 노트북 실행 후 결과 커밋
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'run-notebooks' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref || inputs.branch }}
+    steps:
+      - name: main 브랜치 막기
+        if: env.BRANCH == 'main'
+        run: |
+          echo "::error::main 브랜치에는 직접 커밋하지 않습니다. 작업 브랜치를 고르세요."
+          exit 1
+
+      - name: 저장소 받기
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - name: 한글 글꼴 설치 (그림의 한글이 깨지지 않게)
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-nanum && fc-cache -f
+
+      - name: Python 3.13 준비
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: 노트북 실행 환경 설치 (requirements.txt)
+        run: pip install -r requirements.txt
+
+      - name: pnpm 준비
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Node.js 24.24.0 준비
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.24.0
+          cache: pnpm
+
+      - name: 부품 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 실행할 노트북 고르기
+        id: pick
+        env:
+          INPUT: ${{ inputs.notebooks }}
+        run: |
+          if [ "$INPUT" = "all" ]; then
+            LIST=""
+            echo "mode=all" >> "$GITHUB_OUTPUT"
+          elif [ -n "$INPUT" ]; then
+            LIST="$INPUT"
+            echo "mode=list" >> "$GITHUB_OUTPUT"
+          else
+            LIST=$(git diff --name-only --diff-filter=AM "$(git merge-base origin/main HEAD)" HEAD -- 'notebooks/*.ipynb' | tr '\n' ' ')
+            echo "mode=list" >> "$GITHUB_OUTPUT"
+          fi
+          echo "list=$LIST" >> "$GITHUB_OUTPUT"
+          echo "실행할 노트북: ${LIST:-전부}"
+
+      - name: 노트북 실행 (pnpm notebooks)
+        if: steps.pick.outputs.mode == 'all' || steps.pick.outputs.list != ''
+        env:
+          LIST: ${{ steps.pick.outputs.list }}
+        # shellcheck disable=SC2086 — 공백으로 구분한 경로 목록을 그대로 넘깁니다.
+        run: pnpm notebooks $LIST
+
+      - name: 결과 커밋
+        id: commit
+        run: |
+          if git diff --quiet -- notebooks; then
+            echo "바뀐 실행 결과가 없습니다."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notebooks
+          git commit -m "notebooks: 실행 결과 갱신 (GitHub Actions)"
+          git push origin "HEAD:$BRANCH"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub Actions가 올린 커밋은 다른 작업을 자동으로 깨우지 않으므로, 검사를 직접 다시 돌립니다.
+      - name: 새 커밋으로 검사 다시 돌리기
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref "$BRANCH"
+
+      - name: 라벨 떼기
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr edit ${{ github.event.pull_request.number }} --remove-label run-notebooks

@@ -13,10 +13,13 @@ import { kbRoute } from './shared';
 const kb = defineDocs({
   dir: 'content/kb',
   docs: {
+    // . 이나 _ 로 시작하는 폴더(.obsidian, .trash, _templates, _assets)는 페이지로 읽지 않습니다. (명세 1.1)
+    files: ['**/*.{mdx,md}', '!**/_*/**', '!**/.*/**'],
     schema: ({ path }) => schemaForPath(path),
     lastModified: true,
   },
   meta: {
+    files: ['**/meta.json', '!**/_*/**', '!**/.*/**'],
     schema: metaSchema,
   },
 });

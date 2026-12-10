@@ -4,7 +4,7 @@ CRISP-DM을 바탕으로, 데이터 분석을 처음 하는 사람도 처음부�
 
 | 부분 | 주소 | 하는 일 |
 | --- | --- | --- |
-| 로드맵 | `/roadmap` | CRISP-DM 6단계 24개 작업을 블록 흐름도로 보여 줍니다. 노드를 옮겨 보고, 완료를 체크하고, 눌러서 요약을 보고, 두 번 눌러 작업 페이지로 갑니다. |
+| 로드맵 | `/roadmap` | CRISP-DM 6단계 24개 작업을 블록 흐름도로 보여 줍니다. 완료를 체크하고, 눌러서 요약을 보고, 두 번 눌러 작업 페이지로 갑니다. 내 작업에 맞게 노드를 옮기고·숨기고·연결선을 그어 임시로 고칠 수 있고(되돌리기·다시 실행·초기화), 탭을 닫으면 기본 로드맵으로 돌아갑니다. |
 | 지식 베이스 | `/kb` | 작업 방법, 이론, 코드 레시피, 에러 복기, 용어, 튜토리얼을 노션처럼 속성·관계·인용으로 엮은 문서 모음입니다. |
 
 현재 **데이터 이해** 단계의 작업 4개와, 거기서 쓰는 이론 9개·코드 7개·에러 4개·용어 6개·튜토리얼 1개가 완성되어 있습니다. 나머지 작업 20개는 속성과 목표가 채워진 "작성 중" 페이지입니다.
@@ -20,13 +20,24 @@ pnpm build        # 정적 사이트를 out/ 폴더에 만듭니다
 pnpm start        # out/ 폴더를 로컬에서 띄워 봅니다
 ```
 
-`out/` 폴더는 그대로 GitHub Pages, Netlify, Vercel 같은 정적 호스팅에 올릴 수 있습니다. 서버나 데이터베이스는 필요 없습니다. 사이트가 도메인 맨 앞이 아니라 하위 주소(예: `사용자.github.io/저장소이름/`)에서 열린다면 `next.config.mjs`에 `basePath: '/저장소이름'`을 더한 뒤 빌드하세요.
+`out/` 폴더는 그대로 GitHub Pages, Netlify, Vercel 같은 정적 호스팅에 올릴 수 있습니다. 서버나 데이터베이스는 필요 없습니다. 사이트가 도메인 맨 앞이 아니라 하위 주소(예: `사용자.github.io/저장소이름/`)에서 열린다면 환경 변수 `BASE_PATH=/저장소이름`을 주고 빌드합니다(GitHub Actions는 자동으로 줍니다).
+
+### GitHub에서 돌아가는 흐름
+
+이 저장소는 사용자 컴퓨터에 Node.js를 설치하지 않고 운영합니다. 콘텐츠는 관리자용 서비스가 Pull Request로 올리고, 검사·빌드·배포는 GitHub Actions(Node.js 24.24.0, pnpm 10)가 합니다.
+
+| 작업 파일 | 언제 | 하는 일 |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` "검사·빌드·배포" | Pull Request, `main`에 들어온 커밋 | Pull Request: `pnpm index` → lint·타입 → `next build`까지 검사만. 오류는 파일 줄 위치 주석과 고정 댓글(변경 보고서, Mermaid 그림 포함)로 보이고, `check-report` 아티팩트(JSON)와 `site-preview`(빌드한 사이트)를 남깁니다. `main`: 같은 검사 뒤 GitHub Pages에 공개 |
+| `.github/workflows/notebooks.yml` "노트북 실행" | Pull Request에 `run-notebooks` 라벨, 또는 직접 실행 | (보조 방식) 바뀐 노트북을 Python 3.13으로 실행해 결과를 같은 브랜치에 커밋하고 검사를 다시 돌립니다. 기본은 관리자용 서비스가 실행해 결과까지 넣는 것입니다 |
+
+브랜치 보호의 필수 검사는 "콘텐츠 검사와 빌드"입니다.
 
 ### 자주 쓰는 명령
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `pnpm index` | 지식 베이스와 로드맵을 검사하고 색인(`.generated/`)을 만듭니다. 규칙을 어기면 실패합니다. |
+| `pnpm index` | 지식 베이스와 로드맵을 검사하고 색인(`.generated/`)을 만듭니다. 규칙을 어기면 실패합니다. `--report <파일>`을 붙이면 결과를 JSON으로 저장합니다. |
 | `pnpm new <유형> <id> [하위 폴더]` | 템플릿으로 새 페이지를 만듭니다. 예: `pnpm new theory feature-scaling preprocessing` |
 | `pnpm notebooks` | `notebooks/`의 노트북을 다시 실행해 출력까지 저장합니다. 먼저 `pip install -r requirements.txt`. 파이썬은 `python3`·`python`·`py` 순으로 자동으로 찾고(Windows는 `python`부터), 환경 변수 `PYTHON`으로 직접 지정할 수도 있습니다. |
 | `pnpm canvas:export` / `pnpm canvas:import` | 로드맵을 Obsidian Canvas로 내보내 마우스로 배치를 고치고, 바뀐 좌표만 다시 가져옵니다. |
@@ -44,6 +55,7 @@ content/
     errors/                 에러 복기 (라이브러리별 폴더)
     glossary/               용어
     guides/                 튜토리얼
+    …/_assets/<페이지 id>/  그 폴더 페이지들의 이미지 (. 이나 _ 로 시작하는 폴더는 페이지로 읽지 않음)
   roadmap/
     crisp-dm.json           로드맵의 노드와 흐름 (유일한 기준 데이터)
     CHANGELOG.md            로드맵 변경 기록
@@ -52,9 +64,11 @@ notebooks/                  실습 노트북 (출력 포함). data/ 에 합성 �
 templates/                  페이지 유형별 템플릿 6개
 scripts/
   build-index.ts            검증 + 색인 생성 (kb-index.json, notebook-cells.json, roadmap-view.json)
+  change-report.ts          Pull Request 변경 보고서 (GitHub Actions에서 사용)
   dev.ts, new-page.ts, roadmap-canvas.ts, run_notebooks.py
-plugins/remark-wiki.ts      [[링크]]와 ![[삽입 인용]] 처리
-lib/                        스키마(kb-schema, roadmap-schema), 색인 읽기, 진행 상황 저장
+plugins/remark-wiki.ts      [[링크]], ![[삽입 인용]], ![[이미지]], .md 상대 링크 처리
+lib/                        스키마(kb-schema, roadmap-schema), 색인 읽기, 진행 기록(progress), 로드맵 임시 편집(roadmap-session)
+.github/workflows/          GitHub Actions 작업 파일 (ci.yml, notebooks.yml)
 components/
   roadmap/                  로드맵 화면 (React Flow)
   kb/                       지식 베이스 부품 (CollectionView, Block, Embed, NotebookCell, 자동 섹션 등)
@@ -84,7 +98,9 @@ pnpm new guide guide-titanic-survival
 | `id` | 영문 소문자·숫자·하이픈, **파일 이름과 같아야 함**, 지식 베이스 전체에서 유일, 바꾸지 않음 |
 | `title`, `description` | 한국어 제목, 80자 이내 한 줄 설명 |
 | `status` | `draft` → `review` → `published`. 지울 때는 `deprecated` + `replaced_by` |
-| `level`, `tags`, `aliases`, `created` | 난이도, `content/tags.json`에 있는 태그만, 검색용 다른 이름(영문 원어 등), 처음 쓴 날 |
+| `level`, `tags`, `aliases`, `created` | 난이도, `content/tags.json`에 있는 태그만(띄어쓰지 않고 하이픈으로, 예: `기술-통계`), 검색용 다른 이름(영문 원어 등), 처음 쓴 날 |
+
+페이지 파일은 `.mdx`와 `.md` 모두 됩니다(같은 폴더에 확장자만 다른 같은 이름은 안 됨). 메뉴 순서는 폴더의 `meta.json` `pages`에 적고, 끝의 `"..."`가 빠진 페이지를 이름순으로 붙입니다(빠진 페이지는 경고).
 
 | 유형 | 추가 속성 | 관계(한쪽에만 적음) |
 | --- | --- | --- |
@@ -101,8 +117,11 @@ pnpm new guide guide-titanic-survival
 
 | 방법 | 문법 | 결과 |
 | --- | --- | --- |
-| 본문 링크 | `[[missing-values]]`, `[[missing-values\|결측치]]`, `[[id#제목-앵커]]` | 밑줄 링크. 마우스를 올리면 설명 미리보기 |
-| 삽입 인용 | 문단에 단독으로 `![[missing-values#summary]]` | 원본의 `<Block id="summary">` 내용을 상자로 삽입. 원본을 고치면 모든 인용이 바뀜 |
+| 본문 링크 | `[[missing-values]]`, `[[missing-values\|결측치]]`, `[[id#제목 글자]]`, `[[id#제목-슬러그]]`, `[[id#^블록]]` | 밑줄 링크. 마우스를 올리면 설명 미리보기 |
+| 마크다운 링크 | `[글자](./missing-values.mdx#^summary)`, `[글자](/kb/theory/…/)` | 같은 링크로 바뀜. 대상이 없으면 검사 실패 |
+| 삽입 인용 | 문단에 단독으로 `![[missing-values#summary]]` (`#^summary`도 됨) | 원본의 `<Block id="summary">` 내용을 상자로 삽입. 원본을 고치면 모든 인용이 바뀜 |
+| 이미지 | `![[feature-scaling--before-after.png\|대체 텍스트]]`, 폭 지정 `![[이름\|대체 텍스트\|600]]`, 또는 `![대체 텍스트](./_assets/<id>/<이름>)` | 페이지 폴더의 `_assets/<페이지 id>/`에서 이름으로 찾아 보여 줌 |
+| 흐름도 | ```` ```mermaid ```` 코드 블록 | Obsidian과 사이트에서 같은 그림 |
 | 관계 속성 | `theories: [missing-values]` | "관련 이론·코드" 같은 자동 목록, 로드맵 노드 정보 |
 
 삽입할 부분은 원본 페이지에서 `<Block id="…">`로 감쌉니다. 블록 이름은 `summary`, `formula`, `compare`(이론), `code`, `output`(코드), `fix`(에러), `definition`(용어)을 씁니다. 블록은 20줄 이내로 유지하고, 삽입은 한 단계까지만 됩니다(삽입된 내용 안의 삽입은 링크로 바뀜).
@@ -138,8 +157,9 @@ missing_summary(df)
 
 `pnpm index`(그리고 `pnpm dev`, `pnpm build`)가 아래를 검사합니다.
 
-- **실패**: 속성 스키마 위반, id 중복·파일 이름 불일치, 없는 페이지·블록·제목을 가리키는 링크·관계·삽입, 등록되지 않은 태그, 이미지 대체 텍스트·파일 누락, 없는 노트북 셀, 문단 중간의 삽입, 로드맵 규칙 위반(아래)
-- **경고**: 20줄이 넘는 삽입 블록, 이론이 연결되지 않은 공개 작업 단계, 아무도 링크하지 않는 공개 페이지, 첫 단계에서 닿지 않는 작업
+- **실패**: 속성 스키마 위반, id 중복·파일 이름 불일치(확장자만 다른 같은 이름 포함), 없는 페이지·블록·제목을 가리키는 링크·관계·삽입·마크다운 링크, 등록되지 않았거나 공백·`#`이 든 태그, 없는 노트북 셀, 문단 중간의 삽입, `meta.json`에 적힌 없는 페이지, 로드맵 규칙 위반(아래)
+- **이미지 실패**: 대체 텍스트 없음, 파일 없음, 허용되지 않은 확장자(허용: webp png jpg jpeg gif svg), 이름 규칙 위반(영문 소문자·숫자·하이픈), 같은 이름 이미지 두 곳 이상, `_assets` 밖의 이미지, **2MB 초과**
+- **경고**: 20줄이 넘는 삽입 블록, 이론이 연결되지 않은 공개 작업 단계, 아무도 링크하지 않는 공개 페이지, 첫 단계에서 닿지 않는 작업, 이미지 **1MB 초과**·**가로 1600px 초과**(권장 400KB 이하), 쓰지 않는 이미지, 이미지로 읽히지 않은 이미지 문법, 문단 끝 `^id` 표시(지원하지 않음), `meta.json`에 순서가 없는 페이지
 
 ## 로드맵 고치는 법
 
@@ -147,12 +167,19 @@ missing_summary(df)
 
 - **노드**: `phase`(단계 6개), `task`(작업 24개, id = 작업 단계 페이지 id), `decision`(판단 2개), `deliverable`(최종 산출물 2개)
 - **엣지**: `sequence`(진행, 실선), `feedback`(되돌아가기, 점선·애니메이션), `branch`(판단 결과, "예/아니오" 라벨)
-- **좌표**: 비워 두면 빌드가 작업 페이지의 `phase`·`order`로 격자 좌표를 계산합니다(단계 열 260px, 간격 60px, 작업 220×80, 격자 20px). 직접 적은 좌표가 우선합니다.
+- **좌표**: 비워 두면 빌드가 작업 페이지의 `phase`·`order`로 격자 좌표를 계산합니다(단계 열 260px, 간격 60px, 작업 220×80, 격자 20px). 직접 적은 좌표가 우선합니다. 단계 상자 높이는 가장 많은 칸(작업 + 판단)을 가진 단계에 맞춰 모든 단계가 함께 늘어납니다(기본 640, 칸이 하나 늘 때마다 120).
 - **배치 다듬기**: `pnpm canvas:export` → Obsidian에서 저장소 폴더를 보관함으로 열어 `content/roadmap/crisp-dm.canvas` 편집 → `pnpm canvas:import`. 또는 `/roadmap?edit=1`에서 노드를 옮기고 "JSON 내보내기"로 복사합니다.
-- **변경 기록**: 노드·엣지·기본 좌표를 바꾸면 `version`을 1 올리고 `CHANGELOG.md`에 한 줄을 남깁니다(`canvas:import`는 자동으로 합니다). 사용자 브라우저는 이 번호로 저장된 배치를 정리합니다.
+- **변경 기록**: 노드·엣지·기본 좌표를 바꾸면 `version`을 1 올리고 `CHANGELOG.md`에 한 줄을 남깁니다(`canvas:import`는 자동으로 합니다). 사용자 브라우저는 이 번호가 바뀌면 임시 편집을 버리고 완료 기록을 정리합니다.
 - **검사**: id 유일, 엣지 끝점 존재, 단계 상자 안·겹침 없음, 진행 엣지만으로 순환 금지, 판단 노드의 라벨 분기 2개 이상, 작업 노드 ↔ 작업 단계 페이지 1:1, 같은 단계 안 `order` 중복 금지
 
-사용자의 완료 체크와 옮긴 위치는 브라우저 `localStorage`의 `dsl:roadmap:crisp-dm`에만 저장됩니다. 로드맵 메뉴(⋯)에서 내 배치 초기화, 진행 초기화, 진행 상황 내보내기·가져오기를 할 수 있습니다.
+기본 로드맵은 관리자가 관리자용 서비스로 갱신한 `crisp-dm.json`으로 고정됩니다. 사용자가 화면에서 고친 내용은 **원본 데이터에 절대 반영되지 않습니다.**
+
+| 사용자 상태 | 저장 위치 | 언제 사라지나 |
+| --- | --- | --- |
+| 임시 편집: 노드 옮기기, 숨기기, 내 연결선 | `sessionStorage` `dsl:roadmap:crisp-dm:session` (최근 100번까지 되돌리기 기록) | 탭을 닫을 때, 초기화할 때, 로드맵 `version`이 바뀔 때 |
+| 완료 체크 | `localStorage` `dsl:roadmap:crisp-dm` | 진행 초기화(⋯ 메뉴)할 때 |
+
+로드맵 위 도구 막대의 **되돌리기**(Ctrl+Z), **다시 실행**(Ctrl+Shift+Z 또는 Ctrl+Y), **초기화**(기본 로드맵으로, 되돌리기로 복구 가능) 버튼으로 임시 편집을 다룹니다. 노드를 누르면 열리는 미리보기에서 "여기서 선 잇기"·"숨기기"를 고르고, 내 연결선은 눌러서 지울 수 있습니다. 진행 상황 내보내기·가져오기는 ⋯ 메뉴에 있습니다.
 
 ## 정책 문서와의 대응
 
@@ -166,7 +193,7 @@ missing_summary(df)
 | 노트북 셀 라벨 인용 | `lib/notebook.ts`, `components/kb/notebook-cell.tsx` |
 | 로드맵: React Flow, 노드 4종·엣지 3종, 격자 자동 배치 | `components/roadmap/`, `lib/roadmap-schema.ts`, `scripts/build-index.ts` |
 | 클릭 미리보기·더블클릭 이동·드래그·완료 체크·검색·초기화·모바일 목록 | `components/roadmap/roadmap-app.tsx`, `panel.tsx`, `list-view.tsx` |
-| 브라우저 저장과 로드맵 버전 정리 | `lib/progress.ts` |
+| 브라우저 저장과 로드맵 버전 정리 | `lib/progress.ts`(완료 체크), `lib/roadmap-session.ts`(임시 편집·되돌리기) |
 | `?focus=`, 작업 페이지의 "로드맵에서 보기" | `components/kb/page-header.tsx`, `roadmap-app.tsx` |
 | JSON Canvas 왕복 | `scripts/roadmap-canvas.ts` |
 
@@ -177,6 +204,7 @@ missing_summary(df)
 3. **위키링크 플러그인 직접 구현**: 정책은 공개 플러그인(@flowershow/remark-wiki-link)을 예로 들었지만, ID만으로 주소를 찾고 블록 삽입까지 한 번에 처리하려고 작은 remark 플러그인을 직접 만들었습니다.
 4. **작성 중 페이지 표시**: 정책은 draft를 작성 현황 보드에만 보이게 했지만, 작업 단계 목록과 단계 개요의 표는 24개 작업 전체 흐름을 보여 주는 것이 중요해서 `includeDrafts`로 작성 중 페이지도 흐리게 보여 줍니다.
 5. **태그 목록 위치**: `content/tags.json`에 둡니다.
+6. **옮긴 배치 저장 (라이브러리 1.1)**: 정책은 옮긴 배치를 브라우저에 오래 저장하게 했지만, 사용자 결정(2026-12-10)에 따라 로드맵 편집은 탭을 닫으면 사라지는 임시 편집으로 바꿨습니다. 완료 체크만 계속 저장됩니다.
 
 ### 아직 하지 않은 것 (정책의 2단계)
 
@@ -189,4 +217,5 @@ missing_summary(df)
 - 페이지의 "마지막 수정" 날짜는 Git 기록에서 가져옵니다. 저장소를 `git init` 하고 커밋한 뒤부터 표시됩니다.
 - 개발 서버에서 원본 블록을 고쳤는데 인용한 페이지가 그대로라면, 인용한 페이지 파일을 한 번 저장하세요. 빌드(`pnpm build`)에서는 항상 최신 내용이 들어갑니다.
 - 실습 데이터(`notebooks/data/customers.csv`)는 합성 데이터입니다. 일부러 심어 둔 품질 문제의 목록은 `notebooks/data/README.md`에 있습니다.
-- 만든 도구: Next.js 16(정적 내보내기), Fumadocs 16, @xyflow/react 12, Zod 4, Tailwind CSS 4, KaTeX, Pretendard 글꼴
+- 만든 도구: Next.js 16(정적 내보내기), Fumadocs 16, @xyflow/react 12, Zod 4, Tailwind CSS 4, KaTeX, Mermaid 12, image-size 2, Pretendard 글꼴
+- 콘텐츠 입력 규칙(관리자용 서비스의 출력 형식)은 claude.ai 프로젝트 문서 `spec/콘텐츠-입력-명세.md`(1.1)에 있습니다.

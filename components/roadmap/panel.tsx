@@ -1,10 +1,20 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Bug, Code2, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Bug, Code2, EyeOff, Spline, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useProgress } from '@/lib/progress';
 import { LEVEL_LABEL, PHASE_INFO } from '@/lib/kb-schema';
 import type { RoadmapView, ViewNode, ViewTaskNode } from '@/lib/roadmap-schema';
+import type { CustomEdge } from '@/lib/roadmap-session';
+
+/** 미리보기에서 쓰는 임시 편집 동작 (탭을 닫으면 사라짐, 원본 로드맵은 그대로) */
+export interface PanelEditing {
+  customEdges: CustomEdge[];
+  titleOf: (id: string) => string;
+  onHide?: () => void;
+  onConnect: () => void;
+  onRemoveEdge: (id: string) => void;
+}
 
 function LinkList({ icon, title, items }: { icon: React.ReactNode; title: string; items: { id: string; title: string; url: string }[] }) {
   if (!items.length) return null;
@@ -32,11 +42,13 @@ export function PreviewPanel({
   view,
   onClose,
   className,
+  editing,
 }: {
   node: ViewNode;
   view: RoadmapView;
   onClose: () => void;
   className?: string;
+  editing?: PanelEditing;
 }) {
   const { isDone, toggle, completed } = useProgress();
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
@@ -118,6 +130,43 @@ export function PreviewPanel({
                 );
               })}
             </ol>
+          </div>
+        )}
+
+        {editing && (
+          <div className="rounded-lg border border-dashed border-fd-border p-2.5">
+            <div className="mb-2 text-xs font-medium text-fd-muted-foreground">이 탭에서만 고치기 (원본 로드맵은 그대로)</div>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" onClick={editing.onConnect} className="inline-flex h-8 items-center gap-1 rounded-md border border-fd-border px-2 text-xs hover:bg-fd-accent">
+                <Spline className="size-3.5" aria-hidden />
+                여기서 선 잇기
+              </button>
+              {editing.onHide && (
+                <button type="button" onClick={editing.onHide} className="inline-flex h-8 items-center gap-1 rounded-md border border-fd-border px-2 text-xs hover:bg-fd-accent">
+                  <EyeOff className="size-3.5" aria-hidden />
+                  숨기기
+                </button>
+              )}
+            </div>
+            {editing.customEdges.length > 0 && (
+              <ul className="mt-2 space-y-1">
+                {editing.customEdges.map((e) => (
+                  <li key={e.id} className="flex items-center gap-1.5 text-xs">
+                    <span className="truncate">
+                      내 연결: {editing.titleOf(e.from)} → {editing.titleOf(e.to)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => editing.onRemoveEdge(e.id)}
+                      className="ml-auto shrink-0 rounded px-1.5 py-0.5 text-red-600 hover:bg-red-500/10"
+                      aria-label={`내 연결선 ${editing.titleOf(e.from)}에서 ${editing.titleOf(e.to)} 지우기`}
+                    >
+                      지우기
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>
