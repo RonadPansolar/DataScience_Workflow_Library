@@ -5,6 +5,7 @@
     "dp-clean-data",
     "dp-construct-data",
     "dp-integrate-data",
-    "dp-format-data"
+    "dp-format-data",
+    "..."
   ]
 }

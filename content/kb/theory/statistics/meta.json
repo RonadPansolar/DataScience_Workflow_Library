@@ -1,4 +1,8 @@
 {
   "title": "통계",
-  "pages": ["data-types", "descriptive-statistics"]
+  "pages": [
+    "data-types",
+    "descriptive-statistics",
+    "..."
+  ]
 }

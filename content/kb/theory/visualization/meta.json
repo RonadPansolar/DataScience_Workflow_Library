@@ -1,4 +1,7 @@
 {
   "title": "시각화",
-  "pages": ["exploratory-data-analysis"]
+  "pages": [
+    "exploratory-data-analysis",
+    "..."
+  ]
 }

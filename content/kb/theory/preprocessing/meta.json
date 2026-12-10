@@ -5,6 +5,7 @@
     "data-quality-dimensions",
     "missing-values",
     "duplicate-records",
-    "outlier-detection"
+    "outlier-detection",
+    "..."
   ]
 }

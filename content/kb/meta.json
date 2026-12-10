@@ -1,4 +1,13 @@
 {
   "title": "지식 베이스",
-  "pages": ["index", "steps", "theory", "code", "errors", "glossary", "guides"]
+  "pages": [
+    "index",
+    "steps",
+    "theory",
+    "code",
+    "errors",
+    "glossary",
+    "guides",
+    "..."
+  ]
 }

@@ -1,9 +1,13 @@
 'use client';
 /**
- * 사용자 상태 저장 (정책: 로드맵 "사용자 상태 저장")
+ * 사용자 진행 기록 저장 (정책: 로드맵 "사용자 상태 저장")
  * localStorage 키 "dsl:roadmap:crisp-dm"
  * { schema, roadmapVersion, completed, positions, updatedAt }
  * 저장소를 쓸 수 없는 환경(사생활 보호 모드 등)에서도 화면은 그대로 동작합니다.
+ *
+ * 라이브러리 1.1부터 옮긴 배치는 여기에 저장하지 않습니다. 로드맵 편집(옮기기·숨기기·연결선)은
+ * 탭을 닫으면 사라지는 임시 편집이라 lib/roadmap-session.ts(sessionStorage)가 맡습니다.
+ * positions는 예전 파일과의 호환을 위해 형식에만 남아 있고 항상 비어 있습니다.
  */
 import { useCallback, useSyncExternalStore } from 'react';
 
@@ -48,7 +52,7 @@ function migrate(data: unknown): SavedState {
     schema: SCHEMA_VERSION,
     roadmapVersion: typeof d.roadmapVersion === 'number' ? d.roadmapVersion : 0,
     completed: Array.isArray(d.completed) ? d.completed.filter((v) => typeof v === 'string') : [],
-    positions: d.positions && typeof d.positions === 'object' ? d.positions : {},
+    positions: {},
     updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt : '',
   };
 }
@@ -123,24 +127,19 @@ export interface ReconcileNode {
 
 /**
  * 로드맵 버전이 바뀌었을 때 저장 내용을 정리합니다. (정책 표)
- * - 사라진 노드: 위치와 완료 기록 삭제
- * - 소속 단계가 바뀐 노드: 위치만 삭제
+ * - 사라진 노드의 완료 기록 삭제
+ * - 1.0에서 저장해 둔 옮긴 배치(positions)도 이때 지웁니다.
  */
 export function reconcile(roadmapVersion: number, nodes: ReconcileNode[]) {
   const state = getSnapshot();
   if (state.roadmapVersion === roadmapVersion) return;
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const positions: Record<string, SavedPosition> = {};
-  for (const [id, p] of Object.entries(state.positions)) {
-    const node = byId.get(id);
-    if (node && (p.p === undefined || p.p === (node.parent ?? ''))) positions[id] = p;
-  }
   const completed = state.completed.filter((id) => byId.has(id));
-  if (state.updatedAt === '' && completed.length === 0 && Object.keys(positions).length === 0) {
+  if (state.updatedAt === '' && completed.length === 0) {
     // 저장된 것이 없으면 쓰지 않습니다.
     return;
   }
-  write({ roadmapVersion, completed, positions });
+  write({ roadmapVersion, completed, positions: {} });
 }
 
 export function useProgress() {
@@ -157,16 +156,6 @@ export function useProgress() {
     });
   }, []);
 
-  const setPositions = useCallback((entries: Record<string, SavedPosition>, roadmapVersion: number) => {
-    const cur = getSnapshot();
-    write({ ...cur, roadmapVersion, positions: { ...cur.positions, ...entries } });
-  }, []);
-
-  const clearPositions = useCallback(() => {
-    const cur = getSnapshot();
-    write({ ...cur, positions: {} });
-  }, []);
-
   const clearProgress = useCallback(() => {
     const cur = getSnapshot();
     write({ ...cur, completed: [] });
@@ -175,7 +164,7 @@ export function useProgress() {
   const importState = useCallback((json: string): string | null => {
     try {
       const data = migrate(JSON.parse(json));
-      write({ roadmapVersion: data.roadmapVersion, completed: data.completed, positions: data.positions });
+      write({ roadmapVersion: data.roadmapVersion, completed: data.completed, positions: {} });
       return null;
     } catch {
       return '올바른 진행 상황 파일이 아닙니다.';
@@ -187,8 +176,6 @@ export function useProgress() {
     completed: state.completed,
     isDone: (id: string) => state.completed.includes(id),
     toggle,
-    setPositions,
-    clearPositions,
     clearProgress,
     importState,
     exportJson: () => JSON.stringify(getSnapshot(), null, 2),

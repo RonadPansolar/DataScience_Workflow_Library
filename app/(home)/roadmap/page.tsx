@@ -7,7 +7,7 @@ import { RoadmapApp } from '@/components/roadmap/roadmap-app';
 
 export const metadata: Metadata = {
   title: 'CRISP-DM 로드맵',
-  description: 'CRISP-DM 6단계 24개 작업을 블록 흐름도로 보고, 옮겨 보고, 완료를 체크하며 배우는 로드맵',
+  description: 'CRISP-DM 6단계의 작업을 블록 흐름도로 보고, 내 작업에 맞게 임시로 고쳐 보고, 완료를 체크하며 배우는 로드맵',
 };
 
 export default function RoadmapPage() {
@@ -20,7 +20,7 @@ export default function RoadmapPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{view.title}</h1>
           <p className="mt-1 text-sm text-fd-muted-foreground">
-            CRISP-DM 6단계, 24개 작업. 점선은 앞 단계로 돌아가 다시 하는 흐름입니다.
+            CRISP-DM 6단계, {view.taskCount}개 작업. 점선은 앞 단계로 돌아가 다시 하는 흐름입니다.
           </p>
         </div>
         <span className="text-xs text-fd-muted-foreground">로드맵 버전 {view.version}</span>

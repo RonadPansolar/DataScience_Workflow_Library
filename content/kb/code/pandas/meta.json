@@ -6,6 +6,7 @@
     "pandas-describe",
     "pandas-missing-summary",
     "pandas-duplicated",
-    "pandas-outlier-iqr"
+    "pandas-outlier-iqr",
+    "..."
   ]
 }

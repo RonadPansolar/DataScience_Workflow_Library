@@ -32,15 +32,16 @@ if (!ID_PATTERN.test(id)) fail(`id "${id}"는 영문 소문자, 숫자, 하이�
 
 const kbRoot = path.join(process.cwd(), 'content', 'kb');
 
-// 전체에서 id가 유일한지 확인
+// 전체에서 id가 유일한지 확인 (.md도 페이지, . 이나 _ 로 시작하는 폴더는 제외 — 명세 1.1)
 function walk(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const full = path.join(dir, d.name);
-    return d.isDirectory() ? walk(full) : d.name.endsWith('.mdx') ? [full] : [];
+    if (d.isDirectory()) return d.name.startsWith('.') || d.name.startsWith('_') ? [] : walk(full);
+    return /\.mdx?$/.test(d.name) ? [full] : [];
   });
 }
-const clash = walk(kbRoot).find((f) => path.basename(f, '.mdx') === id);
+const clash = walk(kbRoot).find((f) => path.basename(f).replace(/\.mdx?$/, '') === id);
 if (clash) fail(`id "${id}"는 이미 있습니다: ${path.relative(process.cwd(), clash)}`);
 
 // 하위 폴더 결정
@@ -79,7 +80,11 @@ fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(file, body);
 
 console.log(`✔ 만들었습니다: ${path.relative(process.cwd(), file)}`);
+const rel = path.relative(process.cwd(), dir).replace(/\\/g, '/');
 if (sub && !fs.existsSync(path.join(dir, 'meta.json'))) {
-  console.log(`  새 폴더입니다. 화면의 폴더 제목을 정하려면 ${path.relative(process.cwd(), dir)}/meta.json 을 만드세요.`);
+  console.log(`  새 폴더입니다. 화면의 폴더 제목을 정하려면 ${rel}/meta.json 을 만드세요.`);
+} else {
+  console.log(`  메뉴 순서를 정하려면 ${rel}/meta.json 의 pages에 "${id}"를 원하는 자리에 넣습니다 (없으면 "..." 자리에 이름순).`);
 }
+console.log(`  이미지는 ${rel}/_assets/${id}/${id}--<설명>.webp 에 두고 본문에 ![[${id}--<설명>.webp|대체 텍스트]]로 씁니다.`);
 console.log('  내용을 채운 뒤 pnpm index 로 검사하세요.');

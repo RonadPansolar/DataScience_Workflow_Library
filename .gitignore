@@ -33,3 +33,9 @@ yarn-error.log*
 .env*.local
 .vercel
 next-env.d.ts
+
+# Obsidian 보관함 설정·휴지통·작업 공간 (콘텐츠 입력 명세 1.1 "저장소에 올리지 않는 것")
+.obsidian/
+.trash/
+workspace.json
+workspace-mobile.json

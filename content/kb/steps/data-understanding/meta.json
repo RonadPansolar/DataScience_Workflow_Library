@@ -5,6 +5,7 @@
     "du-collect-initial-data",
     "du-describe-data",
     "du-explore-data",
-    "du-verify-data-quality"
+    "du-verify-data-quality",
+    "..."
   ]
 }

@@ -1,4 +1,9 @@
 {
   "title": "5. 평가",
-  "pages": ["ev-evaluate-results", "ev-review-process", "ev-determine-next-steps"]
+  "pages": [
+    "ev-evaluate-results",
+    "ev-review-process",
+    "ev-determine-next-steps",
+    "..."
+  ]
 }
