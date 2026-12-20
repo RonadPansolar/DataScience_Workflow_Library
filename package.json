@@ -13,7 +13,7 @@
     "notebooks": "tsx scripts/notebooks.ts",
     "types:check": "tsx scripts/build-index.ts && next typegen && tsc --noEmit",
     "lint": "eslint",
-    "test": "tsx --test packages/*/test/*.test.ts",
+    "test": "tsc -p packages/tsconfig.json && tsx --test packages/*/test/*.test.ts",
     "e2e": "playwright test -c e2e"
   },
   "dependencies": {

@@ -1,0 +1,29 @@
+// 공용 부품을 편집기 웹앱과 같은 엄격한 설정(noUncheckedIndexedAccess, verbatimModuleSyntax 등)으로 검사합니다(pnpm test).
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "files": [
+    "./schema/src/index.ts",
+    "./validate/src/index.ts",
+    "./roadmap-ui/src/index.ts"
+  ]
+}
