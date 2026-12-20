@@ -12,10 +12,12 @@ export const ROADMAP_EDIT_FILE_SUFFIX = '.dsl-roadmap-edit.json';
 /** 한 파일에 담을 수 있는 항목 수와 글자 수의 상한(들어오는 파일을 믿지 않음) */
 export const ROADMAP_EDIT_LIMITS = { positions: 500, hidden: 500, nodes: 200, edges: 400, title: 80, description: 500, label: 40 } as const;
 /**
- * 공용 로드맵 편집기의 판(22.1, 24.7). 관리자 모드(편집기 웹앱)와 작업자 모드(라이브러리 사이트)가 한 번호를 씁니다.
- * 편집기 웹앱의 package.json 판과 같아야 하고(편집기의 시험이 봄), 작업자 편집 파일의 editor에 적힙니다.
+ * 공용 로드맵 편집기의 판(정책안 22.1의 "로드맵 편집기 판", 24.7). 관리자 모드(편집기 웹앱)와 작업자 모드(라이브러리 사이트)가
+ * 한 번호를 씁니다. 편집기 웹앱은 이 값을 로드맵 반영 커밋의 `Roadmap-Editor:` 줄에 쓰고, 작업자 모드는 작업자 편집 파일의
+ * editor에 씁니다. 편집기 웹앱 자체의 판(package.json)과는 따로 올립니다.
+ * 1.0.0: 관리자 모드(구축 5-3). 1.1.0: 작업자 모드와 작업자 편집 가져오기(구축 5-4, 같은 조작의 출력은 그대로라 MINOR).
  */
-export const ROADMAP_EDITOR_VERSION = '1.3.0';
+export const ROADMAP_EDITOR_VERSION = '1.1.0';
 
 export interface RoadmapEditPosition {
   readonly x: number;

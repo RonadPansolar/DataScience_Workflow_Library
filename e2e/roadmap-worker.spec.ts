@@ -252,7 +252,7 @@ test('판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이
   const file = {
     kind: 'dsl.roadmap-edit',
     schemaVersion: 2,
-    editor: '1.3.0',
+    editor: '1.1.0',
     basedOn: { roadmap: 'crisp-dm', roadmapVersion: 7 },
     positions: { 'du-explore-data': { x: 40, y: 300, p: 'phase-du' }, 'du-old-task': { x: 0, y: 60, p: 'phase-du' }, 'dp-clean-data': { x: 40, y: 180, p: 'phase-du' } },
     hidden: { nodes: ['dp-integrate-data', 'dp-old-task'], edges: ['s-old-1'] },

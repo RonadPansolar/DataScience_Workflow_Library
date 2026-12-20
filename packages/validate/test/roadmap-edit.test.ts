@@ -166,7 +166,7 @@ test('새 id와 파일', () => {
   assert.equal(nextMyNodeId(base, e, 'decision'), 'my-dec-2');
   assert.equal(nextMyNodeId(base, e, 'deliverable'), 'my-deliv-1');
   assert.equal(nextMyEdgeId(base, e), 'my-2');
-  const file = toRoadmapEditFile(e, { roadmap: 'crisp-dm', roadmapVersion: 1, editor: '1.3.0' });
+  const file = toRoadmapEditFile(e, { roadmap: 'crisp-dm', roadmapVersion: 1, editor: '1.1.0' });
   assert.equal(file.kind, 'dsl.roadmap-edit');
   assert.equal(file.schemaVersion, 2);
   assert.deepEqual(file.basedOn, { roadmap: 'crisp-dm', roadmapVersion: 1 });
