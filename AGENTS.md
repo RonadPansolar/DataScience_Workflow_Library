@@ -18,6 +18,7 @@
 - 메뉴 순서는 폴더의 `meta.json` `pages`에 적습니다. 끝의 `"..."`는 빠진 페이지를 보여 주는 안전장치입니다.
 - 로드맵 화면에서 사용자가 고친 내용(옮기기·숨기기·연결선)은 sessionStorage에만 두고 원본(`crisp-dm.json`)에는 절대 반영하지 않습니다.
 - 콘텐츠 입력 규칙을 바꾸면 claude.ai 프로젝트 문서 `spec/콘텐츠-입력-명세.md`도 함께 고칩니다.
+- 로드맵 스키마·검사·배치 계산·노드 부품은 공용 부품 `packages/`(`@dsl/schema`, `@dsl/validate`, `@dsl/roadmap-ui`)에 있고, 편집기 웹앱(`RonadPansolar/DataScience_Workflow_Editor`)이 커밋을 고정해 함께 씁니다. 부품은 파일 시스템·네트워크·Next.js·`@/` 별칭을 쓰지 않고, 상대 import에 `.ts`/`.tsx`를 붙입니다. 바꾸면 `pnpm test`를 돌리고, 저장소 검사의 문장이나 화면이 바뀌는 변경이면 Pull Request 본문에 편집기 쪽 영향을 적습니다.
 - `main`에는 Pull Request로만 합칩니다. GitHub Actions(`.github/workflows/ci.yml`)의 "콘텐츠 검사와 빌드"가 통과해야 합니다.
 
 ## Fumadocs

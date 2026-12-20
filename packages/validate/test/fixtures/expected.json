@@ -1,0 +1,320 @@
+{
+ "N-1 좌표가 20의 배수가 아님": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "nodes.12.x — 좌표는 20의 배수입니다"
+   }
+  ],
+  "warnings": []
+ },
+ "N-1 엣지 종류가 틀림": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "edges.4.type — Invalid option: expected one of \"sequence\"|\"feedback\"|\"branch\""
+   }
+  ],
+  "warnings": []
+ },
+ "N-2 노드 id가 두 번": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 ID \"dec-data-ok\"가 두 번 있습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"du-verify-data-quality\"와 \"dec-data-ok\"가 겹칩니다"
+   }
+  ],
+  "warnings": []
+ },
+ "N-2 엣지 id가 두 번": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "엣지 ID \"s-du-1\"가 두 번 있습니다"
+   }
+  ],
+  "warnings": []
+ },
+ "E-1 엣지가 없는 노드를 가리킴": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "엣지 \"s-du-2\"의 to \"du-nowhere\" 노드가 없습니다"
+   }
+  ],
+  "warnings": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"du-explore-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"du-verify-data-quality\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-select-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-clean-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-construct-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-integrate-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-format-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"mo-select-modeling-techniques\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"mo-generate-test-design\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"mo-build-model\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"mo-assess-model\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"ev-evaluate-results\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"ev-review-process\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"ev-determine-next-steps\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-plan-deployment\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-plan-monitoring-maintenance\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-produce-final-report\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-review-project\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   }
+  ]
+ },
+ "N-3 단계 노드가 둘": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "단계 \"du\"의 phase 노드가 두 개입니다"
+   }
+  ],
+  "warnings": []
+ },
+ "N-3 단계 노드가 없음": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "엣지 \"b-model-yes\"의 to \"phase-ev\" 노드가 없습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "엣지 \"p-ev-de\"의 from \"phase-ev\" 노드가 없습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "엣지 \"f-ev-bu\"의 from \"phase-ev\" 노드가 없습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "단계 \"ev\"의 phase 노드가 없습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 노드 \"ev-evaluate-results\"는 de 단계에 있지만 페이지의 phase는 ev입니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 노드 \"ev-review-process\"는 de 단계에 있지만 페이지의 phase는 ev입니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 노드 \"ev-determine-next-steps\"는 de 단계에 있지만 페이지의 phase는 ev입니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"ev-evaluate-results\"와 \"de-plan-deployment\"가 겹칩니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"ev-review-process\"와 \"de-plan-monitoring-maintenance\"가 겹칩니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"ev-determine-next-steps\"와 \"de-produce-final-report\"가 겹칩니다"
+   }
+  ],
+  "warnings": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-plan-deployment\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-plan-monitoring-maintenance\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-produce-final-report\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"de-review-project\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   }
+  ]
+ },
+ "N-5 페이지 없는 작업 노드": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 노드 \"du-ghost-task\"에 해당하는 작업 단계 페이지가 없습니다"
+   }
+  ],
+  "warnings": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"du-ghost-task\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   }
+  ]
+ },
+ "N-5 노드 없는 작업 단계 페이지": {
+  "errors": [
+   {
+    "file": "content/kb/steps/evaluation/ev-review-process.mdx",
+    "message": "로드맵에 이 작업 단계 노드가 없습니다"
+   }
+  ],
+  "warnings": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"ev-determine-next-steps\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   }
+  ]
+ },
+ "N-6 작업의 parent가 단계가 아님": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 노드 \"du-explore-data\"의 parent \"du-describe-data\"가 phase 노드가 아닙니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"du-explore-data\"가 단계 상자 \"du-describe-data\" 밖으로 나갑니다"
+   }
+  ],
+  "warnings": []
+ },
+ "N-7 노드 단계와 페이지 phase가 다름": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 노드 \"de-review-project\"는 ev 단계에 있지만 페이지의 phase는 de입니다"
+   }
+  ],
+  "warnings": []
+ },
+ "N-8 단계 안 order가 겹침": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "단계 \"du\" 안에서 order 2가 겹칩니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"du-describe-data\"와 \"du-explore-data\"가 겹칩니다"
+   }
+  ],
+  "warnings": []
+ },
+ "G-1 단계 상자 밖": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"du-explore-data\"가 단계 상자 \"phase-du\" 밖으로 나갑니다"
+   }
+  ],
+  "warnings": []
+ },
+ "G-2 노드끼리 겹침": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "노드 \"du-collect-initial-data\"와 \"du-explore-data\"가 겹칩니다"
+   }
+  ],
+  "warnings": []
+ },
+ "E-6 sequence만으로 순환": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "sequence 엣지만으로 순환이 생깁니다 (되돌아가기는 feedback으로 표현합니다)"
+   }
+  ],
+  "warnings": []
+ },
+ "N-9 판단의 갈래가 하나": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "판단 노드 \"dec-model-ok\"에서 라벨 붙은 branch 엣지가 2개 이상 나가야 합니다"
+   }
+  ],
+  "warnings": []
+ },
+ "N-9 판단 갈래에 라벨이 없음": {
+  "errors": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "판단 노드 \"dec-data-ok\"에서 라벨 붙은 branch 엣지가 2개 이상 나가야 합니다"
+   }
+  ],
+  "warnings": []
+ },
+ "E-7 첫 단계에서 닿지 않는 작업": {
+  "errors": [],
+  "warnings": [
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-construct-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-integrate-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   },
+   {
+    "file": "content/roadmap/crisp-dm.json",
+    "message": "작업 \"dp-format-data\"는 첫 단계에서 진행 흐름으로 닿지 않습니다"
+   }
+  ]
+ }
+}

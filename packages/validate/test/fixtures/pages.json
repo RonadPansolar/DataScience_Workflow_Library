@@ -1,0 +1,1943 @@
+{
+ "hub-code": {
+  "id": "hub-code",
+  "type": "hub",
+  "title": "코드 레시피",
+  "description": "실행 결과가 붙은 노트북 코드를 라이브러리별로 모았습니다",
+  "url": "/kb/code",
+  "file": "content/kb/code/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "matplotlib-distribution-plots": {
+  "id": "matplotlib-distribution-plots",
+  "type": "code",
+  "title": "분포 그래프 그리기",
+  "description": "히스토그램·상자 그림·막대 그래프로 분포와 그룹 차이를 그리고 한글 폰트를 설정합니다",
+  "url": "/kb/code/matplotlib/matplotlib-distribution-plots",
+  "file": "content/kb/code/matplotlib/matplotlib-distribution-plots.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "히스토그램",
+   "상자 그림",
+   "boxplot",
+   "hist",
+   "막대 그래프",
+   "한글 폰트 설정"
+  ],
+  "props": {
+   "library": "matplotlib",
+   "library_version": "3.11",
+   "notebook": "notebooks/matplotlib/matplotlib-distribution-plots.ipynb#hist-age",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "exploratory-data-analysis"
+   ]
+  },
+  "reverse": {
+   "error.code": [
+    "matplotlib-glyph-missing-korean-font"
+   ],
+   "step.code": [
+    "du-explore-data"
+   ]
+  }
+ },
+ "pandas-data-overview": {
+  "id": "pandas-data-overview",
+  "type": "code",
+  "title": "데이터 구조 한눈에 보기",
+  "description": "shape·columns·info()로 행·열 수, 자료형, 결측 개수를 한 번에 확인합니다",
+  "url": "/kb/code/pandas/pandas-data-overview",
+  "file": "content/kb/code/pandas/pandas-data-overview.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "df.info",
+   "info()",
+   "df.shape",
+   "데이터 개요"
+  ],
+  "props": {
+   "library": "pandas",
+   "library_version": "3.0",
+   "notebook": "notebooks/pandas/pandas-data-overview.ipynb#overview-info",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "data-types",
+    "tidy-data"
+   ]
+  },
+  "reverse": {
+   "error.code": [
+    "pandas-valueerror-astype-comma-number"
+   ],
+   "step.code": [
+    "du-describe-data"
+   ]
+  }
+ },
+ "pandas-describe": {
+  "id": "pandas-describe",
+  "type": "code",
+  "title": "기술 통계 요약표 만들기",
+  "description": "describe()와 value_counts()로 수치형·범주형 열의 분포를 숫자로 요약합니다",
+  "url": "/kb/code/pandas/pandas-describe",
+  "file": "content/kb/code/pandas/pandas-describe.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "describe",
+   "value_counts",
+   "요약 통계표",
+   "빈도표"
+  ],
+  "props": {
+   "library": "pandas",
+   "library_version": "3.0",
+   "notebook": "notebooks/pandas/pandas-describe.ipynb#describe-numeric",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "descriptive-statistics",
+    "exploratory-data-analysis"
+   ]
+  },
+  "reverse": {
+   "error.code": [
+    "pandas-keyerror-column-name"
+   ],
+   "step.code": [
+    "du-explore-data"
+   ]
+  }
+ },
+ "pandas-duplicated": {
+  "id": "pandas-duplicated",
+  "type": "code",
+  "title": "중복 행 찾기",
+  "description": "duplicated()로 완전히 같은 행과 키만 겹치는 행을 구분해 찾습니다",
+  "url": "/kb/code/pandas/pandas-duplicated",
+  "file": "content/kb/code/pandas/pandas-duplicated.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "duplicated",
+   "drop_duplicates",
+   "중복 찾기"
+  ],
+  "props": {
+   "library": "pandas",
+   "library_version": "3.0",
+   "notebook": "notebooks/pandas/pandas-duplicated.ipynb#dup-exact",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "duplicate-records"
+   ]
+  },
+  "reverse": {
+   "step.code": [
+    "du-verify-data-quality"
+   ]
+  }
+ },
+ "pandas-missing-summary": {
+  "id": "pandas-missing-summary",
+  "type": "code",
+  "title": "결측치 요약표 만들기",
+  "description": "열마다 결측 개수와 비율을 계산해 많은 순으로 보여 주는 함수와 막대 그래프",
+  "url": "/kb/code/pandas/pandas-missing-summary",
+  "file": "content/kb/code/pandas/pandas-missing-summary.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "isna",
+   "isnull",
+   "결측 비율",
+   "missing summary"
+  ],
+  "props": {
+   "library": "pandas",
+   "library_version": "3.0",
+   "notebook": "notebooks/pandas/pandas-missing-summary.ipynb#missing-table",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "missing-values",
+    "data-quality-dimensions"
+   ]
+  },
+  "reverse": {
+   "step.code": [
+    "du-verify-data-quality"
+   ]
+  }
+ },
+ "pandas-outlier-iqr": {
+  "id": "pandas-outlier-iqr",
+  "type": "code",
+  "title": "IQR로 이상치 찾기",
+  "description": "사분위범위(IQR) 경계로 튀는 값을 찾고, 있을 수 없는 값은 규칙으로 따로 셉니다",
+  "url": "/kb/code/pandas/pandas-outlier-iqr",
+  "file": "content/kb/code/pandas/pandas-outlier-iqr.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "IQR",
+   "사분위범위",
+   "quantile",
+   "이상치 코드"
+  ],
+  "props": {
+   "library": "pandas",
+   "library_version": "3.0",
+   "notebook": "notebooks/pandas/pandas-outlier-iqr.ipynb#iqr-function",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "outlier-detection",
+    "descriptive-statistics"
+   ]
+  },
+  "reverse": {
+   "step.code": [
+    "du-verify-data-quality"
+   ]
+  }
+ },
+ "pandas-read-csv": {
+  "id": "pandas-read-csv",
+  "type": "code",
+  "title": "CSV 파일 불러오기",
+  "description": "read_csv로 CSV를 DataFrame으로 읽고, 인코딩·날짜·천 단위 쉼표를 함께 처리합니다",
+  "url": "/kb/code/pandas/pandas-read-csv",
+  "file": "content/kb/code/pandas/pandas-read-csv.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "read_csv",
+   "pd.read_csv",
+   "CSV 읽기",
+   "파일 불러오기"
+  ],
+  "props": {
+   "library": "pandas",
+   "library_version": "3.0",
+   "notebook": "notebooks/pandas/pandas-read-csv.ipynb#read-basic",
+   "browser_runnable": true
+  },
+  "relations": {
+   "theories": [
+    "tidy-data"
+   ]
+  },
+  "reverse": {
+   "error.code": [
+    "pandas-unicodedecodeerror-csv-encoding",
+    "pandas-valueerror-astype-comma-number"
+   ],
+   "step.code": [
+    "du-collect-initial-data"
+   ]
+  }
+ },
+ "hub-errors": {
+  "id": "hub-errors",
+  "type": "hub",
+  "title": "에러 복기",
+  "description": "실습하며 만난 에러를 증상·원인·해결·재발 방지 순서로 기록합니다",
+  "url": "/kb/errors",
+  "file": "content/kb/errors/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "matplotlib-glyph-missing-korean-font": {
+  "id": "matplotlib-glyph-missing-korean-font",
+  "type": "error",
+  "title": "matplotlib 그래프에서 한글이 깨짐",
+  "description": "기본 폰트에 한글이 없어 그래프 글자가 □나 흩어진 자모로 보이는 문제와 폰트 설정법",
+  "url": "/kb/errors/matplotlib/matplotlib-glyph-missing-korean-font",
+  "file": "content/kb/errors/matplotlib/matplotlib-glyph-missing-korean-font.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "한글 깨짐",
+   "네모 글자",
+   "tofu",
+   "Glyph missing from font",
+   "폰트 설정",
+   "한글 폰트"
+  ],
+  "props": {
+   "library": "matplotlib",
+   "error_type": "글꼴 누락 (UserWarning 또는 경고 없음)",
+   "error_message": "Glyph 45208 (\\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.",
+   "environment": "Python 3.13, matplotlib 3.11.2, Linux(Noto Sans CJK 설치됨)",
+   "occurred": "2026-12-10",
+   "resolved": true
+  },
+  "relations": {
+   "steps": [
+    "du-explore-data"
+   ],
+   "code": [
+    "matplotlib-distribution-plots"
+   ]
+  },
+  "reverse": {}
+ },
+ "pandas-keyerror-column-name": {
+  "id": "pandas-keyerror-column-name",
+  "type": "error",
+  "title": "열 이름을 잘못 써서 나는 KeyError",
+  "description": "대소문자·공백·오타 때문에 없는 열 이름을 부를 때 나는 KeyError와 열 이름 확인법",
+  "url": "/kb/errors/pandas/pandas-keyerror-column-name",
+  "file": "content/kb/errors/pandas/pandas-keyerror-column-name.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "KeyError",
+   "열 이름 오류",
+   "column not found",
+   "컬럼명 오타"
+  ],
+  "props": {
+   "library": "pandas",
+   "error_type": "KeyError",
+   "error_message": "KeyError: 'Region'",
+   "environment": "Python 3.13, pandas 3.0.5, Jupyter 커널(ipykernel 7.4)",
+   "occurred": "2026-12-10",
+   "resolved": true
+  },
+  "relations": {
+   "steps": [
+    "du-explore-data"
+   ],
+   "code": [
+    "pandas-describe"
+   ]
+  },
+  "reverse": {}
+ },
+ "pandas-unicodedecodeerror-csv-encoding": {
+  "id": "pandas-unicodedecodeerror-csv-encoding",
+  "type": "error",
+  "title": "한글 CSV를 읽을 때 UnicodeDecodeError",
+  "description": "엑셀에서 저장한 CP949 한글 CSV를 기본 설정(UTF-8)으로 읽을 때 나는 에러와 해결",
+  "url": "/kb/errors/pandas/pandas-unicodedecodeerror-csv-encoding",
+  "file": "content/kb/errors/pandas/pandas-unicodedecodeerror-csv-encoding.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "utf-8 codec can't decode",
+   "인코딩 에러",
+   "cp949",
+   "euc-kr",
+   "한글 CSV 깨짐"
+  ],
+  "props": {
+   "library": "pandas",
+   "error_type": "UnicodeDecodeError",
+   "error_message": "'utf-8' codec can't decode byte 0xb1 in position 123: invalid start byte",
+   "environment": "Python 3.13, pandas 3.0.5, Jupyter 커널(ipykernel 7.4)",
+   "occurred": "2026-12-10",
+   "resolved": true
+  },
+  "relations": {
+   "steps": [
+    "du-collect-initial-data"
+   ],
+   "code": [
+    "pandas-read-csv"
+   ]
+  },
+  "reverse": {}
+ },
+ "pandas-valueerror-astype-comma-number": {
+  "id": "pandas-valueerror-astype-comma-number",
+  "type": "error",
+  "title": "쉼표가 든 숫자를 정수로 바꿀 때 ValueError",
+  "description": "\"14,900\"처럼 천 단위 쉼표가 든 문자열을 astype(int)로 바꿀 때 나는 에러와 해결",
+  "url": "/kb/errors/pandas/pandas-valueerror-astype-comma-number",
+  "file": "content/kb/errors/pandas/pandas-valueerror-astype-comma-number.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "invalid literal for int() with base 10",
+   "astype 에러",
+   "쉼표 제거",
+   "천 단위 구분 기호",
+   "문자열을 숫자로"
+  ],
+  "props": {
+   "library": "pandas",
+   "error_type": "ValueError",
+   "error_message": "invalid literal for int() with base 10: '9,900'",
+   "environment": "Python 3.13, pandas 3.0.5, Jupyter 커널(ipykernel 7.4)",
+   "occurred": "2026-12-10",
+   "resolved": true
+  },
+  "relations": {
+   "steps": [
+    "du-describe-data"
+   ],
+   "code": [
+    "pandas-data-overview",
+    "pandas-read-csv"
+   ]
+  },
+  "reverse": {}
+ },
+ "hub-glossary": {
+  "id": "hub-glossary",
+  "type": "hub",
+  "title": "용어집",
+  "description": "데이터 분석에서 자주 쓰는 용어를 한두 문장으로 정의합니다",
+  "url": "/kb/glossary",
+  "file": "content/kb/glossary/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "term-crisp-dm": {
+  "id": "term-crisp-dm",
+  "type": "term",
+  "title": "CRISP-DM",
+  "description": "데이터 분석 프로젝트를 비즈니스 이해부터 배포까지 6단계로 나눈 표준 절차",
+  "url": "/kb/glossary/term-crisp-dm",
+  "file": "content/kb/glossary/term-crisp-dm.mdx",
+  "status": "published",
+  "aliases": [
+   "크리스프디엠"
+  ],
+  "props": {
+   "term_en": "Cross-Industry Standard Process for Data Mining",
+   "abbreviation": "CRISP-DM"
+  },
+  "relations": {
+   "theory": [
+    "crisp-dm-overview"
+   ]
+  },
+  "reverse": {}
+ },
+ "term-dataframe": {
+  "id": "term-dataframe",
+  "type": "term",
+  "title": "데이터프레임",
+  "description": "행과 열에 이름이 붙은 2차원 표 자료구조. pandas의 핵심 객체",
+  "url": "/kb/glossary/term-dataframe",
+  "file": "content/kb/glossary/term-dataframe.mdx",
+  "status": "published",
+  "aliases": [
+   "DataFrame",
+   "df",
+   "판다스 데이터프레임"
+  ],
+  "props": {
+   "term_en": "DataFrame"
+  },
+  "relations": {
+   "theory": [
+    "tidy-data"
+   ]
+  },
+  "reverse": {}
+ },
+ "term-dtype": {
+  "id": "term-dtype",
+  "type": "term",
+  "title": "dtype(자료형)",
+  "description": "pandas와 NumPy에서 열이나 배열의 값을 어떤 형식으로 저장하는지 나타내는 정보",
+  "url": "/kb/glossary/term-dtype",
+  "file": "content/kb/glossary/term-dtype.mdx",
+  "status": "published",
+  "aliases": [
+   "자료형",
+   "데이터 타입",
+   "dtypes"
+  ],
+  "props": {
+   "term_en": "data type",
+   "abbreviation": "dtype"
+  },
+  "relations": {
+   "theory": [
+    "data-types"
+   ]
+  },
+  "reverse": {}
+ },
+ "term-eda": {
+  "id": "term-eda",
+  "type": "term",
+  "title": "탐색적 데이터 분석",
+  "description": "모델링 전에 데이터를 요약하고 시각화해 패턴과 문제를 찾는 분석",
+  "url": "/kb/glossary/term-eda",
+  "file": "content/kb/glossary/term-eda.mdx",
+  "status": "published",
+  "aliases": [
+   "이디에이",
+   "데이터 탐색"
+  ],
+  "props": {
+   "term_en": "Exploratory Data Analysis",
+   "abbreviation": "EDA"
+  },
+  "relations": {
+   "theory": [
+    "exploratory-data-analysis"
+   ]
+  },
+  "reverse": {}
+ },
+ "term-missing-value": {
+  "id": "term-missing-value",
+  "type": "term",
+  "title": "결측치",
+  "description": "값이 있어야 할 자리가 비어 있는 것. pandas에서는 NaN, None, NA, NaT로 표시",
+  "url": "/kb/glossary/term-missing-value",
+  "file": "content/kb/glossary/term-missing-value.mdx",
+  "status": "published",
+  "aliases": [
+   "결측값",
+   "NaN",
+   "NA",
+   "누락값"
+  ],
+  "props": {
+   "term_en": "missing value"
+  },
+  "relations": {
+   "theory": [
+    "missing-values"
+   ]
+  },
+  "reverse": {}
+ },
+ "term-outlier": {
+  "id": "term-outlier",
+  "type": "term",
+  "title": "이상치",
+  "description": "다른 값들과 동떨어진 값. 입력 오류일 수도, 진짜 극단값일 수도 있음",
+  "url": "/kb/glossary/term-outlier",
+  "file": "content/kb/glossary/term-outlier.mdx",
+  "status": "published",
+  "aliases": [
+   "이상값",
+   "극단값",
+   "아웃라이어"
+  ],
+  "props": {
+   "term_en": "outlier"
+  },
+  "relations": {
+   "theory": [
+    "outlier-detection"
+   ]
+  },
+  "reverse": {}
+ },
+ "guide-customer-churn-eda": {
+  "id": "guide-customer-churn-eda",
+  "type": "guide",
+  "title": "고객 이탈 데이터로 첫 EDA 해 보기",
+  "description": "합성 고객 데이터 하나로 데이터 이해 단계의 네 작업을 처음부터 끝까지 따라 합니다",
+  "url": "/kb/guides/guide-customer-churn-eda",
+  "file": "content/kb/guides/guide-customer-churn-eda.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "첫 EDA",
+   "데이터 이해 실습",
+   "고객 이탈 분석"
+  ],
+  "props": {
+   "dataset": "notebooks/data/customers.csv",
+   "duration_min": 90
+  },
+  "relations": {
+   "steps": [
+    "du-collect-initial-data",
+    "du-describe-data",
+    "du-explore-data",
+    "du-verify-data-quality"
+   ]
+  },
+  "reverse": {}
+ },
+ "hub-guides": {
+  "id": "hub-guides",
+  "type": "hub",
+  "title": "튜토리얼",
+  "description": "하나의 데이터셋으로 여러 작업 단계를 처음부터 끝까지 따라 해 봅니다",
+  "url": "/kb/guides",
+  "file": "content/kb/guides/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "hub-root": {
+  "id": "hub-root",
+  "type": "hub",
+  "title": "지식 베이스",
+  "description": "CRISP-DM 작업과 이론·코드·에러 복기를 노션처럼 엮어 둔 아카이브입니다",
+  "url": "/kb",
+  "file": "content/kb/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "bu-assess-situation": {
+  "id": "bu-assess-situation",
+  "type": "step",
+  "title": "상황 평가하기",
+  "description": "쓸 수 있는 데이터·사람·도구와 제약, 위험, 비용과 효과를 점검합니다",
+  "url": "/kb/steps/business-understanding/bu-assess-situation",
+  "file": "content/kb/steps/business-understanding/bu-assess-situation.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Assess Situation",
+   "현황 파악",
+   "자원 점검"
+  ],
+  "props": {
+   "phase": "bu",
+   "order": 2,
+   "crisp_task": "Assess Situation",
+   "outputs": [
+    "자원 목록",
+    "요구 사항·가정·제약",
+    "위험과 대응책",
+    "용어 정리",
+    "비용과 효과"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "bu-determine-business-objectives": {
+  "id": "bu-determine-business-objectives",
+  "type": "step",
+  "title": "비즈니스 목표 정하기",
+  "description": "분석으로 풀려는 현업 문제와 성공의 기준을 현업의 말로 정합니다",
+  "url": "/kb/steps/business-understanding/bu-determine-business-objectives",
+  "file": "content/kb/steps/business-understanding/bu-determine-business-objectives.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Determine Business Objectives",
+   "문제 정의",
+   "목표 설정"
+  ],
+  "props": {
+   "phase": "bu",
+   "order": 1,
+   "crisp_task": "Determine Business Objectives",
+   "outputs": [
+    "배경",
+    "비즈니스 목표",
+    "비즈니스 성공 기준"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "crisp-dm-overview"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "bu-determine-data-mining-goals": {
+  "id": "bu-determine-data-mining-goals",
+  "type": "step",
+  "title": "분석 목표 정하기",
+  "description": "비즈니스 목표를 데이터로 풀 수 있는 문제와 측정 가능한 기준으로 바꿉니다",
+  "url": "/kb/steps/business-understanding/bu-determine-data-mining-goals",
+  "file": "content/kb/steps/business-understanding/bu-determine-data-mining-goals.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Determine Data Mining Goals",
+   "분석 문제 정의",
+   "문제 유형 정하기"
+  ],
+  "props": {
+   "phase": "bu",
+   "order": 3,
+   "crisp_task": "Determine Data Mining Goals",
+   "outputs": [
+    "분석 목표",
+    "분석 성공 기준"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "crisp-dm-overview"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "bu-produce-project-plan": {
+  "id": "bu-produce-project-plan",
+  "type": "step",
+  "title": "프로젝트 계획 세우기",
+  "description": "단계별 일정, 필요한 자원, 쓸 도구와 기법을 계획서로 정리합니다",
+  "url": "/kb/steps/business-understanding/bu-produce-project-plan",
+  "file": "content/kb/steps/business-understanding/bu-produce-project-plan.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Produce Project Plan",
+   "프로젝트 계획서",
+   "일정 계획"
+  ],
+  "props": {
+   "phase": "bu",
+   "order": 4,
+   "crisp_task": "Produce Project Plan",
+   "outputs": [
+    "프로젝트 계획",
+    "도구·기법 초기 평가"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "crisp-dm-overview"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "phase-bu": {
+  "id": "phase-bu",
+  "type": "hub",
+  "title": "1. 비즈니스 이해",
+  "description": "무엇을 왜 분석하는지 정하고, 성공 기준과 계획을 세우는 단계입니다",
+  "url": "/kb/steps/business-understanding",
+  "file": "content/kb/steps/business-understanding/index.mdx",
+  "status": "published",
+  "aliases": [
+   "Business Understanding"
+  ],
+  "props": {
+   "phase": "bu"
+  },
+  "relations": {},
+  "reverse": {}
+ },
+ "dp-clean-data": {
+  "id": "dp-clean-data",
+  "type": "step",
+  "title": "데이터 정제하기",
+  "description": "품질 보고서에서 찾은 결측·오류·중복을 처리해 믿을 수 있는 데이터로 만듭니다",
+  "url": "/kb/steps/data-preparation/dp-clean-data",
+  "file": "content/kb/steps/data-preparation/dp-clean-data.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Clean Data",
+   "데이터 클리닝",
+   "데이터 정제"
+  ],
+  "props": {
+   "phase": "dp",
+   "order": 2,
+   "crisp_task": "Clean Data",
+   "outputs": [
+    "데이터 정제 보고서"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "missing-values",
+    "duplicate-records",
+    "outlier-detection"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "dp-construct-data": {
+  "id": "dp-construct-data",
+  "type": "step",
+  "title": "파생 변수 만들기",
+  "description": "기존 열을 조합해 분석에 필요한 새 변수나 레코드를 만듭니다",
+  "url": "/kb/steps/data-preparation/dp-construct-data",
+  "file": "content/kb/steps/data-preparation/dp-construct-data.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Construct Data",
+   "특성 공학",
+   "feature engineering",
+   "파생 변수"
+  ],
+  "props": {
+   "phase": "dp",
+   "order": 3,
+   "crisp_task": "Construct Data",
+   "outputs": [
+    "파생 변수",
+    "생성한 레코드"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "dp-format-data": {
+  "id": "dp-format-data",
+  "type": "step",
+  "title": "데이터 형식 맞추기",
+  "description": "모델링 도구가 요구하는 형식(순서·자료형·인코딩)으로 데이터를 맞춥니다",
+  "url": "/kb/steps/data-preparation/dp-format-data",
+  "file": "content/kb/steps/data-preparation/dp-format-data.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Format Data",
+   "범주형 인코딩",
+   "데이터 형식 변환"
+  ],
+  "props": {
+   "phase": "dp",
+   "order": 5,
+   "crisp_task": "Format Data",
+   "outputs": [
+    "형식을 맞춘 데이터",
+    "데이터셋 설명서"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "data-types"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "dp-integrate-data": {
+  "id": "dp-integrate-data",
+  "type": "step",
+  "title": "데이터 통합하기",
+  "description": "여러 표나 출처의 데이터를 합치고 집계해 하나의 분석용 표로 만듭니다",
+  "url": "/kb/steps/data-preparation/dp-integrate-data",
+  "file": "content/kb/steps/data-preparation/dp-integrate-data.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Integrate Data",
+   "merge",
+   "join",
+   "데이터 병합"
+  ],
+  "props": {
+   "phase": "dp",
+   "order": 4,
+   "crisp_task": "Integrate Data",
+   "outputs": [
+    "통합 데이터"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "tidy-data"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "dp-select-data": {
+  "id": "dp-select-data",
+  "type": "step",
+  "title": "데이터 선택하기",
+  "description": "분석에 쓸 행과 열을 고르고, 넣거나 뺀 이유를 기록합니다",
+  "url": "/kb/steps/data-preparation/dp-select-data",
+  "file": "content/kb/steps/data-preparation/dp-select-data.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Select Data",
+   "변수 선택",
+   "분석 범위 정하기"
+  ],
+  "props": {
+   "phase": "dp",
+   "order": 1,
+   "crisp_task": "Select Data",
+   "outputs": [
+    "포함·제외 근거"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "data-quality-dimensions"
+   ],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "phase-dp": {
+  "id": "phase-dp",
+  "type": "hub",
+  "title": "3. 데이터 준비",
+  "description": "분석에 쓸 데이터를 고르고 정제·변환·통합해 최종 데이터셋을 만드는 단계입니다",
+  "url": "/kb/steps/data-preparation",
+  "file": "content/kb/steps/data-preparation/index.mdx",
+  "status": "published",
+  "aliases": [
+   "Data Preparation"
+  ],
+  "props": {
+   "phase": "dp"
+  },
+  "relations": {},
+  "reverse": {}
+ },
+ "du-collect-initial-data": {
+  "id": "du-collect-initial-data",
+  "type": "step",
+  "title": "초기 데이터 수집하기",
+  "description": "분석에 필요한 데이터를 확보해 불러오고, 어디서 어떻게 얻었는지 기록합니다",
+  "url": "/kb/steps/data-understanding/du-collect-initial-data",
+  "file": "content/kb/steps/data-understanding/du-collect-initial-data.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "Collect Initial Data",
+   "데이터 수집",
+   "데이터 불러오기"
+  ],
+  "props": {
+   "phase": "du",
+   "order": 1,
+   "crisp_task": "Collect Initial Data",
+   "outputs": [
+    "초기 데이터 수집 보고서"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "tidy-data"
+   ],
+   "code": [
+    "pandas-read-csv"
+   ]
+  },
+  "reverse": {
+   "error.steps": [
+    "pandas-unicodedecodeerror-csv-encoding"
+   ],
+   "guide.steps": [
+    "guide-customer-churn-eda"
+   ]
+  }
+ },
+ "du-describe-data": {
+  "id": "du-describe-data",
+  "type": "step",
+  "title": "데이터 기술하기",
+  "description": "행·열 수, 자료형, 열의 의미를 확인해 데이터의 겉모습을 문서(열 사전)로 남깁니다",
+  "url": "/kb/steps/data-understanding/du-describe-data",
+  "file": "content/kb/steps/data-understanding/du-describe-data.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "Describe Data",
+   "데이터 설명",
+   "데이터 사전",
+   "열 사전"
+  ],
+  "props": {
+   "phase": "du",
+   "order": 2,
+   "crisp_task": "Describe Data",
+   "outputs": [
+    "데이터 기술 보고서"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "data-types",
+    "tidy-data"
+   ],
+   "code": [
+    "pandas-data-overview"
+   ]
+  },
+  "reverse": {
+   "error.steps": [
+    "pandas-valueerror-astype-comma-number"
+   ],
+   "guide.steps": [
+    "guide-customer-churn-eda"
+   ]
+  }
+ },
+ "du-explore-data": {
+  "id": "du-explore-data",
+  "type": "step",
+  "title": "데이터 탐색하기",
+  "description": "요약 통계와 그래프로 분포와 관계를 살피고, 분석에서 확인할 가설을 세웁니다",
+  "url": "/kb/steps/data-understanding/du-explore-data",
+  "file": "content/kb/steps/data-understanding/du-explore-data.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "Explore Data",
+   "EDA 하기",
+   "데이터 탐색"
+  ],
+  "props": {
+   "phase": "du",
+   "order": 3,
+   "crisp_task": "Explore Data",
+   "outputs": [
+    "데이터 탐색 보고서"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "exploratory-data-analysis",
+    "descriptive-statistics"
+   ],
+   "code": [
+    "pandas-describe",
+    "matplotlib-distribution-plots"
+   ]
+  },
+  "reverse": {
+   "error.steps": [
+    "matplotlib-glyph-missing-korean-font",
+    "pandas-keyerror-column-name"
+   ],
+   "guide.steps": [
+    "guide-customer-churn-eda"
+   ]
+  }
+ },
+ "du-verify-data-quality": {
+  "id": "du-verify-data-quality",
+  "type": "step",
+  "title": "데이터 품질 검증하기",
+  "description": "결측·중복·이상치·규칙 위반을 세어 데이터가 분석에 쓸 만한지 판단합니다",
+  "url": "/kb/steps/data-understanding/du-verify-data-quality",
+  "file": "content/kb/steps/data-understanding/du-verify-data-quality.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "Verify Data Quality",
+   "품질 점검",
+   "데이터 검증",
+   "품질 보고서"
+  ],
+  "props": {
+   "phase": "du",
+   "order": 4,
+   "crisp_task": "Verify Data Quality",
+   "outputs": [
+    "데이터 품질 보고서"
+   ]
+  },
+  "relations": {
+   "theories": [
+    "data-quality-dimensions",
+    "missing-values",
+    "duplicate-records",
+    "outlier-detection"
+   ],
+   "code": [
+    "pandas-missing-summary",
+    "pandas-duplicated",
+    "pandas-outlier-iqr"
+   ]
+  },
+  "reverse": {
+   "guide.steps": [
+    "guide-customer-churn-eda"
+   ]
+  }
+ },
+ "phase-du": {
+  "id": "phase-du",
+  "type": "hub",
+  "title": "2. 데이터 이해",
+  "description": "데이터를 모으고 구조·분포·품질을 확인해 분석에 쓸 수 있는지 판단하는 단계입니다",
+  "url": "/kb/steps/data-understanding",
+  "file": "content/kb/steps/data-understanding/index.mdx",
+  "status": "published",
+  "aliases": [
+   "Data Understanding"
+  ],
+  "props": {
+   "phase": "du"
+  },
+  "relations": {},
+  "reverse": {}
+ },
+ "de-plan-deployment": {
+  "id": "de-plan-deployment",
+  "type": "step",
+  "title": "배포 계획 세우기",
+  "description": "결과를 현업에 적용할 방법, 일정, 담당자를 정합니다",
+  "url": "/kb/steps/deployment/de-plan-deployment",
+  "file": "content/kb/steps/deployment/de-plan-deployment.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Plan Deployment",
+   "배포 전략"
+  ],
+  "props": {
+   "phase": "de",
+   "order": 1,
+   "crisp_task": "Plan Deployment",
+   "outputs": [
+    "배포 계획"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "de-plan-monitoring-maintenance": {
+  "id": "de-plan-monitoring-maintenance",
+  "type": "step",
+  "title": "모니터링·유지보수 계획 세우기",
+  "description": "운영 중 성능 저하를 알아챌 지표와 점검 주기, 다시 학습할 기준을 정합니다",
+  "url": "/kb/steps/deployment/de-plan-monitoring-maintenance",
+  "file": "content/kb/steps/deployment/de-plan-monitoring-maintenance.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Plan Monitoring and Maintenance",
+   "모델 모니터링",
+   "재학습 계획"
+  ],
+  "props": {
+   "phase": "de",
+   "order": 2,
+   "crisp_task": "Plan Monitoring and Maintenance",
+   "outputs": [
+    "모니터링·유지보수 계획"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "de-produce-final-report": {
+  "id": "de-produce-final-report",
+  "type": "step",
+  "title": "최종 보고서 작성하기",
+  "description": "프로젝트의 목표·과정·결과·한계를 보고서와 발표 자료로 정리합니다",
+  "url": "/kb/steps/deployment/de-produce-final-report",
+  "file": "content/kb/steps/deployment/de-produce-final-report.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Produce Final Report",
+   "결과 보고서",
+   "발표 자료"
+  ],
+  "props": {
+   "phase": "de",
+   "order": 3,
+   "crisp_task": "Produce Final Report",
+   "outputs": [
+    "최종 보고서",
+    "최종 발표 자료"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "de-review-project": {
+  "id": "de-review-project",
+  "type": "step",
+  "title": "프로젝트 회고하기",
+  "description": "잘된 점과 아쉬운 점, 다음 프로젝트에 가져갈 교훈을 기록합니다",
+  "url": "/kb/steps/deployment/de-review-project",
+  "file": "content/kb/steps/deployment/de-review-project.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Review Project",
+   "프로젝트 회고",
+   "레트로스펙티브"
+  ],
+  "props": {
+   "phase": "de",
+   "order": 4,
+   "crisp_task": "Review Project",
+   "outputs": [
+    "경험 기록"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "phase-de": {
+  "id": "phase-de",
+  "type": "hub",
+  "title": "6. 배포",
+  "description": "결과를 현업에 적용하고 운영·보고·회고 계획을 세우는 단계입니다",
+  "url": "/kb/steps/deployment",
+  "file": "content/kb/steps/deployment/index.mdx",
+  "status": "published",
+  "aliases": [
+   "Deployment"
+  ],
+  "props": {
+   "phase": "de"
+  },
+  "relations": {},
+  "reverse": {}
+ },
+ "ev-determine-next-steps": {
+  "id": "ev-determine-next-steps",
+  "type": "step",
+  "title": "다음 단계 정하기",
+  "description": "배포할지, 한 번 더 반복할지, 새 프로젝트를 시작할지 결정합니다",
+  "url": "/kb/steps/evaluation/ev-determine-next-steps",
+  "file": "content/kb/steps/evaluation/ev-determine-next-steps.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Determine Next Steps",
+   "배포 결정",
+   "의사 결정"
+  ],
+  "props": {
+   "phase": "ev",
+   "order": 3,
+   "crisp_task": "Determine Next Steps",
+   "outputs": [
+    "가능한 조치 목록",
+    "결정 사항"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "ev-evaluate-results": {
+  "id": "ev-evaluate-results",
+  "type": "step",
+  "title": "결과 평가하기",
+  "description": "모델 결과가 비즈니스 성공 기준을 만족하는지 현업의 언어로 판단합니다",
+  "url": "/kb/steps/evaluation/ev-evaluate-results",
+  "file": "content/kb/steps/evaluation/ev-evaluate-results.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Evaluate Results",
+   "비즈니스 평가"
+  ],
+  "props": {
+   "phase": "ev",
+   "order": 1,
+   "crisp_task": "Evaluate Results",
+   "outputs": [
+    "비즈니스 기준 대비 평가",
+    "승인된 모델"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "ev-review-process": {
+  "id": "ev-review-process",
+  "type": "step",
+  "title": "과정 검토하기",
+  "description": "빠뜨린 작업이나 품질 문제가 없었는지 프로젝트 과정을 되짚습니다",
+  "url": "/kb/steps/evaluation/ev-review-process",
+  "file": "content/kb/steps/evaluation/ev-review-process.mdx",
+  "status": "draft",
+  "level": "beginner",
+  "aliases": [
+   "Review Process",
+   "과정 점검"
+  ],
+  "props": {
+   "phase": "ev",
+   "order": 2,
+   "crisp_task": "Review Process",
+   "outputs": [
+    "과정 검토서"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "phase-ev": {
+  "id": "phase-ev",
+  "type": "hub",
+  "title": "5. 평가",
+  "description": "모델이 비즈니스 목표를 실제로 달성하는지 판단하고 다음 행동을 정하는 단계입니다",
+  "url": "/kb/steps/evaluation",
+  "file": "content/kb/steps/evaluation/index.mdx",
+  "status": "published",
+  "aliases": [
+   "Evaluation"
+  ],
+  "props": {
+   "phase": "ev"
+  },
+  "relations": {},
+  "reverse": {}
+ },
+ "hub-steps": {
+  "id": "hub-steps",
+  "type": "hub",
+  "title": "작업 단계",
+  "description": "CRISP-DM 6단계 24개 작업을 순서대로 정리한 실무 체크리스트입니다",
+  "url": "/kb/steps",
+  "file": "content/kb/steps/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "phase-mo": {
+  "id": "phase-mo",
+  "type": "hub",
+  "title": "4. 모델링",
+  "description": "기법을 고르고 검증 방법을 먼저 정한 뒤 모델을 만들어 비교하는 단계입니다",
+  "url": "/kb/steps/modeling",
+  "file": "content/kb/steps/modeling/index.mdx",
+  "status": "published",
+  "aliases": [
+   "Modeling"
+  ],
+  "props": {
+   "phase": "mo"
+  },
+  "relations": {},
+  "reverse": {}
+ },
+ "mo-assess-model": {
+  "id": "mo-assess-model",
+  "type": "step",
+  "title": "모델 검토하기",
+  "description": "검증 설계에 따라 모델 성능을 비교하고 다음 시도를 정합니다",
+  "url": "/kb/steps/modeling/mo-assess-model",
+  "file": "content/kb/steps/modeling/mo-assess-model.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Assess Model",
+   "모델 비교",
+   "성능 평가"
+  ],
+  "props": {
+   "phase": "mo",
+   "order": 4,
+   "crisp_task": "Assess Model",
+   "outputs": [
+    "모델 평가",
+    "수정한 파라미터 설정"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "mo-build-model": {
+  "id": "mo-build-model",
+  "type": "step",
+  "title": "모델 만들기",
+  "description": "선택한 기법으로 모델을 학습시키고 설정과 결과를 기록합니다",
+  "url": "/kb/steps/modeling/mo-build-model",
+  "file": "content/kb/steps/modeling/mo-build-model.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Build Model",
+   "모델 학습",
+   "모델 훈련"
+  ],
+  "props": {
+   "phase": "mo",
+   "order": 3,
+   "crisp_task": "Build Model",
+   "outputs": [
+    "파라미터 설정",
+    "모델",
+    "모델 설명"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "mo-generate-test-design": {
+  "id": "mo-generate-test-design",
+  "type": "step",
+  "title": "검증 방법 설계하기",
+  "description": "학습·검증·평가 데이터를 나누는 방법과 평가 지표를 모델을 만들기 전에 정합니다",
+  "url": "/kb/steps/modeling/mo-generate-test-design",
+  "file": "content/kb/steps/modeling/mo-generate-test-design.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Generate Test Design",
+   "데이터 분할",
+   "교차 검증",
+   "train test split"
+  ],
+  "props": {
+   "phase": "mo",
+   "order": 2,
+   "crisp_task": "Generate Test Design",
+   "outputs": [
+    "검증 설계"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "mo-select-modeling-techniques": {
+  "id": "mo-select-modeling-techniques",
+  "type": "step",
+  "title": "모델링 기법 고르기",
+  "description": "문제 유형과 데이터에 맞는 알고리즘을 고르고, 그 가정을 확인합니다",
+  "url": "/kb/steps/modeling/mo-select-modeling-techniques",
+  "file": "content/kb/steps/modeling/mo-select-modeling-techniques.mdx",
+  "status": "draft",
+  "level": "intermediate",
+  "aliases": [
+   "Select Modeling Techniques",
+   "알고리즘 선택",
+   "모델 선택"
+  ],
+  "props": {
+   "phase": "mo",
+   "order": 1,
+   "crisp_task": "Select Modeling Techniques",
+   "outputs": [
+    "모델링 기법",
+    "모델링 가정"
+   ]
+  },
+  "relations": {
+   "theories": [],
+   "code": []
+  },
+  "reverse": {}
+ },
+ "crisp-dm-overview": {
+  "id": "crisp-dm-overview",
+  "type": "theory",
+  "title": "CRISP-DM 개요",
+  "description": "데이터 분석 프로젝트를 6단계 24개 작업으로 나눈 표준 절차와 그 특징",
+  "url": "/kb/theory/business/crisp-dm-overview",
+  "file": "content/kb/theory/business/crisp-dm-overview.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "Cross-Industry Standard Process for Data Mining",
+   "CRISP DM",
+   "크리스프디엠",
+   "데이터 분석 방법론"
+  ],
+  "props": {
+   "domain": "business",
+   "sources": [
+    {
+     "title": "IBM SPSS Modeler CRISP-DM Guide (PDF)",
+     "url": "https://ibm.com/docs/en/SS3RA7_18.6.0/pdf/ModelerCRISPDM.pdf"
+    },
+    {
+     "title": "IBM Docs — CRISP-DM Help Overview",
+     "url": "https://www.ibm.com/docs/zh/SS3RA7_18.0.0/modeler_crispdm_ddita/clementine/crisp_help/crisp_overview.html"
+    },
+    {
+     "title": "Wikipedia — Cross-industry standard process for data mining",
+     "url": "https://en.wikipedia.org/wiki/Cross-industry_standard_process_for_data_mining"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": []
+  },
+  "reverse": {
+   "term.theory": [
+    "term-crisp-dm"
+   ],
+   "step.theories": [
+    "bu-determine-business-objectives",
+    "bu-determine-data-mining-goals",
+    "bu-produce-project-plan"
+   ]
+  }
+ },
+ "hub-theory": {
+  "id": "hub-theory",
+  "type": "hub",
+  "title": "이론",
+  "description": "작업마다 필요한 개념의 원리와 방법 비교를 한 곳에 한 번만 정리합니다",
+  "url": "/kb/theory",
+  "file": "content/kb/theory/index.mdx",
+  "status": "published",
+  "aliases": [],
+  "props": {},
+  "relations": {},
+  "reverse": {}
+ },
+ "data-quality-dimensions": {
+  "id": "data-quality-dimensions",
+  "type": "theory",
+  "title": "데이터 품질의 6가지 차원",
+  "description": "완전성·유일성·유효성·정확성·일관성·적시성으로 데이터 품질을 나눠 점검하는 틀",
+  "url": "/kb/theory/preprocessing/data-quality-dimensions",
+  "file": "content/kb/theory/preprocessing/data-quality-dimensions.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "data quality dimensions",
+   "데이터 품질 차원",
+   "품질 점검",
+   "DAMA"
+  ],
+  "props": {
+   "domain": "preprocessing",
+   "sources": [
+    {
+     "title": "GOV.UK — Meet the data quality dimensions",
+     "url": "https://www.gov.uk/government/news/meet-the-data-quality-dimensions"
+    },
+    {
+     "title": "IBM — What are data quality dimensions?",
+     "url": "https://www.ibm.com/think/topics/data-quality-dimensions"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": []
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-missing-summary"
+   ],
+   "step.theories": [
+    "dp-select-data",
+    "du-verify-data-quality"
+   ],
+   "theory.prerequisites": [
+    "duplicate-records",
+    "missing-values"
+   ]
+  }
+ },
+ "duplicate-records": {
+  "id": "duplicate-records",
+  "type": "theory",
+  "title": "중복 레코드",
+  "description": "완전히 같은 행과 키만 겹치는 행을 구분해 찾고, 어느 행을 남길지 기준을 정합니다",
+  "url": "/kb/theory/preprocessing/duplicate-records",
+  "file": "content/kb/theory/preprocessing/duplicate-records.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "중복 데이터",
+   "duplicates",
+   "중복 제거",
+   "deduplication"
+  ],
+  "props": {
+   "domain": "preprocessing",
+   "sources": [
+    {
+     "title": "pandas 문서 — DataFrame.duplicated",
+     "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html"
+    },
+    {
+     "title": "pandas 문서 — DataFrame.drop_duplicates",
+     "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html"
+    },
+    {
+     "title": "Wikipedia — Record linkage",
+     "url": "https://en.wikipedia.org/wiki/Record_linkage"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": [
+    "tidy-data",
+    "data-quality-dimensions"
+   ]
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-duplicated"
+   ],
+   "step.theories": [
+    "dp-clean-data",
+    "du-verify-data-quality"
+   ]
+  }
+ },
+ "missing-values": {
+  "id": "missing-values",
+  "type": "theory",
+  "title": "결측치 처리",
+  "description": "값이 빠진 이유(MCAR·MAR·MNAR)를 따져 보고 지우거나 채우는 방법을 고릅니다",
+  "url": "/kb/theory/preprocessing/missing-values",
+  "file": "content/kb/theory/preprocessing/missing-values.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "missing values",
+   "missing data",
+   "NaN 처리",
+   "결측치 대체",
+   "imputation"
+  ],
+  "props": {
+   "domain": "preprocessing",
+   "sources": [
+    {
+     "title": "pandas 문서 — Working with missing data",
+     "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+    },
+    {
+     "title": "scikit-learn 문서 — Imputation of missing values",
+     "url": "https://scikit-learn.org/stable/modules/impute.html"
+    },
+    {
+     "title": "van Buuren, S. Flexible Imputation of Missing Data (2nd ed.)",
+     "url": "https://stefvanbuuren.name/fimd/"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": [
+    "data-quality-dimensions"
+   ]
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-missing-summary"
+   ],
+   "term.theory": [
+    "term-missing-value"
+   ],
+   "step.theories": [
+    "dp-clean-data",
+    "du-verify-data-quality"
+   ]
+  }
+ },
+ "outlier-detection": {
+  "id": "outlier-detection",
+  "type": "theory",
+  "title": "이상치 탐지",
+  "description": "IQR·Z 점수·도메인 규칙으로 튀는 값을 찾고, 입력 오류인지 진짜 값인지 가립니다",
+  "url": "/kb/theory/preprocessing/outlier-detection",
+  "file": "content/kb/theory/preprocessing/outlier-detection.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "outlier",
+   "극단값",
+   "IQR 규칙",
+   "튜키 울타리",
+   "Tukey fences",
+   "Z 점수"
+  ],
+  "props": {
+   "domain": "preprocessing",
+   "sources": [
+    {
+     "title": "NIST/SEMATECH e-Handbook — What are outliers in the data?",
+     "url": "https://itl.nist.gov/div898/handbook/prc/section1/prc16.htm"
+    },
+    {
+     "title": "scikit-learn 문서 — Novelty and Outlier Detection",
+     "url": "https://scikit-learn.org/stable/modules/outlier_detection.html"
+    },
+    {
+     "title": "Wikipedia — Outlier",
+     "url": "https://en.wikipedia.org/wiki/Outlier"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": [
+    "descriptive-statistics"
+   ]
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-outlier-iqr"
+   ],
+   "term.theory": [
+    "term-outlier"
+   ],
+   "step.theories": [
+    "dp-clean-data",
+    "du-verify-data-quality"
+   ]
+  }
+ },
+ "tidy-data": {
+  "id": "tidy-data",
+  "type": "theory",
+  "title": "타이디 데이터",
+  "description": "변수는 열, 관측은 행, 관측 단위는 표 하나. 분석하기 좋은 표의 세 가지 규칙",
+  "url": "/kb/theory/preprocessing/tidy-data",
+  "file": "content/kb/theory/preprocessing/tidy-data.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "Tidy Data",
+   "깔끔한 데이터",
+   "정돈된 데이터",
+   "long format",
+   "긴 형식"
+  ],
+  "props": {
+   "domain": "preprocessing",
+   "sources": [
+    {
+     "title": "Wickham, H. (2014). Tidy Data. Journal of Statistical Software, 59(10)",
+     "url": "https://www.jstatsoft.org/article/view/v059i10"
+    },
+    {
+     "title": "pandas 문서 — Reshaping and pivot tables",
+     "url": "https://pandas.pydata.org/docs/user_guide/reshaping.html"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": []
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-data-overview",
+    "pandas-read-csv"
+   ],
+   "term.theory": [
+    "term-dataframe"
+   ],
+   "step.theories": [
+    "dp-integrate-data",
+    "du-collect-initial-data",
+    "du-describe-data"
+   ],
+   "theory.prerequisites": [
+    "duplicate-records"
+   ]
+  }
+ },
+ "data-types": {
+  "id": "data-types",
+  "type": "theory",
+  "title": "자료형과 측정 척도",
+  "description": "변수가 범주형인지 수치형인지 가리고, 그에 맞는 통계와 pandas 자료형을 고르는 법",
+  "url": "/kb/theory/statistics/data-types",
+  "file": "content/kb/theory/statistics/data-types.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "측정 척도",
+   "변수 유형",
+   "levels of measurement",
+   "데이터 타입",
+   "범주형 수치형"
+  ],
+  "props": {
+   "domain": "statistics",
+   "sources": [
+    {
+     "title": "Stevens, S. S. (1946). On the Theory of Scales of Measurement. Science, 103(2684)",
+     "url": "https://doi.org/10.1126/science.103.2684.677"
+    },
+    {
+     "title": "pandas 문서 — dtypes",
+     "url": "https://pandas.pydata.org/docs/user_guide/basics.html#dtypes"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": []
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-data-overview"
+   ],
+   "term.theory": [
+    "term-dtype"
+   ],
+   "step.theories": [
+    "dp-format-data",
+    "du-describe-data"
+   ],
+   "theory.prerequisites": [
+    "descriptive-statistics",
+    "exploratory-data-analysis"
+   ]
+  }
+ },
+ "descriptive-statistics": {
+  "id": "descriptive-statistics",
+  "type": "theory",
+  "title": "기술 통계",
+  "description": "평균·중앙값·표준편차·사분위수로 데이터의 중심과 퍼짐을 몇 개의 숫자로 요약합니다",
+  "url": "/kb/theory/statistics/descriptive-statistics",
+  "file": "content/kb/theory/statistics/descriptive-statistics.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "descriptive statistics",
+   "요약 통계",
+   "summary statistics",
+   "대표값",
+   "산포도",
+   "사분위수"
+  ],
+  "props": {
+   "domain": "statistics",
+   "sources": [
+    {
+     "title": "NIST/SEMATECH e-Handbook — Measures of Location",
+     "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm"
+    },
+    {
+     "title": "NIST/SEMATECH e-Handbook — Measures of Scale",
+     "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda356.htm"
+    },
+    {
+     "title": "pandas 문서 — DataFrame.describe",
+     "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": [
+    "data-types"
+   ]
+  },
+  "reverse": {
+   "code.theories": [
+    "pandas-describe",
+    "pandas-outlier-iqr"
+   ],
+   "step.theories": [
+    "du-explore-data"
+   ],
+   "theory.prerequisites": [
+    "outlier-detection",
+    "exploratory-data-analysis"
+   ]
+  }
+ },
+ "exploratory-data-analysis": {
+  "id": "exploratory-data-analysis",
+  "type": "theory",
+  "title": "탐색적 데이터 분석(EDA)",
+  "description": "정해 둔 가설 없이 데이터를 요약하고 그려 보며 패턴·이상·가설을 찾는 분석 방식",
+  "url": "/kb/theory/visualization/exploratory-data-analysis",
+  "file": "content/kb/theory/visualization/exploratory-data-analysis.mdx",
+  "status": "published",
+  "level": "beginner",
+  "aliases": [
+   "EDA",
+   "Exploratory Data Analysis",
+   "탐색적 분석",
+   "데이터 탐색"
+  ],
+  "props": {
+   "domain": "visualization",
+   "sources": [
+    {
+     "title": "NIST/SEMATECH e-Handbook — What is EDA?",
+     "url": "https://itl.nist.gov/div898/handbook/eda/section1/eda11.htm"
+    },
+    {
+     "title": "Wikipedia — Exploratory data analysis",
+     "url": "https://en.wikipedia.org/wiki/Exploratory_data_analysis"
+    },
+    {
+     "title": "matplotlib 문서 — Plot types",
+     "url": "https://matplotlib.org/stable/plot_types/index.html"
+    }
+   ]
+  },
+  "relations": {
+   "prerequisites": [
+    "descriptive-statistics",
+    "data-types"
+   ]
+  },
+  "reverse": {
+   "code.theories": [
+    "matplotlib-distribution-plots",
+    "pandas-describe"
+   ],
+   "term.theory": [
+    "term-eda"
+   ],
+   "step.theories": [
+    "du-explore-data"
+   ]
+  }
+ }
+}

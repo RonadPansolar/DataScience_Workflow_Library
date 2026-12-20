@@ -12,9 +12,14 @@
     "canvas:import": "tsx scripts/roadmap-canvas.ts import && tsx scripts/build-index.ts",
     "notebooks": "tsx scripts/notebooks.ts",
     "types:check": "tsx scripts/build-index.ts && next typegen && tsc --noEmit",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsx --test packages/*/test/*.test.ts",
+    "e2e": "playwright test -c e2e"
   },
   "dependencies": {
+    "@dsl/roadmap-ui": "workspace:*",
+    "@dsl/schema": "workspace:*",
+    "@dsl/validate": "workspace:*",
     "@fumadocs/language": "^0.2.22",
     "@xyflow/react": "12.12.1",
     "cn": "^0.5.2",
@@ -34,6 +39,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdast": "^4.0.4",
     "@types/mdx": "^2.0.14",

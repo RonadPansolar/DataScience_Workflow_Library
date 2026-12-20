@@ -17,6 +17,8 @@ const config = {
   // 브라우저 쪽 코드가 주소 앞부분을 알아야 하는 곳(검색 색인 등)에서 씁니다.
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   reactStrictMode: true,
+  // 공용 부품(packages/)은 빌드 단계 없이 TypeScript 원본을 내보내므로 Next가 함께 컴파일합니다.
+  transpilePackages: ['@dsl/schema', '@dsl/validate', '@dsl/roadmap-ui'],
 };
 
 export default withMDX(config);

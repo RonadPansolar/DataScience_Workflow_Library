@@ -42,6 +42,8 @@ pnpm start        # out/ 폴더를 로컬에서 띄워 봅니다
 | `pnpm notebooks` | `notebooks/`의 노트북을 다시 실행해 출력까지 저장합니다. 먼저 `pip install -r requirements.txt`. 파이썬은 `python3`·`python`·`py` 순으로 자동으로 찾고(Windows는 `python`부터), 환경 변수 `PYTHON`으로 직접 지정할 수도 있습니다. |
 | `pnpm canvas:export` / `pnpm canvas:import` | 로드맵을 Obsidian Canvas로 내보내 마우스로 배치를 고치고, 바뀐 좌표만 다시 가져옵니다. |
 | `pnpm lint`, `pnpm types:check` | 코드 검사 |
+| `pnpm test` | 공용 부품 단위 시험(검사 문장·화면 데이터가 옮기기 전과 같은지) |
+| `pnpm e2e` | 빌드한 사이트(`out/`)로 로드맵 화면·조작 동등 시험. Playwright 브라우저를 먼저 받습니다(`pnpm exec playwright install chromium`). 자세한 환경 변수는 `e2e/playwright.config.ts` |
 
 ## 폴더 구조
 
@@ -68,9 +70,14 @@ scripts/
   dev.ts, new-page.ts, roadmap-canvas.ts, run_notebooks.py
 plugins/remark-wiki.ts      [[링크]], ![[삽입 인용]], ![[이미지]], .md 상대 링크 처리
 lib/                        스키마(kb-schema, roadmap-schema), 색인 읽기, 진행 기록(progress), 로드맵 임시 편집(roadmap-session)
-.github/workflows/          GitHub Actions 작업 파일 (ci.yml, notebooks.yml)
+packages/                   공용 부품(pnpm 작업 공간). 사이트와 편집기 웹앱이 함께 씀
+  schema/                   @dsl/schema: 로드맵 스키마, 격자(LAYOUT), 단계 정보, 화면 데이터 형식
+  validate/                 @dsl/validate: 로드맵 검사, 배치·손잡이·도달·순환 계산(검사 스크립트가 부름)
+  roadmap-ui/               @dsl/roadmap-ui: 로드맵 노드·엣지 부품
+e2e/                        로드맵 화면·조작 동등 시험(Playwright)
+.github/workflows/          GitHub Actions 작업 파일 (ci.yml, notebooks.yml, equivalence.yml)
 components/
-  roadmap/                  로드맵 화면 (React Flow)
+  roadmap/                  로드맵 화면 (React Flow, 노드는 @dsl/roadmap-ui)
   kb/                       지식 베이스 부품 (CollectionView, Block, Embed, NotebookCell, 자동 섹션 등)
 app/                        Next.js 화면 (홈, /roadmap, /kb)
 ```
