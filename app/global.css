@@ -1,3 +1,6 @@
+/* React Flow 13은 스타일을 xyflow 층에 넣습니다. Tailwind의 base 뒤, components·utilities 앞에 둡니다(13 이전 안내). */
+@layer theme, base, xyflow, components, utilities;
+
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
@@ -166,6 +169,23 @@ html > body[data-scroll-locked] {
   --xy-edge-label-background-color-default: var(--color-fd-background);
   --xy-edge-label-color-default: var(--color-fd-muted-foreground);
   background: var(--color-fd-background);
+}
+/*
+ * 어두운 화면: React Flow 12는 colorMode="dark"일 때 .react-flow.dark에 아래 값을 넣었고, 그 선택자가 위의 .roadmap-flow보다
+ * 구체적이라 어두운 화면에서는 이 값들이 쓰였습니다. 13은 스타일을 xyflow 층에 넣어 위의 값이 이기므로,
+ * 화면이 바뀌지 않도록 12의 값을 그대로 둡니다(구축 5-2). 사이트의 색으로 바꾸려면 이 묶음을 지우면 됩니다.
+ */
+.dark .roadmap-flow {
+  --xy-edge-stroke-default: #3e3e3e;
+  --xy-edge-stroke-width-default: 1;
+  --xy-background-pattern-dots-color-default: #555;
+  --xy-minimap-background-color-default: #141414;
+  --xy-controls-button-background-color-default: #2b2b2b;
+  --xy-controls-button-background-color-hover-default: #3e3e3e;
+  --xy-controls-button-color-default: #f8f8f8;
+  --xy-controls-button-border-color-default: #5b5b5b;
+  --xy-edge-label-background-color-default: #141414;
+  --xy-edge-label-color-default: #f8f8f8;
 }
 .roadmap-flow .react-flow__node {
   font-family: inherit;
