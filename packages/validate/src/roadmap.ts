@@ -153,10 +153,12 @@ export function buildRoadmapView(input: unknown, pages: Readonly<Record<string, 
     }
     for (let i = 0; i < kids.length; i++) {
       for (let j = i + 1; j < kids.length; j++) {
-        const a = pos.get(kids[i])!;
-        const b = pos.get(kids[j])!;
+        const ki = kids[i]!;
+        const kj = kids[j]!;
+        const a = pos.get(ki)!;
+        const b = pos.get(kj)!;
         const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-        if (overlap) err('G-2', `노드 "${kids[i]}"와 "${kids[j]}"가 겹칩니다`, kids[j]);
+        if (overlap) err('G-2', `노드 "${ki}"와 "${kj}"가 겹칩니다`, kj);
       }
     }
   }
