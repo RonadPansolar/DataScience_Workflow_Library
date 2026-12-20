@@ -224,5 +224,5 @@ missing_summary(df)
 - 페이지의 "마지막 수정" 날짜는 Git 기록에서 가져옵니다. 저장소를 `git init` 하고 커밋한 뒤부터 표시됩니다.
 - 개발 서버에서 원본 블록을 고쳤는데 인용한 페이지가 그대로라면, 인용한 페이지 파일을 한 번 저장하세요. 빌드(`pnpm build`)에서는 항상 최신 내용이 들어갑니다.
 - 실습 데이터(`notebooks/data/customers.csv`)는 합성 데이터입니다. 일부러 심어 둔 품질 문제의 목록은 `notebooks/data/README.md`에 있습니다.
-- 만든 도구: Next.js 16(정적 내보내기), Fumadocs 16, @xyflow/react 12, Zod 4, Tailwind CSS 4, KaTeX, Mermaid 12, image-size 2, Pretendard 글꼴
+- 만든 도구: Next.js 16(정적 내보내기), Fumadocs 16, @xyflow/react 13, Zod 4, Tailwind CSS 4, KaTeX, Mermaid 12, image-size 2, Pretendard 글꼴
 - 콘텐츠 입력 규칙(관리자용 서비스의 출력 형식)은 claude.ai 프로젝트 문서 `spec/콘텐츠-입력-명세.md`(1.1)에 있습니다.
