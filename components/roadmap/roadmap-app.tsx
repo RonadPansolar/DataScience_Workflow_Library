@@ -37,14 +37,27 @@ import {
   Upload,
   Copy,
   FileJson,
+  Diamond,
+  FileText,
+  ListChecks,
+  GitCompareArrows,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { cn } from '@/lib/cn';
 import { isStorageAvailable, reconcile, useProgress, VIEWPORT_KEY } from '@/lib/progress';
-import { useRoadmapSession, type RoadmapEdit } from '@/lib/roadmap-session';
-import type { RoadmapView, ViewNode, ViewTaskNode } from '@/lib/roadmap-schema';
+import { isSessionStorageAvailable, useRoadmapSession, type RoadmapEdit } from '@/lib/roadmap-session';
+import type { RoadmapView, ViewDecisionNode, ViewDeliverableNode, ViewEdge, ViewNode, ViewTaskNode } from '@/lib/roadmap-schema';
 import { nodeTypes, PHASE_HEX, RoadmapUiProvider, toFlowEdge, toFlowNode, type RoadmapFlowNode } from '@dsl/roadmap-ui';
+import { ROADMAP_EDITOR_VERSION, isMyId } from '@dsl/schema/roadmap-edit-format';
+import { allowedEdgeTypes, connectReason, type EdgeGraphNode } from '@dsl/validate/edges';
+import { MY_NODE_SIZE, layoutRoadmapEdit, nextMyEdgeId, roadmapEditBaseFromView, type OverlayLayout, type RoadmapEditBase } from '@dsl/validate/roadmap-edit';
+import type { RoadmapEditIssue } from '@dsl/validate/roadmap-edit-check';
 import { PreviewPanel } from './panel';
 import { ListView } from './list-view';
+import type { WorkerRequest } from './worker-tools';
+
+// 작업자 모드의 편집 부품(판단·연결선 창, 파일 내보내기·가져오기)은 편집을 시작할 때 처음 불러옵니다(정책안 24.9의 8).
+const WorkerTools = dynamic(() => import('./worker-tools').then((m) => m.WorkerTools), { ssr: false });
 
 /* ------------------------------------------------------------------ */
 /* 도우미                                                               */
@@ -71,30 +84,79 @@ function ratioPadding(ratio: number, size: { width: number; height: number }): N
   return { top: px(size.height), bottom: px(size.height), left: px(size.width), right: px(size.width) };
 }
 
+/**
+ * 정본에 작업자 편집(옮기기·숨기기·내 노드)을 얹은 그릴 자리(정책안 24.4).
+ * 내 편집이 없으면 정본 화면 데이터를 그대로 씁니다(동등 시험: 임시 편집이 없을 때의 화면이 전과 같음).
+ */
+interface Overlay {
+  /** 작업자 노드(판단·최종 산출물)를 화면 노드 모양으로 */
+  readonly mine: ViewNode[];
+  readonly layout: OverlayLayout | null;
+}
+
+function overlayOf(view: RoadmapView, edit: RoadmapEdit): Overlay {
+  if (edit.nodes.length === 0) return { mine: [], layout: null };
+  const hidden = new Set(edit.hidden.nodes);
+  const byId = new Map(view.nodes.map((n) => [n.id, n]));
+  const rects = view.nodes
+    .filter((n) => !hidden.has(n.id))
+    .map((n) => {
+      const parent = n.type === 'task' || n.type === 'decision' ? n.parent : undefined;
+      const s = edit.positions[n.id];
+      const at = s && s.p === (parent ?? '') ? { x: s.x, y: s.y } : { x: n.x, y: n.y };
+      return { id: n.id, type: n.type, parent, phase: n.type === 'phase' ? n.phase : undefined, ...at, width: n.width, height: n.height };
+    });
+  const layout = layoutRoadmapEdit(rects, edit);
+  const mine: ViewNode[] = [];
+  for (const n of edit.nodes) {
+    const at = layout.positions.get(n.id) ?? { x: 0, y: 0 };
+    if (n.type === 'decision') {
+      const parent = byId.get(n.parent);
+      if (!parent || parent.type !== 'phase') continue;
+      const node: ViewDecisionNode = { type: 'decision', id: n.id, ...at, ...MY_NODE_SIZE.decision, title: n.title, description: n.description, parent: n.parent, phase: parent.phase, color: parent.color };
+      mine.push(node);
+    } else {
+      const node: ViewDeliverableNode = { type: 'deliverable', id: n.id, ...at, ...MY_NODE_SIZE.deliverable, title: n.title, description: n.description };
+      mine.push(node);
+    }
+  }
+  return { mine, layout };
+}
+
 function toFlowNodes(
   view: RoadmapView,
   edit: RoadmapEdit,
+  overlay: Overlay,
   draggable: boolean,
   highlighted: string | null,
 ): RoadmapFlowNode[] {
-  const hidden = new Set(edit.hidden);
-  return view.nodes.filter((n) => !hidden.has(n.id)).map((n) => {
+  const hidden = new Set(edit.hidden.nodes);
+  const layout = overlay.layout;
+  const canon = view.nodes.filter((n) => !hidden.has(n.id)).map((n) => {
     const parent = n.type === 'task' || n.type === 'decision' ? n.parent : undefined;
     const s = edit.positions[n.id];
-    const position = s && s.p === (parent ?? '') ? { x: s.x, y: s.y } : undefined;
-    return toFlowNode(n, { position, draggable, highlighted: highlighted === n.id });
+    let position = s && s.p === (parent ?? '') ? { x: s.x, y: s.y } : undefined;
+    // 작업자 판단이 단계 상자 밖으로 나가면 단계 상자를 늘리고 정본 최종 산출물을 그만큼 내립니다.
+    if (!position && layout?.deliverableShift && n.type === 'deliverable') position = { x: n.x, y: n.y + layout.deliverableShift };
+    const height = layout?.phaseHeight && n.type === 'phase' ? layout.phaseHeight : undefined;
+    return toFlowNode(n, { position, draggable, highlighted: highlighted === n.id, ...(height ? { height } : {}) });
   });
+  const mine = overlay.mine.map((n) => toFlowNode(n, { draggable, highlighted: highlighted === n.id, mine: true }));
+  return [...canon, ...mine];
 }
 
 /** 사용자가 그은 임시 연결선 (탭을 닫으면 사라짐) */
 const CUSTOM_EDGE_PREFIX = 'my-';
 
-function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, selectedEdge: string | null): BuiltInEdge[] {
+function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay, selectedEdge: string | null): BuiltInEdge[] {
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
-  const hidden = new Set(edit.hidden);
-  const base = view.edges.filter((e) => !hidden.has(e.source) && !hidden.has(e.target)).map((e) => toFlowEdge(e, byId));
+  const hidden = new Set(edit.hidden.nodes);
+  const hiddenEdges = new Set(edit.hidden.edges);
+  const mine = new Set(overlay.mine.map((n) => n.id));
+  const base = view.edges.filter((e) => !hidden.has(e.source) && !hidden.has(e.target) && !hiddenEdges.has(e.id)).map((e) => toFlowEdge(e, byId));
+  const exists = (id: string) => (byId.has(id) && !hidden.has(id)) || mine.has(id);
   const custom = edit.edges
-    .filter((e) => byId.has(e.from) && byId.has(e.to) && !hidden.has(e.from) && !hidden.has(e.to))
+    .filter((e) => exists(e.from) && exists(e.to))
     .map(
       (e): BuiltInEdge => ({
         id: e.id,
@@ -104,8 +166,9 @@ function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, selectedEdge: string 
         targetHandle: 'left-in',
         type: 'smoothstep',
         pathOptions: { offset: 24, borderRadius: 12 },
-        className: cn('custom', selectedEdge === e.id && 'is-selected'),
-        label: '내 연결',
+        className: cn('custom', e.type === 'feedback' && 'feedback', selectedEdge === e.id && 'is-selected'),
+        label: e.label ?? '내 연결',
+        ariaLabel: `내 연결선, ${byId.get(e.from)?.title ?? overlay.mine.find((n) => n.id === e.from)?.title ?? e.from} → ${byId.get(e.to)?.title ?? overlay.mine.find((n) => n.id === e.to)?.title ?? e.to}${e.label ? `, ${e.label}` : ''}`,
         focusable: true,
         selectable: true,
         markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#0d9488' },
@@ -117,7 +180,30 @@ function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, selectedEdge: string 
   return [...base, ...custom];
 }
 
+/** 미리보기 패널이 읽는 화면 데이터: 정본에 내 노드·연결선을 더하고 숨긴 것을 뺌. 내 편집이 없으면 정본 그대로 */
+function mergedViewOf(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay): RoadmapView {
+  if (edit.nodes.length === 0 && edit.edges.length === 0 && edit.hidden.edges.length === 0) return view;
+  const hiddenEdges = new Set(edit.hidden.edges);
+  const myEdges: ViewEdge[] = edit.edges.map((e) => ({ id: e.id, type: e.type, source: e.from, target: e.to, sourceHandle: 'right-out', targetHandle: 'left-in', ...(e.label ? { label: e.label } : {}) }));
+  return { ...view, nodes: [...view.nodes, ...overlay.mine], edges: [...view.edges.filter((e) => !hiddenEdges.has(e.id)), ...myEdges] };
+}
+
+/** 작업자 편집의 기준(정본)과 검사용 그래프 */
+function graphOf(base: RoadmapEditBase, edit: RoadmapEdit) {
+  const nodes: EdgeGraphNode[] = [...base.nodes];
+  for (const n of edit.nodes) nodes.push(n.type === 'decision' ? { id: n.id, type: 'decision', parent: n.parent } : { id: n.id, type: 'deliverable' });
+  return { nodes, edges: [...base.edges, ...edit.edges] };
+}
+
+/** 포커스가 있는 캔버스 노드의 id(키보드 조작, 17.2) */
+function focusedNodeId(): string | null {
+  const el = document.activeElement;
+  const node = el instanceof HTMLElement ? el.closest<HTMLElement>('.roadmap-flow .react-flow__node') : null;
+  return node?.dataset.id ?? null;
+}
+
 const noopSubscribe = () => () => {};
+const EMPTY_OVERLAY: RoadmapEdit = { positions: {}, hidden: { nodes: [], edges: [] }, nodes: [], edges: [] };
 
 function readViewport(): Viewport | null {
   try {
@@ -192,7 +278,11 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   );
   // 임시 편집 (탭을 닫으면 사라지고 원본 로드맵은 바뀌지 않음)
   const session = useRoadmapSession(view.version);
-  const { edit, apply, undo, redo, reset, canUndo, canRedo, isModified } = session;
+  const { edit: storedEdit, apply, undo, redo, reset, canUndo, canRedo, isModified, stale, dropStale } = session;
+  // 비교 보기(정본과 내 편집, 정책안 24.3): 정본만 그리고 고칠 수 없음. 내 편집은 그대로 남음
+  const [compare, setCompare] = useState(false);
+  const edit = compare ? EMPTY_OVERLAY : storedEdit;
+  const editBase = useMemo(() => roadmapEditBaseFromView(view), [view]);
   const { fitView, fitBounds, setViewport, getNodes, getNodesBounds } = useReactFlow<RoadmapFlowNode, BuiltInEdge>();
   const { viewportStore } = useReactFlowStoreApi();
   const padding = useCallback((ratio: number) => ratioPadding(ratio, viewportStore.getState()), [viewportStore]);
@@ -220,13 +310,39 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   // 저장소를 쓸 수 있는지 (사생활 보호 모드 등). 서버 렌더링 때는 쓸 수 있다고 가정합니다.
   const storageOk = useSyncExternalStore(noopSubscribe, isStorageAvailable, () => true);
+  const storageInTab = useSyncExternalStore(noopSubscribe, isSessionStorageAvailable, () => true);
   const fileRef = useRef<HTMLInputElement>(null);
   const initialized = useRef(false);
 
-  const draggable = !isMobile;
-  const nodeById = useMemo(() => new Map(view.nodes.map((n) => [n.id, n])), [view]);
-  const edges = useMemo(() => toFlowEdges(view, edit, selectedEdge), [view, edit, selectedEdge]);
-  const [nodes, setNodes, onNodesChange] = useNodesState<RoadmapFlowNode>(toFlowNodes(view, edit, draggable, null));
+  // 작업자 편집 창(늦게 불러오는 부품, 정책안 24.9의 8). 처음 열 때 부품을 내려받습니다.
+  const [tool, setTool] = useState<WorkerRequest | null>(null);
+  const [toolKey, setToolKey] = useState(0);
+  const openTool = useCallback((request: WorkerRequest) => {
+    setMenuOpen(false);
+    setToolKey((k) => k + 1);
+    setTool(request);
+  }, []);
+
+  const draggable = !isMobile && !compare;
+  const overlay = useMemo(() => overlayOf(view, edit), [view, edit]);
+  const canonById = useMemo(() => new Map(view.nodes.map((n) => [n.id, n])), [view]);
+  const nodeById = useMemo(() => new Map([...view.nodes, ...overlay.mine].map((n) => [n.id, n])), [view, overlay]);
+  const mergedView = useMemo(() => mergedViewOf(view, edit, overlay), [view, edit, overlay]);
+  const edges = useMemo(() => toFlowEdges(view, edit, overlay, selectedEdge), [view, edit, overlay, selectedEdge]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<RoadmapFlowNode>(toFlowNodes(view, edit, overlay, draggable, null));
+  // 문제 수(상태 띠). 검사 코드는 내 편집이 있을 때 늦게 불러옵니다(24.9의 8).
+  const [checked, setChecked] = useState<{ readonly edit: RoadmapEdit; readonly issues: readonly RoadmapEditIssue[] } | null>(null);
+  useEffect(() => {
+    if (!isModified) return;
+    let cancelled = false;
+    void import('@dsl/validate/roadmap-edit-check').then((m) => {
+      if (!cancelled) setChecked({ edit: storedEdit, issues: m.checkRoadmapEdit(editBase, storedEdit) });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isModified, editBase, storedEdit]);
+  const issues = checked?.edit === storedEdit ? checked.issues : null;
 
   // 로드맵 버전이 바뀌었으면 저장 내용 정리 (정책 표)
   useEffect(() => {
@@ -238,8 +354,8 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
 
   // 임시 편집(위치·숨김)·강조·드래그 가능 여부를 노드에 반영
   useEffect(() => {
-    setNodes(toFlowNodes(view, edit, draggable, highlighted));
-  }, [view, edit, draggable, highlighted, setNodes]);
+    setNodes(toFlowNodes(view, edit, overlay, draggable, highlighted));
+  }, [view, edit, overlay, draggable, highlighted, setNodes]);
 
   const flash = useCallback((msg: string) => {
     setNotice(msg);
@@ -250,7 +366,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
 
   const hideNode = useCallback(
     (id: string) => {
-      apply((prev) => ({ ...prev, hidden: prev.hidden.includes(id) ? prev.hidden : [...prev.hidden, id] }));
+      apply((prev) => ({ ...prev, hidden: { ...prev.hidden, nodes: prev.hidden.nodes.includes(id) ? prev.hidden.nodes : [...prev.hidden.nodes, id] } }));
       setSelected((s) => (s === id ? null : s));
       flash('숨겼습니다. 되돌리기(Ctrl+Z)로 다시 보이게 할 수 있습니다.');
     },
@@ -258,21 +374,31 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   );
 
   const showAll = useCallback(() => {
-    apply((prev) => ({ ...prev, hidden: [] }));
+    apply((prev) => ({ ...prev, hidden: { nodes: [], edges: [] } }));
   }, [apply]);
 
+  /**
+   * 내 연결선 잇기(정책안 24.3: 5.1 규칙). 이을 수 있는 종류가 하나이고 라벨이 필요 없으면 바로 잇고,
+   * 판단 갈래(라벨이 필요)이거나 종류가 여럿이면 연결선 창을 엽니다(9-1과 같은 규칙). 못 이으면 까닭을 알립니다(19.4).
+   */
   const addEdge = useCallback(
     (from: string, to: string) => {
       if (from === to) return;
-      apply((prev) => {
-        if (prev.edges.some((e) => e.from === from && e.to === to)) return prev;
-        let k = 1;
-        while (prev.edges.some((e) => e.id === `${CUSTOM_EDGE_PREFIX}${k}`)) k++;
-        return { ...prev, edges: [...prev.edges, { id: `${CUSTOM_EDGE_PREFIX}${k}`, from, to }] };
-      });
+      const graph = graphOf(editBase, storedEdit);
+      const types = allowedEdgeTypes(graph, from, to, editBase.orderOf);
+      if (types.length === 0) {
+        flash(connectReason(graph, from, to, editBase.orderOf) ?? '이을 수 없습니다.');
+        return;
+      }
+      if (types.length > 1 || types[0] === 'branch') {
+        openTool({ kind: 'edge', from, to });
+        return;
+      }
+      const type = types[0]!;
+      apply((prev) => ({ ...prev, edges: [...prev.edges, { id: nextMyEdgeId(editBase, prev), type, from, to }] }));
       flash('내 연결선을 그었습니다.');
     },
-    [apply, flash],
+    [apply, editBase, flash, openTool, storedEdit],
   );
 
   const removeEdge = useCallback(
@@ -281,6 +407,16 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
       setSelectedEdge((s) => (s === id ? null : s));
     },
     [apply],
+  );
+
+  /** 내 노드 지우기(닿은 내 연결선도 함께). 정본 노드는 숨기기만 합니다(24.3). */
+  const removeMyNode = useCallback(
+    (id: string) => {
+      apply((prev) => ({ ...prev, nodes: prev.nodes.filter((n) => n.id !== id), edges: prev.edges.filter((e) => e.from !== id && e.to !== id) }));
+      setSelected((s) => (s === id ? null : s));
+      flash('내 노드를 지웠습니다. 되돌리기(Ctrl+Z)로 되살립니다.');
+    },
+    [apply, flash],
   );
 
   const doUndo = useCallback(() => {
@@ -298,30 +434,93 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
     }
   }, [reset, flash, fitAll]);
 
-  // 단축키: Ctrl/⌘+Z 되돌리기, Ctrl/⌘+Shift+Z 또는 Ctrl+Y 다시 실행, Esc 연결 취소, Delete 선택한 내 연결선 지우기
+  /** 판이 바뀌어 초기화될 옛 임시 편집을 파일로 내보냅니다(24.5). 정본 판은 옛 판으로 적습니다. */
+  const exportStale = useCallback(async () => {
+    if (!stale) return;
+    const { roadmapEditFileName, serializeRoadmapEditFile, toRoadmapEditFile } = await import('@dsl/validate/roadmap-edit-check');
+    const name = roadmapEditFileName(new Date());
+    const text = serializeRoadmapEditFile(toRoadmapEditFile(stale.edit, { roadmap: view.id, roadmapVersion: stale.roadmapVersion, editor: ROADMAP_EDITOR_VERSION }));
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      flash(`${name}을(를) 내려받았습니다. "파일 가져오기"로 새 판에 다시 얹을 수 있습니다.`);
+    } catch {
+      flash('이 환경에서는 파일로 저장할 수 없습니다.');
+    }
+    dropStale();
+  }, [stale, view.id, flash, dropStale]);
+
+  // 단축키(정책안 24.3: 관리자 모드와 같은 키). Ctrl/⌘+Z 되돌리기, Ctrl/⌘+Shift+Z·Ctrl/⌘+Y 다시 하기, Esc 잇기 취소·고르기 풀기,
+  // Delete 고른 내 연결선·내 노드 지우기(정본 노드는 숨기기), Ctrl/⌘+S 파일로 내보내기 창.
+  // 한 글자 키(D 판단, R 최종 산출물, E 연결선)와 F2(내 노드 고치기), Enter(미리보기)는 캔버스에 포커스가 있을 때만(WCAG 2.1.4, 17.4).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (tool || e.isComposing || e.keyCode === 229) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (target?.closest('dialog')) return;
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === 'z') {
+      const key = e.key.toLowerCase();
+      if (mod && (e.code === 'KeyZ' || key === 'z')) {
         e.preventDefault();
         if (e.shiftKey) doRedo();
         else doUndo();
-      } else if (mod && e.key.toLowerCase() === 'y') {
+      } else if (mod && (e.code === 'KeyY' || key === 'y')) {
         e.preventDefault();
         doRedo();
+      } else if (mod && (e.code === 'KeyS' || key === 's')) {
+        if (mode !== 'map') return;
+        e.preventDefault();
+        openTool({ kind: 'export' });
       } else if (e.key === 'Escape') {
         setConnectFrom(null);
         setSelectedEdge(null);
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedEdge) {
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !e.repeat && !mod && mode === 'map' && !compare) {
+        if (selectedEdge) {
+          e.preventDefault();
+          removeEdge(selectedEdge);
+          return;
+        }
+        const id = focusedNodeId() ?? selected;
+        const node = id ? nodeById.get(id) : undefined;
+        if (!id || !node || node.type === 'phase') return;
         e.preventDefault();
-        removeEdge(selectedEdge);
+        if (isMyId(id)) removeMyNode(id);
+        else hideNode(id);
+      } else if (!mod && !e.altKey && !e.repeat && mode === 'map' && !compare && target?.closest('.roadmap-flow')) {
+        const focused = focusedNodeId();
+        const phaseOf = (id: string | null) => {
+          const n = id ? nodeById.get(id) : undefined;
+          return !n ? null : n.type === 'phase' ? n.id : n.type === 'task' || n.type === 'decision' ? n.parent : null;
+        };
+        if (e.code === 'Enter' && focused) {
+          e.preventDefault();
+          setSelectedEdge(null);
+          setSelected(focused);
+        } else if (e.code === 'F2' && focused && isMyId(focused)) {
+          e.preventDefault();
+          openTool({ kind: 'node', id: focused });
+        } else if (isMobile) {
+          return;
+        } else if (e.code === 'KeyD' && !e.shiftKey) {
+          e.preventDefault();
+          openTool({ kind: 'decision', parent: phaseOf(focused ?? selected) });
+        } else if (e.code === 'KeyR' && !e.shiftKey) {
+          e.preventDefault();
+          openTool({ kind: 'deliverable' });
+        } else if (e.code === 'KeyE' && !e.shiftKey) {
+          e.preventDefault();
+          openTool({ kind: 'edge', from: focused ?? selected });
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, removeEdge, selectedEdge]);
+  }, [doUndo, doRedo, removeEdge, removeMyNode, hideNode, openTool, selectedEdge, selected, nodeById, tool, mode, compare, isMobile]);
 
   const focusNode = useCallback(
     (id: string, open = true) => {
@@ -389,18 +588,25 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
     (_, __, dragged) => {
       apply((prev) => {
         const positions = { ...prev.positions };
+        const moved = new Map<string, { x: number; y: number }>();
         for (const n of dragged) {
-          const base = nodeById.get(n.id);
           const x = Math.round(n.position.x);
           const y = Math.round(n.position.y);
+          // 내 노드는 노드의 좌표를 고칩니다(24.4). 정본 노드는 옮긴 자리(positions)에 적습니다.
+          if (isMyId(n.id)) {
+            moved.set(n.id, { x, y });
+            continue;
+          }
+          const base = canonById.get(n.id);
           // 기본 위치로 돌아왔으면 기록에서 뺍니다.
           if (base && base.x === x && base.y === y) delete positions[n.id];
           else positions[n.id] = { x, y, p: n.parentId ?? '' };
         }
-        return { ...prev, positions };
+        const nodes = moved.size ? prev.nodes.map((n) => (moved.has(n.id) ? { ...n, ...moved.get(n.id)! } : n)) : prev.nodes;
+        return { ...prev, positions, nodes };
       });
     },
-    [apply, nodeById],
+    [apply, canonById],
   );
 
   const onMoveEnd = useCallback((_: unknown, vp: Viewport) => {
@@ -429,6 +635,10 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const total = view.taskCount;
   const done = completed.filter((id) => nodeById.get(id)?.type === 'task').length;
   const selectedNode: ViewNode | undefined = selected ? nodeById.get(selected) : undefined;
+  const phaseIdOf = (id: string): string | null => {
+    const n = nodeById.get(id);
+    return !n ? null : n.type === 'phase' ? n.id : n.type === 'task' || n.type === 'decision' ? n.parent : null;
+  };
 
   // 편집 모드: 현재 배치를 crisp-dm.json 형식으로
   const exportLayout = useCallback(async () => {
@@ -630,6 +840,49 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
                     setMenuOpen(false);
                   }}
                 />
+                <hr className="my-1 border-fd-border" />
+                <p className="m-0 px-2.5 pt-1 text-xs font-medium text-fd-muted-foreground">임시 편집(이 탭에서만)</p>
+                {!isMobile && (
+                  <>
+                    <button type="button" className="menu-item" onClick={() => { setMode('map'); openTool({ kind: 'decision', parent: selected ? phaseIdOf(selected) : null }); }}>
+                      <Diamond className="size-4" aria-hidden />
+                      판단 더하기… <kbd className="ms-auto text-xs text-fd-muted-foreground">D</kbd>
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => { setMode('map'); openTool({ kind: 'deliverable' }); }}>
+                      <FileText className="size-4" aria-hidden />
+                      최종 산출물 더하기… <kbd className="ms-auto text-xs text-fd-muted-foreground">R</kbd>
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => { setMode('map'); openTool({ kind: 'edge', from: selected }); }}>
+                      <Spline className="size-4" aria-hidden />
+                      연결선 긋기… <kbd className="ms-auto text-xs text-fd-muted-foreground">E</kbd>
+                    </button>
+                  </>
+                )}
+                <button type="button" className="menu-item" onClick={() => openTool({ kind: 'items' })}>
+                  <ListChecks className="size-4" aria-hidden />
+                  내 편집 목록…
+                </button>
+                <button
+                  type="button"
+                  className="menu-item"
+                  aria-pressed={compare}
+                  onClick={() => {
+                    setMode('map');
+                    setCompare((c) => !c);
+                    setMenuOpen(false);
+                  }}
+                >
+                  <GitCompareArrows className="size-4" aria-hidden />
+                  {compare ? '내 편집 보기' : '정본과 비교'}
+                </button>
+                <button type="button" className="menu-item" onClick={() => openTool({ kind: 'export' })}>
+                  <Download className="size-4" aria-hidden />
+                  파일로 내보내기… <kbd className="ms-auto text-xs text-fd-muted-foreground">Ctrl+S</kbd>
+                </button>
+                <button type="button" className="menu-item" onClick={() => openTool({ kind: 'import' })}>
+                  <Upload className="size-4" aria-hidden />
+                  파일 가져오기…
+                </button>
               </div>
             )}
           </div>
@@ -642,7 +895,18 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
         </p>
       )}
 
-      {mode === 'map' && (isModified || connectFrom) && (
+      {mode === 'map' && compare && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-fd-border bg-fd-muted/60 px-3 py-2 text-sm" role="status">
+          <GitCompareArrows className="size-4" aria-hidden />
+          <span className="font-medium">비교 보기: 정본 v{view.version}을 보고 있습니다.</span>
+          <span className="text-fd-muted-foreground">비교 보기에서는 고칠 수 없습니다. 내 편집은 그대로 남아 있습니다.</span>
+          <button type="button" className="rounded-md border border-fd-border px-2 py-0.5 text-xs" onClick={() => setCompare(false)}>
+            내 편집 보기
+          </button>
+        </div>
+      )}
+
+      {mode === 'map' && !compare && (isModified || connectFrom) && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-teal-600/30 bg-teal-600/5 px-3 py-2 text-sm" role="status">
           {connectFrom ? (
             <>
@@ -660,10 +924,19 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
               <span className="text-fd-muted-foreground">
                 이 탭을 닫으면 기본 로드맵으로 돌아가고, 원본 로드맵은 바뀌지 않습니다.
                 {Object.keys(edit.positions).length > 0 && ` 옮김 ${Object.keys(edit.positions).length}`}
-                {edit.hidden.length > 0 && ` · 숨김 ${edit.hidden.length}`}
+                {edit.hidden.nodes.length > 0 && ` · 숨김 ${edit.hidden.nodes.length}`}
+                {edit.hidden.edges.length > 0 && ` · 숨긴 엣지 ${edit.hidden.edges.length}`}
+                {edit.nodes.length > 0 && ` · 내 노드 ${edit.nodes.length}`}
                 {edit.edges.length > 0 && ` · 내 연결선 ${edit.edges.length}`}
               </span>
-              {edit.hidden.length > 0 && (
+              <span className="text-xs text-fd-muted-foreground" data-testid="worker-status">
+                {storageInTab ? '이 탭에만 저장됨' : '저장할 수 없어 이 화면에만 있음(파일로 내보내기를 권함)'} · 정본 v{view.version} · 문제 {issues ? issues.length : '…'}
+              </span>
+              <button type="button" className="inline-flex items-center gap-1 rounded-md border border-fd-border px-2 py-0.5 text-xs" onClick={() => openTool({ kind: 'items' })}>
+                <ListChecks className="size-3.5" aria-hidden />
+                내 편집 목록
+              </button>
+              {(edit.hidden.nodes.length > 0 || edit.hidden.edges.length > 0) && (
                 <button type="button" className="inline-flex items-center gap-1 rounded-md border border-fd-border px-2 py-0.5 text-xs" onClick={showAll}>
                   <Eye className="size-3.5" aria-hidden />
                   숨긴 노드 모두 보이기
@@ -750,18 +1023,25 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
           {selectedNode && (
             <PreviewPanel
               node={selectedNode}
-              view={view}
+              view={mergedView}
               onClose={() => setSelected(null)}
-              editing={{
-                customEdges: edit.edges.filter((e) => e.from === selectedNode.id || e.to === selectedNode.id),
-                titleOf: (id) => nodeById.get(id)?.title ?? id,
-                onHide: selectedNode.type === 'phase' ? undefined : () => hideNode(selectedNode.id),
-                onConnect: () => {
-                  setConnectFrom(selectedNode.id);
-                  setSelected(null);
-                },
-                onRemoveEdge: removeEdge,
-              }}
+              editing={
+                compare
+                  ? undefined
+                  : {
+                      customEdges: edit.edges.filter((e) => e.from === selectedNode.id || e.to === selectedNode.id),
+                      titleOf: (id) => nodeById.get(id)?.title ?? id,
+                      onHide: selectedNode.type === 'phase' || isMyId(selectedNode.id) ? undefined : () => hideNode(selectedNode.id),
+                      onConnect: () => {
+                        setConnectFrom(selectedNode.id);
+                        setSelected(null);
+                      },
+                      onRemoveEdge: removeEdge,
+                      ...(isMyId(selectedNode.id)
+                        ? { onEditMine: () => openTool({ kind: 'node', id: selectedNode.id }), onRemoveMine: () => removeMyNode(selectedNode.id) }
+                        : {}),
+                    }
+              }
               className={cn(
                 'absolute z-20',
                 isMobile ? 'inset-x-2 bottom-2 max-h-[60%]' : 'right-3 top-3 max-h-[calc(100%-1.5rem)] w-[340px]',
@@ -786,6 +1066,40 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
             />
           )}
         </div>
+      )}
+
+      {stale && (
+        <div role="status" className="fixed bottom-16 left-1/2 z-50 flex w-[min(36rem,calc(100%-2rem))] -translate-x-1/2 flex-wrap items-center gap-2 rounded-xl border border-amber-500/50 bg-fd-popover px-4 py-3 text-sm shadow-xl">
+          <span className="min-w-0 flex-1">
+            로드맵이 v{stale.roadmapVersion}에서 v{view.version}(으)로 바뀌어 이 탭의 임시 편집을 정본으로 되돌립니다. 파일로 내보내 두면 &quot;파일 가져오기&quot;로 새 판에 다시 얹을 수 있습니다.
+          </span>
+          <button type="button" className="rounded-md bg-fd-primary px-2.5 py-1 text-xs font-semibold text-fd-primary-foreground" onClick={() => void exportStale()}>
+            파일로 내보내기
+          </button>
+          <button type="button" className="rounded-md border border-fd-border px-2.5 py-1 text-xs" onClick={dropStale}>
+            닫기
+          </button>
+        </div>
+      )}
+
+      {tool && (
+        <WorkerTools
+          key={toolKey}
+          request={tool}
+          view={view}
+          base={editBase}
+          edit={storedEdit}
+          apply={apply}
+          onClose={() => setTool(null)}
+          notify={flash}
+          open={openTool}
+          focusNode={(id) => {
+            setTool(null);
+            setCompare(false);
+            setMode('map');
+            window.requestAnimationFrame(() => focusNode(id));
+          }}
+        />
       )}
 
       {notice && (

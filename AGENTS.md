@@ -16,7 +16,8 @@
 - 노트북을 고치면 `pnpm notebooks`로 다시 실행해 출력까지 저장합니다.
 - 태그 이름에는 공백을 쓰지 않습니다(`기술-통계`). 이미지는 페이지 폴더의 `_assets/<페이지 id>/<페이지 id>--<설명>.<확장자>`에 두고 `![[이름|대체 텍스트]]`로 씁니다. 2MB를 넘으면 실패합니다.
 - 메뉴 순서는 폴더의 `meta.json` `pages`에 적습니다. 끝의 `"..."`는 빠진 페이지를 보여 주는 안전장치입니다.
-- 로드맵 화면에서 사용자가 고친 내용(옮기기·숨기기·연결선)은 sessionStorage에만 두고 원본(`crisp-dm.json`)에는 절대 반영하지 않습니다.
+- 로드맵 화면에서 사용자가 고친 내용(작업자 모드: 옮기기·숨기기·내 노드·내 연결선)은 sessionStorage에만 두고 원본(`crisp-dm.json`)에는 절대 반영하지 않습니다. 어떤 서버에도 보내지 않고 파일로 내려받기만 합니다(`scripts/check-site-safety.ts`가 빌드 결과를 봄). 탭 저장 형식(schema)을 바꾸면 `@dsl/validate/roadmap-edit`의 변환을 더합니다.
+- 로드맵 화면의 편집 부품(창, 검사, 파일)은 편집을 시작할 때 늦게 불러옵니다. 첫 화면 묶음에는 Zod를 쓰는 부품 코드(`@dsl/schema/roadmap-edit`, `@dsl/validate/roadmap-edit-check`)를 직접 import하지 않습니다. 임시 편집이 없을 때의 로드맵 화면은 동등 시험(`equivalence.yml`)이 픽셀까지 기준 빌드와 견주므로, 늘 보이는 자리에 새 단추를 두지 않습니다.
 - 콘텐츠 입력 규칙을 바꾸면 claude.ai 프로젝트 문서 `spec/콘텐츠-입력-명세.md`도 함께 고칩니다.
 - 로드맵 스키마·검사·배치 계산·노드 부품은 공용 부품 `packages/`(`@dsl/schema`, `@dsl/validate`, `@dsl/roadmap-ui`)에 있고, 편집기 웹앱(`RonadPansolar/DataScience_Workflow_Editor`)이 커밋을 고정해 함께 씁니다. 부품은 파일 시스템·네트워크·Next.js·`@/` 별칭을 쓰지 않고, 상대 import에 `.ts`/`.tsx`를 붙입니다. 바꾸면 `pnpm test`를 돌리고, 저장소 검사의 문장이나 화면이 바뀌는 변경이면 Pull Request 본문에 편집기 쪽 영향을 적습니다.
 - `main`에는 Pull Request로만 합칩니다. GitHub Actions(`.github/workflows/ci.yml`)의 "콘텐츠 검사와 빌드"가 통과해야 합니다.

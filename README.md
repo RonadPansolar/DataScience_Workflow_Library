@@ -4,7 +4,7 @@ CRISP-DM을 바탕으로, 데이터 분석을 처음 하는 사람도 처음부�
 
 | 부분 | 주소 | 하는 일 |
 | --- | --- | --- |
-| 로드맵 | `/roadmap` | CRISP-DM 6단계 24개 작업을 블록 흐름도로 보여 줍니다. 완료를 체크하고, 눌러서 요약을 보고, 두 번 눌러 작업 페이지로 갑니다. 내 작업에 맞게 노드를 옮기고·숨기고·연결선을 그어 임시로 고칠 수 있고(되돌리기·다시 실행·초기화), 탭을 닫으면 기본 로드맵으로 돌아갑니다. |
+| 로드맵 | `/roadmap` | CRISP-DM 6단계 24개 작업을 블록 흐름도로 보여 줍니다. 완료를 체크하고, 눌러서 요약을 보고, 두 번 눌러 작업 페이지로 갑니다. 내 작업에 맞게 노드를 옮기고·숨기고, 내 판단 노드와 연결선을 더해 임시로 고칠 수 있고(되돌리기·다시 실행·초기화), 탭을 닫으면 기본 로드맵으로 돌아갑니다. 고친 내용은 파일로 내보내 다른 브라우저에서 가져오거나 관리자에게 전할 수 있습니다(작업자 모드). |
 | 지식 베이스 | `/kb` | 작업 방법, 이론, 코드 레시피, 에러 복기, 용어, 튜토리얼을 노션처럼 속성·관계·인용으로 엮은 문서 모음입니다. |
 
 현재 **데이터 이해** 단계의 작업 4개와, 거기서 쓰는 이론 9개·코드 7개·에러 4개·용어 6개·튜토리얼 1개가 완성되어 있습니다. 나머지 작업 20개는 속성과 목표가 채워진 "작성 중" 페이지입니다.
@@ -43,7 +43,8 @@ pnpm start        # out/ 폴더를 로컬에서 띄워 봅니다
 | `pnpm canvas:export` / `pnpm canvas:import` | 로드맵을 Obsidian Canvas로 내보내 마우스로 배치를 고치고, 바뀐 좌표만 다시 가져옵니다. |
 | `pnpm lint`, `pnpm types:check` | 코드 검사 |
 | `pnpm test` | 공용 부품 단위 시험(검사 문장·화면 데이터가 옮기기 전과 같은지) |
-| `pnpm e2e` | 빌드한 사이트(`out/`)로 로드맵 화면·조작 동등 시험. Playwright 브라우저를 먼저 받습니다(`pnpm exec playwright install chromium`). 자세한 환경 변수는 `e2e/playwright.config.ts` |
+| `pnpm e2e` | 빌드한 사이트(`out/`)로 로드맵 화면·조작 동등 시험과 작업자 모드 시험(axe 포함). Playwright 브라우저를 먼저 받습니다(`pnpm exec playwright install chromium`). 자세한 환경 변수는 `e2e/playwright.config.ts` |
+| `pnpm exec tsx scripts/check-site-safety.ts out` | 빌드 결과에 GitHub 토큰, 저장소에 쓰는 코드, 작업자 편집을 밖으로 보내는 코드가 없는지 봅니다(CI도 돌림). |
 
 
 ### 공용 부품의 라이선스
@@ -74,12 +75,12 @@ scripts/
   change-report.ts          Pull Request 변경 보고서 (GitHub Actions에서 사용)
   dev.ts, new-page.ts, roadmap-canvas.ts, run_notebooks.py
 plugins/remark-wiki.ts      [[링크]], ![[삽입 인용]], ![[이미지]], .md 상대 링크 처리
-lib/                        스키마(kb-schema, roadmap-schema), 색인 읽기, 진행 기록(progress), 로드맵 임시 편집(roadmap-session)
+lib/                        스키마(kb-schema, roadmap-schema), 색인 읽기, 진행 기록(progress), 로드맵 작업자 모드의 탭 저장(roadmap-session)
 packages/                   공용 부품(pnpm 작업 공간). 사이트와 편집기 웹앱이 함께 씀
-  schema/                   @dsl/schema: 로드맵 스키마, 격자(LAYOUT), 단계 정보, 화면 데이터 형식
-  validate/                 @dsl/validate: 로드맵 검사, 배치·손잡이·도달·순환 계산(검사 스크립트가 부름)
+  schema/                   @dsl/schema: 로드맵 스키마, 격자(LAYOUT), 단계 정보, 화면 데이터 형식, 작업자 편집 파일 스키마
+  validate/                 @dsl/validate: 로드맵 검사, 배치·손잡이·도달·순환 계산(검사 스크립트가 부름), 엣지 규칙, 작업자 편집
   roadmap-ui/               @dsl/roadmap-ui: 로드맵 노드·엣지 부품
-e2e/                        로드맵 화면·조작 동등 시험(Playwright)
+e2e/                        로드맵 화면·조작 동등 시험, 첫 화면 속도, 작업자 모드 시험(Playwright, axe)
 .github/workflows/          GitHub Actions 작업 파일 (ci.yml, notebooks.yml, equivalence.yml)
 components/
   roadmap/                  로드맵 화면 (React Flow, 노드는 @dsl/roadmap-ui)
@@ -188,10 +189,12 @@ missing_summary(df)
 
 | 사용자 상태 | 저장 위치 | 언제 사라지나 |
 | --- | --- | --- |
-| 임시 편집: 노드 옮기기, 숨기기, 내 연결선 | `sessionStorage` `dsl:roadmap:crisp-dm:session` (최근 100번까지 되돌리기 기록) | 탭을 닫을 때, 초기화할 때, 로드맵 `version`이 바뀔 때 |
+| 임시 편집(작업자 모드): 노드 옮기기, 정본 노드·엣지 숨기기, 내 판단·산출물 노드, 내 연결선 | `sessionStorage` `dsl:roadmap:crisp-dm:session` (schema 2, 최근 100번까지 되돌리기 기록) | 탭을 닫을 때, 초기화할 때, 로드맵 `version`이 바뀔 때(그 전에 파일로 내보내기를 권함) |
 | 완료 체크 | `localStorage` `dsl:roadmap:crisp-dm` | 진행 초기화(⋯ 메뉴)할 때 |
 
 로드맵 위 도구 막대의 **되돌리기**(Ctrl+Z), **다시 실행**(Ctrl+Shift+Z 또는 Ctrl+Y), **초기화**(기본 로드맵으로, 되돌리기로 복구 가능) 버튼으로 임시 편집을 다룹니다. 노드를 누르면 열리는 미리보기에서 "여기서 선 잇기"·"숨기기"를 고르고, 내 연결선은 눌러서 지울 수 있습니다. 진행 상황 내보내기·가져오기는 ⋯ 메뉴에 있습니다.
+
+⋯ 메뉴의 "임시 편집"에서 판단·최종 산출물 더하기(캔버스에서 D·R), 연결선 긋기(E, 작업 사이 흐름 규칙에 맞는 것만), 내 편집 목록(숨긴 노드·엣지, 내 노드·연결선, 문제), 정본과 비교, 파일로 내보내기(Ctrl+S)·가져오기를 씁니다. 캔버스 노드에 포커스를 두고 Enter는 미리보기, F2는 내 노드 고치기, Delete는 내 노드 지우기(정본 노드는 숨기기)입니다. 내보낸 파일(`*.dsl-roadmap-edit.json`, 스키마는 `/schemas/dsl-roadmap-edit.schema.json`)은 어디에도 보내지 않고 내려받기만 합니다.
 
 ## 정책 문서와의 대응
 

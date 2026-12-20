@@ -41,6 +41,7 @@ import {
 import { readNotebookCells, type NotebookCell } from '../lib/notebook';
 import type { RoadmapView } from '../lib/roadmap-schema';
 import { buildRoadmapView } from '@dsl/validate';
+import { roadmapEditJsonSchema } from '@dsl/schema/roadmap-edit-json';
 import type { IndexPage, KbIndex } from '../lib/kb-index';
 import { visit } from 'unist-util-visit';
 import { imageSize } from 'image-size';
@@ -713,6 +714,14 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'kb-index.json'), JSON.stringify(index, null, 2));
 fs.writeFileSync(path.join(OUT_DIR, 'notebook-cells.json'), JSON.stringify(notebookCells));
 if (roadmapView) fs.writeFileSync(path.join(OUT_DIR, 'roadmap-view.json'), JSON.stringify(roadmapView, null, 2));
+// 작업자 편집 파일의 공개 JSON Schema(로드맵 편집기 정책안 24.10의 12). 사이트에서는 /schemas/로 받습니다.
+{
+  const schemaText = JSON.stringify(roadmapEditJsonSchema(), null, 2) + '\n';
+  for (const dir of [path.join(OUT_DIR, 'schemas'), path.join(ROOT, 'public', 'schemas')]) {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'dsl-roadmap-edit.schema.json'), schemaText);
+  }
+}
 
 const counts = Object.values(pages).reduce<Record<string, number>>((acc, p) => {
   acc[p.type] = (acc[p.type] ?? 0) + 1;

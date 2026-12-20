@@ -203,11 +203,20 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 **임시 편집 (1.1):** 도구 막대의 되돌리기(Ctrl+Z)·다시 실행(Ctrl+Shift+Z, Ctrl+Y)·초기화 버튼. 미리보기의 "여기서 선 잇기"(다음에 누른 노드로 청록 점선 "내 연결"), "숨기기"(단계 노드 제외, 숨긴 노드의 엣지도 숨김), 내 연결선은 눌러서 지우기(Delete 키도). 편집 중에는 "임시로 고친 로드맵" 안내와 "숨긴 노드 모두 보이기"가 뜹니다. 기본 연결선은 클릭을 가로채지 않게 `pointer-events: none`.
 
+**작업자 모드 (구축 5-4, 2026-12-20):** 임시 편집을 공용 로드맵 편집기의 작업자 모드로 바꿨습니다(관리자용 서비스 프로젝트의 로드맵 편집기 정책안 24.3~24.5, 24.9). 위의 1.1 기능은 같은 키 그대로이고 다음이 더해졌습니다.
+- **내 판단·내 산출물**(`my-dec-N`, `my-deliv-N`): ⋯ 메뉴의 "판단 더하기…"·"최종 산출물 더하기…" 또는 캔버스 노드에 포커스를 두고 D·R. 창에서 단계·제목·설명을 받습니다. 내 노드는 F2(또는 미리보기의 "고치기")로 고치고 Delete로 지웁니다. 정본 노드에서 Delete는 숨기기입니다.
+- **내 연결선의 종류**: 5.1 표(sequence·branch·feedback)대로만 잇습니다. 이을 수 있는 종류가 하나면 바로, 판단 갈래(라벨 필요)이거나 여럿이면 "연결선 긋기" 창(E)을 엽니다. 못 이으면 까닭을 알립니다. 정본 엣지는 "내 편집 목록"에서 숨깁니다.
+- **파일로 내보내기·가져오기**: Ctrl/⌘+S나 ⋯ 메뉴로 `roadmap-edit-<날짜>.dsl-roadmap-edit.json`을 내려받고, 다른 브라우저에서 "파일 가져오기"로 엽니다. 판이 다르면 다시 얹고 사라진 대상·부모가 바뀐 좌표·규칙 위반 항목을 빼고 목록으로 보입니다. 스키마 오류면 거부합니다. 관리자에게 전하면 편집기 웹앱의 "작업자 편집 가져오기"로 검토합니다. 어떤 서버에도 보내지 않습니다.
+- **정본과 비교**(⋯ 메뉴): 정본만 그리고 고칠 수 없습니다. 내 편집은 그대로 남습니다.
+- **판이 바뀔 때**: 탭의 옛 편집은 초기화하기 전에 "파일로 내보내기"를 권하는 알림을 한 번 보입니다.
+- **늦게 불러오기**: 창·검사·파일 코드(`components/roadmap/worker-tools.tsx`, `@dsl/validate/roadmap-edit-check`, `@dsl/schema/roadmap-edit`)는 편집을 시작할 때 처음 받습니다.
+- **공개 스키마**: 빌드가 `.generated/schemas/`와 사이트 `/schemas/dsl-roadmap-edit.schema.json`에 작업자 편집 파일의 JSON Schema를 씁니다.
+
 **저장:**
 
 | 키 | 저장소 | 내용 | 사라지는 때 |
 | --- | --- | --- | --- |
-| `dsl:roadmap:crisp-dm:session` | sessionStorage | `{schema 1, roadmapVersion, past[], present, future[]}`, 편집 = `{positions(부모 기준), hidden[], edges[{id: my-N, from, to}]}`, 기록 100번 | 탭 닫기, 초기화, 로드맵 version 변경 |
+| `dsl:roadmap:crisp-dm:session` | sessionStorage | `{schema 2, roadmapVersion, past[], present, future[]}`, 편집(겹침) = `{positions(부모 기준), hidden: {nodes, edges}, nodes[my-…], edges[{id: my-N, type, from, to, label?}]}`, 기록 100번. 5-4 전의 schema 1(`hidden[]`, 종류 없는 `edges`)은 읽을 때 바꿈(옛 연결선은 sequence, 5.1에 어긋나면 경고만) | 탭 닫기, 초기화, 로드맵 version 변경(그 전에 파일로 내보내기를 권함) |
 | `dsl:roadmap:crisp-dm` | localStorage | `{schema, roadmapVersion, completed, positions: {}(항상 빈 값), updatedAt}` | 진행 초기화 |
 | `dsl:roadmap:crisp-dm:viewport` | sessionStorage | 화면 위치 | 탭 닫기 |
 
@@ -338,7 +347,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 ### 한계
 
 - **진행 상황**: 완료 체크는 브라우저 localStorage에만 있어 다른 기기와 공유되지 않습니다(⋯ 메뉴로 내보내기·가져오기).
-- **임시 편집**: sessionStorage는 탭마다 따로입니다. 브라우저의 "닫은 탭 다시 열기"는 그 탭의 편집을 되살릴 수 있습니다. 모바일 화면에서는 드래그가 꺼져 있고 숨기기·선 잇기만 됩니다.
+- **임시 편집**: sessionStorage는 탭마다 따로입니다. 브라우저의 "닫은 탭 다시 열기"는 그 탭의 편집을 되살릴 수 있습니다. 모바일 화면에서는 드래그가 꺼져 있고 숨기기·선 잇기와 파일 내보내기·가져오기·내 편집 목록만 됩니다(판단·산출물 더하기와 D·R·E 키는 데스크톱).
 - **site-preview**: Pull Request 빌드는 주소 앞부분 없이 만들어 내려받은 폴더에서 바로 열립니다. 하위 주소(`BASE_PATH`) 문제는 `main` 배포에서만 드러나므로, 사이트 코드를 바꾸는 PR은 Claude가 `BASE_PATH`를 주고 따로 빌드해 확인합니다.
 - **노트북 실행 작업이 올린 커밋**: GitHub 규칙상 다른 작업을 깨우지 않아 작업 파일이 검사를 직접 다시 돌립니다(`gh workflow run ci.yml`). 이 검사 결과는 PR의 같은 이름 검사로 붙습니다.
 - **claude.ai 미리보기 불가**: Next.js 정적 내보내기의 `/_next/…` 절대 경로 때문에 아티팩트로 미리 볼 수 없습니다. GitHub Pages나 site-preview로 봅니다.
@@ -370,7 +379,10 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - **동등 시험**: `pnpm test`(f1d89ff에서 받은 18가지 표본의 검사 문장과 화면 데이터), `.github/workflows/equivalence.yml`(Pull Request의 기준 커밋과 바꾼 커밋을 빌드해 `.generated/`, 화면 그림, 임시 편집 조작 결과를 견줌). 이 시험은 5-2와 5-4의 기준 시험으로도 씁니다.
 - **5-2**(브랜치 `stage5/react-flow-13`, 5-1 위): `@xyflow/react` 13.1.0. `colorMode` 대신 next-themes의 `dark` 클래스를 React Flow가 읽고, CSS 층 순서(`@layer theme, base, xyflow, components, utilities`)를 `app/global.css`에 선언. 13은 `fitView`·`fitBounds`의 단위 없는 padding을 픽셀로 읽으므로 12의 비율 계산을 그대로 옮긴 `ratioPadding`을 씀. `elevateEdgesOnSelect`는 12처럼 false. 어두운 화면의 연결선·라벨 색은 12에서 `.react-flow.dark`가 이기던 값을 `.dark .roadmap-flow`에 그대로 둠(사이트 색으로 바꾸려면 그 묶음을 지움).
 - **편집기의 고정**: 편집기 웹앱은 이 저장소의 특정 커밋의 `packages/`를 사본으로 받아 씁니다. 부품을 바꾸면 편집기 쪽도 새 커밋으로 올려야 합니다.
-- **라이선스**: 편집기 웹앱(MIT)이 부품 사본을 함께 배포하므로 이 저장소의 라이선스를 정해야 합니다(관리자용 서비스 프로젝트의 요청, 아직 LICENSE 없음).
+- **라이선스**: 공용 부품(`packages/`)은 MIT(`packages/LICENSE`, 브랜치 `stage5/packages-license`). 콘텐츠와 사이트 코드의 라이선스는 아직입니다.
+- **5-4**(브랜치 `stage5/worker-mode`, `stage5/packages-license` 위): 작업자 모드(위 "로드맵"의 작업자 모드). 부품에 더한 것: `@dsl/schema`의 `roadmap-edit-format`(작업자 편집의 모양·상수·편집기 판 `ROADMAP_EDITOR_VERSION`, Zod 없음)·`roadmap-edit`(Zod 스키마, `parseRoadmapEditFile`)·`roadmap-edit-json`(공개 JSON Schema), `@dsl/validate`의 `edges`(5.1 엣지 규칙, 편집기 `rules.ts`에서 옮김)·`roadmap-edit`(탭 저장 변환, 정본, 새 id, 그릴 자리)·`roadmap-edit-check`(검사, 다시 얹기, 파일). `@dsl/roadmap-ui`의 판단·최종 산출물 노드는 `mine`이면 "내 판단"·"내 산출물"로 보입니다. 첫 화면 묶음이 Zod 쪽 코드를 싣지 않도록 사이트는 하위 경로(`@dsl/validate/edges` 등)로 읽습니다.
+- **5-4 시험**: `pnpm test`(작업자 편집 표본), `e2e/roadmap-worker.spec.ts`(24.9의 1·2·4·5·7·8, axe), `e2e/first-load.spec.ts`와 `scripts/compare-first-load.ts`(첫 화면 스크립트 크기·그려지기까지의 시간을 기준 빌드와 견줌), `scripts/check-site-safety.ts`(빌드 결과에 토큰·저장소 쓰기·밖으로 보내기 코드가 없음, CI "콘텐츠 검사와 빌드"에도 있음). 동등 시험은 화면 그림·조작 결과·첫 화면 속도만 기준 빌드와 견주고, 작업자 모드 시험은 바꾼 빌드에서만 돕니다.
+- **axe**: 작업자 모드가 더한 화면(창, 상태 띠, 메뉴, 내 노드)은 위반 0입니다. 사이트 로드맵 화면에 원래 있던 위반(단계 제목·작성 중 칩 등의 글자 대비, `main` 랜드마크 겹침)은 고치면 동등 시험의 화면 그림이 바뀌므로 5-4에서 고치지 않았습니다(PR 본문 L5-1, 따로 고칠 일).
 
 ## 다음 할 일
 
@@ -389,8 +401,10 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - [ ] 작성 중 페이지를 검색에서 뺄지, 정책 원문 두 문서에 다르게 구현한 점을 반영할지 정하기
 - [ ] 로드맵 Canvas 배치를 서비스가 JSON으로 바꿔 출력할지 정하기 (명세 1.1 남은 질문)
 - [ ] 2단계 검토: Supabase 진행 동기화, giscus 댓글, JupyterLite 브라우저 실행
-- [ ] **사용자:** 공용 부품 5-1(`stage5/dsl-packages`)과 5-2(`stage5/react-flow-13`) Pull Request를 차례로 합치기. 합친 뒤 편집기 웹앱이 그 커밋으로 부품을 받음
-- [ ] 5-4 작업자 모드: `lib/roadmap-session.ts`를 공용 편집기의 작업자 저장 어댑터로 바꾸고 schema 1 → 2 변환(관리자용 서비스 프로젝트 정책안 24.4, 24.9). 편집기에만 있는 로드맵 규칙(N-4, N-10~13, E-2~5, E-8·9, G-3~5)을 `@dsl/validate`로 옮기는 일이 먼저
+- [ ] **사용자:** 공용 부품 Pull Request #2(5-1) → #3(5-2) → #4(MIT) → #5(5-4 작업자 모드)를 차례로 합치기. 합친 뒤 편집기 웹앱이 그 커밋으로 부품을 받음
+- [x] 5-4 작업자 모드(2026-12-20, 브랜치 `stage5/worker-mode`): 작업자 저장 어댑터와 schema 1 → 2 변환, 내 판단·산출물, 5.1 연결선, 파일 내보내기·가져오기와 다시 얹기, 같은 키, axe, 늦게 불러오기, 사이트 안전 검사
+- [ ] 로드맵 화면에 원래 있던 axe 위반(글자 대비, `main` 랜드마크) 고치기. 동등 시험의 화면 그림이 바뀌므로 따로 Pull Request로 하고 기준 그림을 그때 새로 받음(5-4 PR의 L5-1)
+- [ ] 편집기에만 있는 나머지 로드맵 규칙(N-4, N-10~13, E-8·9, G-3~5)을 `@dsl/validate`로 옮기기(E-2~E-5는 5-4에서 `edges`·`roadmap-edit-check`로 옮김)
 - [ ] 관리자용 서비스 프로젝트의 나머지 요청(데이터베이스 편집기 정책 14.1의 11개, 로드맵 정책안 23.1의 1~3·5~7·9, 24.10의 11·12). 라이선스, 검사 함수 분리, 편집 원본 묶음이 먼저
 
 ## 다음 세션 시작용 프롬프트

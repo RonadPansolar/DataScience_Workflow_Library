@@ -23,6 +23,8 @@
   },
   "files": [
     "./schema/src/index.ts",
+    "./schema/src/roadmap-edit.ts",
+    "./schema/src/roadmap-edit-json.ts",
     "./validate/src/index.ts",
     "./roadmap-ui/src/index.ts"
   ]

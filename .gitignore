@@ -3,8 +3,9 @@
 
 # generated content
 .source
-# 빌드 스크립트(scripts/build-index.ts)가 만드는 색인
+# 빌드 스크립트(scripts/build-index.ts)가 만드는 색인과 공개 스키마
 /.generated/
+/public/schemas/
 # Obsidian Canvas 편집용 사본 (pnpm canvas:export). 기준 데이터는 crisp-dm.json
 /content/roadmap/*.canvas
 

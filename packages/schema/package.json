@@ -7,7 +7,11 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./phases": "./src/phases.ts",
+    "./roadmap-edit-format": "./src/roadmap-edit-format.ts",
+    "./roadmap-edit": "./src/roadmap-edit.ts",
+    "./roadmap-edit-json": "./src/roadmap-edit-json.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"
