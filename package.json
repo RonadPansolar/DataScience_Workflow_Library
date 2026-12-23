@@ -21,7 +21,7 @@
     "@dsl/schema": "workspace:*",
     "@dsl/validate": "workspace:*",
     "@fumadocs/language": "^0.2.22",
-    "@xyflow/react": "12.12.1",
+    "@xyflow/react": "13.1.0",
     "cn": "^0.5.2",
     "fumadocs-core": "16.20.1",
     "fumadocs-mdx": "16.0.1",

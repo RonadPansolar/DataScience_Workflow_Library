@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTheme } from 'next-themes';
 import {
   Background,
   BackgroundVariant,
@@ -13,10 +12,12 @@ import {
   ReactFlowProvider,
   useNodesState,
   useReactFlow,
+  useReactFlowStoreApi,
   type BuiltInEdge,
   type EdgeMouseHandler,
   type NodeMouseHandler,
   type OnNodeDrag,
+  type FitBoundsOptions,
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
@@ -59,6 +60,15 @@ function useMediaQuery(query: string) {
     () => window.matchMedia(query).matches,
     () => false,
   );
+}
+
+/**
+ * React Flow 12의 비율 padding(0.04 = 4%)을 13의 픽셀 padding으로 바꿉니다. 13은 단위 없는 숫자를 픽셀로 읽기 때문입니다.
+ * 12와 같은 계산(각 면 floor((화면 − 화면 ÷ (1 + 비율)) ÷ 2))이라 화면 맞춤이 그대로입니다.
+ */
+function ratioPadding(ratio: number, size: { width: number; height: number }): NonNullable<FitBoundsOptions['padding']> {
+  const px = (v: number) => `${Math.floor((v - v / (1 + ratio)) * 0.5)}px` as const;
+  return { top: px(size.height), bottom: px(size.height), left: px(size.width), right: px(size.width) };
 }
 
 function toFlowNodes(
@@ -171,7 +181,6 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const params = useSearchParams();
   const editMode = params.get('edit') === '1';
   const focusParam = params.get('focus');
-  const { resolvedTheme } = useTheme();
   const isMobile = useMediaQuery('(max-width: 767px)');
   const progress = useProgress();
   const { completed, clearProgress, importState, exportJson } = progress;
@@ -185,6 +194,8 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const session = useRoadmapSession(view.version);
   const { edit, apply, undo, redo, reset, canUndo, canRedo, isModified } = session;
   const { fitView, fitBounds, setViewport, getNodes, getNodesBounds } = useReactFlow<RoadmapFlowNode, BuiltInEdge>();
+  const { viewportStore } = useReactFlowStoreApi();
+  const padding = useCallback((ratio: number) => ratioPadding(ratio, viewportStore.getState()), [viewportStore]);
 
   // 되돌아가기(feedback) 선은 단계 상자 위로 지나가므로, 화면 맞춤 범위에 그 높이를 더합니다.
   const feedbackLane = useMemo(
@@ -194,9 +205,9 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const fitAll = useCallback(
     (duration = 0) => {
       const b = getNodesBounds(getNodes());
-      void fitBounds({ x: b.x, y: b.y - feedbackLane, width: b.width, height: b.height + feedbackLane }, { padding: 0.04, duration });
+      void fitBounds({ x: b.x, y: b.y - feedbackLane, width: b.width, height: b.height + feedbackLane }, { padding: padding(0.04), duration });
     },
-    [fitBounds, getNodes, getNodesBounds, feedbackLane],
+    [fitBounds, getNodes, getNodesBounds, feedbackLane, padding],
   );
 
   const [mode, setMode] = useState<'map' | 'list'>('map');
@@ -317,13 +328,13 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
       const n = nodeById.get(id);
       if (!n) return;
       if (mode === 'map') {
-        fitView({ nodes: [{ id }], padding: 1.2, maxZoom: 1.15, duration: 450 });
+        fitView({ nodes: [{ id }], padding: padding(1.2), maxZoom: 1.15, duration: 450 });
       }
       setHighlighted(id);
       if (open) setSelected(id);
       window.setTimeout(() => setHighlighted((h) => (h === id ? null : h)), 2500);
     },
-    [fitView, mode, nodeById],
+    [fitView, mode, nodeById, padding],
   );
 
   const onInit = useCallback(
@@ -332,7 +343,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
       initialized.current = true;
       if (first && focusParam && nodeById.has(focusParam)) {
         window.requestAnimationFrame(() => {
-          instance.fitView({ nodes: [{ id: focusParam }], padding: 1.2, maxZoom: 1.15 });
+          instance.fitView({ nodes: [{ id: focusParam }], padding: padding(1.2), maxZoom: 1.15 });
           setSelected(focusParam);
           setHighlighted(focusParam);
           window.setTimeout(() => setHighlighted(null), 2500);
@@ -344,10 +355,10 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
       else if (window.matchMedia('(max-width: 767px)').matches) {
         // 좁은 화면: 전체를 한 번에 맞추면 글자가 너무 작아지므로 첫 단계부터 읽을 수 있는 크기로 보여 줍니다.
         const firstPhase = view.nodes.find((n) => n.type === 'phase');
-        if (firstPhase) void instance.fitView({ nodes: [{ id: firstPhase.id }], padding: 0.06, maxZoom: 1.2 });
+        if (firstPhase) void instance.fitView({ nodes: [{ id: firstPhase.id }], padding: padding(0.06), maxZoom: 1.2 });
       } else fitAll();
     },
-    [focusParam, nodeById, fitAll, view.nodes],
+    [focusParam, nodeById, fitAll, view.nodes, padding],
   );
 
   const onNodeClick: NodeMouseHandler<RoadmapFlowNode> = useCallback(
@@ -692,7 +703,8 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
               minZoom={0.2}
               maxZoom={1.75}
               zoomOnDoubleClick={false}
-              colorMode={resolvedTheme === 'dark' ? 'dark' : 'light'}
+            // React Flow 13부터 기본값이 true. 고른 엣지가 위로 올라오지 않던 12와 같게 둡니다.
+            elevateEdgesOnSelect={false}
               proOptions={{ hideAttribution: false }}
             >
               <Background variant={BackgroundVariant.Dots} gap={view.grid} size={1} />

@@ -126,7 +126,7 @@ out/ 정적 사이트 ──▶ GitHub Pages https://ronadpansolar.github.io/Dat
 | --- | --- | --- |
 | 프레임워크 | Next.js App Router, 정적 내보내기(`output: 'export'`, `trailingSlash`, `images.unoptimized`, `basePath`는 환경 변수 `BASE_PATH`) | Next.js 16.5, React 19.3 |
 | 문서 사이트 | Fumadocs (fumadocs-core, fumadocs-ui = @fumadocs/base-ui, fumadocs-mdx) | 16.20.1 / 16.0.1 |
-| 로드맵 | @xyflow/react (React Flow) | 12.12.1 |
+| 로드맵 | @xyflow/react (React Flow) | 13.1.0 (2026-12-20, 구축 5-2) |
 | 스키마 검증 | Zod | 4 |
 | 화면 | Tailwind CSS, Pretendard(로컬 파일), next-themes, lucide | Tailwind 4 |
 | 수식·흐름도·검색 | KaTeX, Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | mermaid 12.4.1 |
@@ -368,6 +368,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 - **5-1**(브랜치 `stage5/dsl-packages`): `packages/`에 pnpm 작업 공간. `lib/roadmap-schema.ts`와 단계 정보는 `@dsl/schema`, `scripts/build-index.ts`의 로드맵 검사·배치는 `@dsl/validate`의 `buildRoadmapView`, `components/roadmap/nodes.tsx`는 `@dsl/roadmap-ui`로 옮김. 검사 순서와 문장은 그대로이고 결과에 정책안 12.6의 규칙 번호를 붙임. 옛 import 경로는 다시 내보내기로 남김. 완료 체크는 `RoadmapUiProvider`로 넘김.
 - **동등 시험**: `pnpm test`(f1d89ff에서 받은 18가지 표본의 검사 문장과 화면 데이터), `.github/workflows/equivalence.yml`(Pull Request의 기준 커밋과 바꾼 커밋을 빌드해 `.generated/`, 화면 그림, 임시 편집 조작 결과를 견줌). 이 시험은 5-2와 5-4의 기준 시험으로도 씁니다.
+- **5-2**(브랜치 `stage5/react-flow-13`, 5-1 위): `@xyflow/react` 13.1.0. `colorMode` 대신 next-themes의 `dark` 클래스를 React Flow가 읽고, CSS 층 순서(`@layer theme, base, xyflow, components, utilities`)를 `app/global.css`에 선언. 13은 `fitView`·`fitBounds`의 단위 없는 padding을 픽셀로 읽으므로 12의 비율 계산을 그대로 옮긴 `ratioPadding`을 씀. `elevateEdgesOnSelect`는 12처럼 false. 어두운 화면의 연결선·라벨 색은 12에서 `.react-flow.dark`가 이기던 값을 `.dark .roadmap-flow`에 그대로 둠(사이트 색으로 바꾸려면 그 묶음을 지움).
 - **편집기의 고정**: 편집기 웹앱은 이 저장소의 특정 커밋의 `packages/`를 사본으로 받아 씁니다. 부품을 바꾸면 편집기 쪽도 새 커밋으로 올려야 합니다.
 - **라이선스**: 편집기 웹앱(MIT)이 부품 사본을 함께 배포하므로 이 저장소의 라이선스를 정해야 합니다(관리자용 서비스 프로젝트의 요청, 아직 LICENSE 없음).
 
