@@ -1,0 +1,141 @@
+# 공용 부품 동등 시험 (로드맵 편집기 정책안 24.8의 5-1·5-2 넘어가는 기준)
+#
+# 공용 부품(packages/)이나 로드맵 화면을 바꾸는 Pull Request에서, 기준 커밋(Pull Request의 base)과
+# 바꾼 커밋을 각각 빌드해 아래가 같은지 봅니다.
+#   1. 검사 문장·화면 데이터: packages/validate의 단위 시험(f1d89ff에서 받은 기대 결과)
+#   2. .generated/ 전체(roadmap-view.json은 바이트까지)
+#   3. 로드맵 화면 그림(밝게·어둡게, 지도·목록·미리보기, 첫 화면)이 픽셀까지 같음
+#   4. 임시 편집·완료 체크 조작의 결과(sessionStorage·localStorage)가 같음
+# 실패하면 산출물 equivalence-report에 두 빌드의 그림과 차이, 조작 결과가 남습니다.
+# 쌓은 Pull Request(5-2가 5-1 위)에서도 돌도록 base 브랜치를 가리지 않습니다.
+name: 공용 부품 동등 시험
+
+on:
+  pull_request:
+    paths:
+      - 'packages/**'
+      - 'components/roadmap/**'
+      - 'components/home/**'
+      - 'lib/roadmap-*.ts'
+      - 'lib/kb-schema.ts'
+      - 'lib/progress.ts'
+      - 'scripts/build-index.ts'
+      - 'app/**'
+      - 'e2e/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'next.config.mjs'
+      - '.github/workflows/equivalence.yml'
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 견줄 기준 커밋이나 브랜치
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: equivalence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24.24.0
+  PNPM_VERSION: 10
+
+jobs:
+  equivalence:
+    name: 공용 부품 동등 시험
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # 수동 실행에서 고른 기준. Pull Request에서는 비워 두고 아래 "기준 커밋 빌드"가 정합니다.
+      BASE_INPUT: ${{ inputs.base }}
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: pnpm 준비
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Node.js ${{ env.NODE_VERSION }} 준비
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 부품 설치
+        run: |
+          pnpm install --frozen-lockfile
+          echo "WORK=$RUNNER_TEMP/equivalence" >> "$GITHUB_ENV"
+
+      - name: 검사 문장·화면 데이터 동등 (pnpm test)
+        run: pnpm test
+
+      - name: 바꾼 커밋 빌드
+        run: |
+          mkdir -p "$WORK"
+          pnpm index
+          pnpm exec next build
+          mv out "$WORK/site-head"
+          cp -r .generated "$WORK/generated-head"
+        env:
+          BASE_PATH: ''
+
+      - name: 기준 커밋 빌드
+        run: |
+          # Pull Request에서는 합친 결과(refs/pull/N/merge)의 첫 부모, 곧 지금 base 브랜치의 끝과 견줍니다.
+          # pull_request.base.sha는 Pull Request를 만든 때의 값이라, 그사이 main에 들어온 콘텐츠가 차이로 잡힙니다.
+          BASE_REF="${BASE_INPUT:-$(git rev-parse HEAD^1)}"
+          echo "기준 커밋: $BASE_REF"
+          git worktree add "$WORK/base" "$BASE_REF"
+          cd "$WORK/base"
+          pnpm install --frozen-lockfile
+          pnpm index
+          pnpm exec next build
+          mv out "$WORK/site-base"
+          cp -r .generated "$WORK/generated-base"
+        env:
+          BASE_PATH: ''
+
+      - name: .generated 동등
+        run: pnpm exec tsx scripts/compare-generated.ts "$WORK/generated-base" "$WORK/generated-head"
+
+      - name: Playwright 브라우저 준비
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: 기준 빌드의 화면 찍기와 조작
+        run: pnpm e2e --update-snapshots
+        env:
+          SITE_DIR: ${{ env.WORK }}/site-base
+          E2E_SNAPSHOT_DIR: ${{ env.WORK }}/screens
+          E2E_OBSERVE_DIR: ${{ env.WORK }}/observe-base
+
+      - name: 바꾼 빌드의 화면 견주기와 조작
+        run: pnpm e2e
+        env:
+          SITE_DIR: ${{ env.WORK }}/site-head
+          E2E_SNAPSHOT_DIR: ${{ env.WORK }}/screens
+          E2E_OBSERVE_DIR: ${{ env.WORK }}/observe-head
+
+      - name: 조작 결과 동등
+        run: diff -u "$WORK/observe-base/roadmap-session.json" "$WORK/observe-head/roadmap-session.json"
+
+      - name: 결과 남기기
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: equivalence-report
+          path: |
+            test-results/
+            ${{ env.WORK }}/screens/
+            ${{ env.WORK }}/observe-base/
+            ${{ env.WORK }}/observe-head/
+          if-no-files-found: ignore
+          retention-days: 14

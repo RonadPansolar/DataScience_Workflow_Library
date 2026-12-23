@@ -1,22 +1,31 @@
 'use client';
+/**
+ * 로드맵 노드 부품 (라이브러리 components/roadmap/nodes.tsx에서 옮김, 구축 5-1)
+ *
+ * 사이트의 로드맵 화면과 편집기 웹앱의 로드맵 편집기가 같은 노드를 그립니다(로드맵 편집기 정책안 24.2 @dsl/roadmap-ui).
+ * 완료 체크처럼 사이트에만 있는 기능은 RoadmapUiProvider로 받습니다. 받지 않으면 완료 체크를 그리지 않습니다.
+ */
 import { memo, type ReactNode } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Check, Diamond, FileText, GripHorizontal } from 'lucide-react';
-import { cn } from '@/lib/cn';
-import { useProgress } from '@/lib/progress';
-import { LEVEL_LABEL, PHASES } from '@/lib/kb-schema';
-import type {
-  ViewDecisionNode,
-  ViewDeliverableNode,
-  ViewPhaseNode,
-  ViewTaskNode,
-} from '@/lib/roadmap-schema';
+import { cn } from 'cn';
+import {
+  LEVEL_LABEL,
+  PHASES,
+  type ViewDecisionNode,
+  type ViewDeliverableNode,
+  type ViewPhaseNode,
+  type ViewTaskNode,
+} from '@dsl/schema';
+import { useCompletion } from './context.tsx';
 
 export type PhaseFlowNode = Node<{ node: ViewPhaseNode }, 'phase'>;
 export type TaskFlowNode = Node<{ node: ViewTaskNode; highlighted?: boolean }, 'task'>;
 export type DecisionFlowNode = Node<{ node: ViewDecisionNode; highlighted?: boolean }, 'decision'>;
 export type DeliverableFlowNode = Node<{ node: ViewDeliverableNode; highlighted?: boolean }, 'deliverable'>;
 export type RoadmapFlowNode = PhaseFlowNode | TaskFlowNode | DecisionFlowNode | DeliverableFlowNode;
+
+const NONE: readonly string[] = [];
 
 const SIDES = [
   ['top', Position.Top],
@@ -42,7 +51,9 @@ function SideHandles({ skip = [] as string[] }) {
 }
 
 function CheckButton({ id, title }: { id: string; title: string }) {
-  const { isDone, toggle } = useProgress();
+  const completion = useCompletion();
+  if (!completion) return null;
+  const { isDone, toggle } = completion;
   const done = isDone(id);
   return (
     <button
@@ -65,7 +76,7 @@ function CheckButton({ id, title }: { id: string; title: string }) {
 
 export const PhaseNode = memo(function PhaseNode({ data }: NodeProps<PhaseFlowNode>) {
   const n = data.node;
-  const { completed } = useProgress();
+  const completed = useCompletion()?.completed ?? NONE;
   const done = n.taskIds.filter((id) => completed.includes(id)).length;
   const total = n.taskIds.length;
   const index = PHASES.indexOf(n.phase) + 1;
@@ -121,8 +132,7 @@ export const PhaseNode = memo(function PhaseNode({ data }: NodeProps<PhaseFlowNo
 
 export const TaskNode = memo(function TaskNode({ data }: NodeProps<TaskFlowNode>) {
   const n = data.node;
-  const { isDone } = useProgress();
-  const done = isDone(n.id);
+  const done = useCompletion()?.isDone(n.id) ?? false;
   const extra = n.outputs.length - 1;
   return (
     <div

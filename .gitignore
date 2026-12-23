@@ -39,3 +39,8 @@ next-env.d.ts
 .trash/
 workspace.json
 workspace-mobile.json
+
+# 로드맵 화면·조작 동등 시험(e2e/)
+/test-results/
+/playwright-report/
+/e2e/__screens__/

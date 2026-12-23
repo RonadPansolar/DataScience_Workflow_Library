@@ -1,0 +1,1366 @@
+{
+  "id": "crisp-dm",
+  "title": "CRISP-DM 데이터 분석 로드맵",
+  "version": 1,
+  "grid": 20,
+  "nodes": [
+    {
+      "type": "phase",
+      "id": "phase-bu",
+      "x": 0,
+      "y": 0,
+      "width": 260,
+      "height": 640,
+      "phase": "bu",
+      "title": "비즈니스 이해",
+      "en": "Business Understanding",
+      "color": "sky",
+      "description": "무엇을 왜 분석하는지 정하고, 성공 기준과 계획을 세우는 단계입니다",
+      "url": "/kb/steps/business-understanding",
+      "taskIds": [
+        "bu-determine-business-objectives",
+        "bu-assess-situation",
+        "bu-determine-data-mining-goals",
+        "bu-produce-project-plan"
+      ],
+      "feedbackInHandles": 3
+    },
+    {
+      "type": "phase",
+      "id": "phase-du",
+      "x": 320,
+      "y": 0,
+      "width": 260,
+      "height": 640,
+      "phase": "du",
+      "title": "데이터 이해",
+      "en": "Data Understanding",
+      "color": "teal",
+      "description": "데이터를 모으고 구조·분포·품질을 확인해 분석에 쓸 수 있는지 판단하는 단계입니다",
+      "url": "/kb/steps/data-understanding",
+      "taskIds": [
+        "du-collect-initial-data",
+        "du-describe-data",
+        "du-explore-data",
+        "du-verify-data-quality"
+      ],
+      "feedbackInHandles": 1
+    },
+    {
+      "type": "phase",
+      "id": "phase-dp",
+      "x": 640,
+      "y": 0,
+      "width": 260,
+      "height": 640,
+      "phase": "dp",
+      "title": "데이터 준비",
+      "en": "Data Preparation",
+      "color": "amber",
+      "description": "분석에 쓸 데이터를 고르고 정제·변환·통합해 최종 데이터셋을 만드는 단계입니다",
+      "url": "/kb/steps/data-preparation",
+      "taskIds": [
+        "dp-select-data",
+        "dp-clean-data",
+        "dp-construct-data",
+        "dp-integrate-data",
+        "dp-format-data"
+      ],
+      "feedbackInHandles": 1
+    },
+    {
+      "type": "phase",
+      "id": "phase-mo",
+      "x": 960,
+      "y": 0,
+      "width": 260,
+      "height": 640,
+      "phase": "mo",
+      "title": "모델링",
+      "en": "Modeling",
+      "color": "violet",
+      "description": "기법을 고르고 검증 방법을 먼저 정한 뒤 모델을 만들어 비교하는 단계입니다",
+      "url": "/kb/steps/modeling",
+      "taskIds": [
+        "mo-select-modeling-techniques",
+        "mo-generate-test-design",
+        "mo-build-model",
+        "mo-assess-model"
+      ],
+      "feedbackInHandles": 1
+    },
+    {
+      "type": "phase",
+      "id": "phase-ev",
+      "x": 1280,
+      "y": 0,
+      "width": 260,
+      "height": 640,
+      "phase": "ev",
+      "title": "평가",
+      "en": "Evaluation",
+      "color": "rose",
+      "description": "모델이 비즈니스 목표를 실제로 달성하는지 판단하고 다음 행동을 정하는 단계입니다",
+      "url": "/kb/steps/evaluation",
+      "taskIds": [
+        "ev-evaluate-results",
+        "ev-review-process",
+        "ev-determine-next-steps"
+      ],
+      "feedbackInHandles": 1
+    },
+    {
+      "type": "phase",
+      "id": "phase-de",
+      "x": 1600,
+      "y": 0,
+      "width": 260,
+      "height": 640,
+      "phase": "de",
+      "title": "배포",
+      "en": "Deployment",
+      "color": "emerald",
+      "description": "결과를 현업에 적용하고 운영·보고·회고 계획을 세우는 단계입니다",
+      "url": "/kb/steps/deployment",
+      "taskIds": [
+        "de-plan-deployment",
+        "de-plan-monitoring-maintenance",
+        "de-produce-final-report",
+        "de-review-project"
+      ],
+      "feedbackInHandles": 1
+    },
+    {
+      "type": "task",
+      "id": "bu-determine-business-objectives",
+      "x": 20,
+      "y": 60,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-bu",
+      "phase": "bu",
+      "color": "sky",
+      "order": 1,
+      "title": "비즈니스 목표 정하기",
+      "description": "분석으로 풀려는 현업 문제와 성공의 기준을 현업의 말로 정합니다",
+      "url": "/kb/steps/business-understanding/bu-determine-business-objectives",
+      "crispTask": "Determine Business Objectives",
+      "outputs": [
+        "배경",
+        "비즈니스 목표",
+        "비즈니스 성공 기준"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [
+        {
+          "id": "crisp-dm-overview",
+          "title": "CRISP-DM 개요",
+          "url": "/kb/theory/business/crisp-dm-overview"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Determine Business Objectives",
+        "문제 정의",
+        "목표 설정"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "bu-assess-situation",
+      "x": 20,
+      "y": 180,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-bu",
+      "phase": "bu",
+      "color": "sky",
+      "order": 2,
+      "title": "상황 평가하기",
+      "description": "쓸 수 있는 데이터·사람·도구와 제약, 위험, 비용과 효과를 점검합니다",
+      "url": "/kb/steps/business-understanding/bu-assess-situation",
+      "crispTask": "Assess Situation",
+      "outputs": [
+        "자원 목록",
+        "요구 사항·가정·제약",
+        "위험과 대응책",
+        "용어 정리",
+        "비용과 효과"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Assess Situation",
+        "현황 파악",
+        "자원 점검"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "bu-determine-data-mining-goals",
+      "x": 20,
+      "y": 300,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-bu",
+      "phase": "bu",
+      "color": "sky",
+      "order": 3,
+      "title": "분석 목표 정하기",
+      "description": "비즈니스 목표를 데이터로 풀 수 있는 문제와 측정 가능한 기준으로 바꿉니다",
+      "url": "/kb/steps/business-understanding/bu-determine-data-mining-goals",
+      "crispTask": "Determine Data Mining Goals",
+      "outputs": [
+        "분석 목표",
+        "분석 성공 기준"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [
+        {
+          "id": "crisp-dm-overview",
+          "title": "CRISP-DM 개요",
+          "url": "/kb/theory/business/crisp-dm-overview"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Determine Data Mining Goals",
+        "분석 문제 정의",
+        "문제 유형 정하기"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "bu-produce-project-plan",
+      "x": 20,
+      "y": 420,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-bu",
+      "phase": "bu",
+      "color": "sky",
+      "order": 4,
+      "title": "프로젝트 계획 세우기",
+      "description": "단계별 일정, 필요한 자원, 쓸 도구와 기법을 계획서로 정리합니다",
+      "url": "/kb/steps/business-understanding/bu-produce-project-plan",
+      "crispTask": "Produce Project Plan",
+      "outputs": [
+        "프로젝트 계획",
+        "도구·기법 초기 평가"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [
+        {
+          "id": "crisp-dm-overview",
+          "title": "CRISP-DM 개요",
+          "url": "/kb/theory/business/crisp-dm-overview"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Produce Project Plan",
+        "프로젝트 계획서",
+        "일정 계획"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "du-collect-initial-data",
+      "x": 20,
+      "y": 60,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-du",
+      "phase": "du",
+      "color": "teal",
+      "order": 1,
+      "title": "초기 데이터 수집하기",
+      "description": "분석에 필요한 데이터를 확보해 불러오고, 어디서 어떻게 얻었는지 기록합니다",
+      "url": "/kb/steps/data-understanding/du-collect-initial-data",
+      "crispTask": "Collect Initial Data",
+      "outputs": [
+        "초기 데이터 수집 보고서"
+      ],
+      "level": "beginner",
+      "status": "published",
+      "optional": false,
+      "theories": [
+        {
+          "id": "tidy-data",
+          "title": "타이디 데이터",
+          "url": "/kb/theory/preprocessing/tidy-data"
+        }
+      ],
+      "code": [
+        {
+          "id": "pandas-read-csv",
+          "title": "CSV 파일 불러오기",
+          "url": "/kb/code/pandas/pandas-read-csv"
+        }
+      ],
+      "errorsTotal": 1,
+      "errorsOpen": 0,
+      "aliases": [
+        "Collect Initial Data",
+        "데이터 수집",
+        "데이터 불러오기"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "du-describe-data",
+      "x": 20,
+      "y": 180,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-du",
+      "phase": "du",
+      "color": "teal",
+      "order": 2,
+      "title": "데이터 기술하기",
+      "description": "행·열 수, 자료형, 열의 의미를 확인해 데이터의 겉모습을 문서(열 사전)로 남깁니다",
+      "url": "/kb/steps/data-understanding/du-describe-data",
+      "crispTask": "Describe Data",
+      "outputs": [
+        "데이터 기술 보고서"
+      ],
+      "level": "beginner",
+      "status": "published",
+      "optional": false,
+      "theories": [
+        {
+          "id": "data-types",
+          "title": "자료형과 측정 척도",
+          "url": "/kb/theory/statistics/data-types"
+        },
+        {
+          "id": "tidy-data",
+          "title": "타이디 데이터",
+          "url": "/kb/theory/preprocessing/tidy-data"
+        }
+      ],
+      "code": [
+        {
+          "id": "pandas-data-overview",
+          "title": "데이터 구조 한눈에 보기",
+          "url": "/kb/code/pandas/pandas-data-overview"
+        }
+      ],
+      "errorsTotal": 1,
+      "errorsOpen": 0,
+      "aliases": [
+        "Describe Data",
+        "데이터 설명",
+        "데이터 사전",
+        "열 사전"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "du-explore-data",
+      "x": 20,
+      "y": 300,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-du",
+      "phase": "du",
+      "color": "teal",
+      "order": 3,
+      "title": "데이터 탐색하기",
+      "description": "요약 통계와 그래프로 분포와 관계를 살피고, 분석에서 확인할 가설을 세웁니다",
+      "url": "/kb/steps/data-understanding/du-explore-data",
+      "crispTask": "Explore Data",
+      "outputs": [
+        "데이터 탐색 보고서"
+      ],
+      "level": "beginner",
+      "status": "published",
+      "optional": false,
+      "theories": [
+        {
+          "id": "exploratory-data-analysis",
+          "title": "탐색적 데이터 분석(EDA)",
+          "url": "/kb/theory/visualization/exploratory-data-analysis"
+        },
+        {
+          "id": "descriptive-statistics",
+          "title": "기술 통계",
+          "url": "/kb/theory/statistics/descriptive-statistics"
+        }
+      ],
+      "code": [
+        {
+          "id": "pandas-describe",
+          "title": "기술 통계 요약표 만들기",
+          "url": "/kb/code/pandas/pandas-describe"
+        },
+        {
+          "id": "matplotlib-distribution-plots",
+          "title": "분포 그래프 그리기",
+          "url": "/kb/code/matplotlib/matplotlib-distribution-plots"
+        }
+      ],
+      "errorsTotal": 2,
+      "errorsOpen": 0,
+      "aliases": [
+        "Explore Data",
+        "EDA 하기",
+        "데이터 탐색"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "du-verify-data-quality",
+      "x": 20,
+      "y": 420,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-du",
+      "phase": "du",
+      "color": "teal",
+      "order": 4,
+      "title": "데이터 품질 검증하기",
+      "description": "결측·중복·이상치·규칙 위반을 세어 데이터가 분석에 쓸 만한지 판단합니다",
+      "url": "/kb/steps/data-understanding/du-verify-data-quality",
+      "crispTask": "Verify Data Quality",
+      "outputs": [
+        "데이터 품질 보고서"
+      ],
+      "level": "beginner",
+      "status": "published",
+      "optional": false,
+      "theories": [
+        {
+          "id": "data-quality-dimensions",
+          "title": "데이터 품질의 6가지 차원",
+          "url": "/kb/theory/preprocessing/data-quality-dimensions"
+        },
+        {
+          "id": "missing-values",
+          "title": "결측치 처리",
+          "url": "/kb/theory/preprocessing/missing-values"
+        },
+        {
+          "id": "duplicate-records",
+          "title": "중복 레코드",
+          "url": "/kb/theory/preprocessing/duplicate-records"
+        },
+        {
+          "id": "outlier-detection",
+          "title": "이상치 탐지",
+          "url": "/kb/theory/preprocessing/outlier-detection"
+        }
+      ],
+      "code": [
+        {
+          "id": "pandas-missing-summary",
+          "title": "결측치 요약표 만들기",
+          "url": "/kb/code/pandas/pandas-missing-summary"
+        },
+        {
+          "id": "pandas-duplicated",
+          "title": "중복 행 찾기",
+          "url": "/kb/code/pandas/pandas-duplicated"
+        },
+        {
+          "id": "pandas-outlier-iqr",
+          "title": "IQR로 이상치 찾기",
+          "url": "/kb/code/pandas/pandas-outlier-iqr"
+        }
+      ],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Verify Data Quality",
+        "품질 점검",
+        "데이터 검증",
+        "품질 보고서"
+      ]
+    },
+    {
+      "type": "decision",
+      "id": "dec-data-ok",
+      "x": 20,
+      "y": 540,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-du",
+      "phase": "du",
+      "color": "teal",
+      "title": "데이터가 분석에 충분한가?",
+      "description": "데이터 품질 보고서를 보고 판단합니다. 목표에 필요한 변수가 있고 결측·오류가 고칠 수 있는 수준이면 데이터 준비로 넘어갑니다. 아니면 데이터를 더 모으고, 목표 자체를 바꿔야 하면 비즈니스 이해로 돌아갑니다."
+    },
+    {
+      "type": "task",
+      "id": "dp-select-data",
+      "x": 20,
+      "y": 60,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-dp",
+      "phase": "dp",
+      "color": "amber",
+      "order": 1,
+      "title": "데이터 선택하기",
+      "description": "분석에 쓸 행과 열을 고르고, 넣거나 뺀 이유를 기록합니다",
+      "url": "/kb/steps/data-preparation/dp-select-data",
+      "crispTask": "Select Data",
+      "outputs": [
+        "포함·제외 근거"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [
+        {
+          "id": "data-quality-dimensions",
+          "title": "데이터 품질의 6가지 차원",
+          "url": "/kb/theory/preprocessing/data-quality-dimensions"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Select Data",
+        "변수 선택",
+        "분석 범위 정하기"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "dp-clean-data",
+      "x": 20,
+      "y": 180,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-dp",
+      "phase": "dp",
+      "color": "amber",
+      "order": 2,
+      "title": "데이터 정제하기",
+      "description": "품질 보고서에서 찾은 결측·오류·중복을 처리해 믿을 수 있는 데이터로 만듭니다",
+      "url": "/kb/steps/data-preparation/dp-clean-data",
+      "crispTask": "Clean Data",
+      "outputs": [
+        "데이터 정제 보고서"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [
+        {
+          "id": "missing-values",
+          "title": "결측치 처리",
+          "url": "/kb/theory/preprocessing/missing-values"
+        },
+        {
+          "id": "duplicate-records",
+          "title": "중복 레코드",
+          "url": "/kb/theory/preprocessing/duplicate-records"
+        },
+        {
+          "id": "outlier-detection",
+          "title": "이상치 탐지",
+          "url": "/kb/theory/preprocessing/outlier-detection"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Clean Data",
+        "데이터 클리닝",
+        "데이터 정제"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "dp-construct-data",
+      "x": 20,
+      "y": 300,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-dp",
+      "phase": "dp",
+      "color": "amber",
+      "order": 3,
+      "title": "파생 변수 만들기",
+      "description": "기존 열을 조합해 분석에 필요한 새 변수나 레코드를 만듭니다",
+      "url": "/kb/steps/data-preparation/dp-construct-data",
+      "crispTask": "Construct Data",
+      "outputs": [
+        "파생 변수",
+        "생성한 레코드"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Construct Data",
+        "특성 공학",
+        "feature engineering",
+        "파생 변수"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "dp-integrate-data",
+      "x": 20,
+      "y": 420,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-dp",
+      "phase": "dp",
+      "color": "amber",
+      "order": 4,
+      "title": "데이터 통합하기",
+      "description": "여러 표나 출처의 데이터를 합치고 집계해 하나의 분석용 표로 만듭니다",
+      "url": "/kb/steps/data-preparation/dp-integrate-data",
+      "crispTask": "Integrate Data",
+      "outputs": [
+        "통합 데이터"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": true,
+      "theories": [
+        {
+          "id": "tidy-data",
+          "title": "타이디 데이터",
+          "url": "/kb/theory/preprocessing/tidy-data"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Integrate Data",
+        "merge",
+        "join",
+        "데이터 병합"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "dp-format-data",
+      "x": 20,
+      "y": 540,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-dp",
+      "phase": "dp",
+      "color": "amber",
+      "order": 5,
+      "title": "데이터 형식 맞추기",
+      "description": "모델링 도구가 요구하는 형식(순서·자료형·인코딩)으로 데이터를 맞춥니다",
+      "url": "/kb/steps/data-preparation/dp-format-data",
+      "crispTask": "Format Data",
+      "outputs": [
+        "형식을 맞춘 데이터",
+        "데이터셋 설명서"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": true,
+      "theories": [
+        {
+          "id": "data-types",
+          "title": "자료형과 측정 척도",
+          "url": "/kb/theory/statistics/data-types"
+        }
+      ],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Format Data",
+        "범주형 인코딩",
+        "데이터 형식 변환"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "mo-select-modeling-techniques",
+      "x": 20,
+      "y": 60,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-mo",
+      "phase": "mo",
+      "color": "violet",
+      "order": 1,
+      "title": "모델링 기법 고르기",
+      "description": "문제 유형과 데이터에 맞는 알고리즘을 고르고, 그 가정을 확인합니다",
+      "url": "/kb/steps/modeling/mo-select-modeling-techniques",
+      "crispTask": "Select Modeling Techniques",
+      "outputs": [
+        "모델링 기법",
+        "모델링 가정"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Select Modeling Techniques",
+        "알고리즘 선택",
+        "모델 선택"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "mo-generate-test-design",
+      "x": 20,
+      "y": 180,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-mo",
+      "phase": "mo",
+      "color": "violet",
+      "order": 2,
+      "title": "검증 방법 설계하기",
+      "description": "학습·검증·평가 데이터를 나누는 방법과 평가 지표를 모델을 만들기 전에 정합니다",
+      "url": "/kb/steps/modeling/mo-generate-test-design",
+      "crispTask": "Generate Test Design",
+      "outputs": [
+        "검증 설계"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Generate Test Design",
+        "데이터 분할",
+        "교차 검증",
+        "train test split"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "mo-build-model",
+      "x": 20,
+      "y": 300,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-mo",
+      "phase": "mo",
+      "color": "violet",
+      "order": 3,
+      "title": "모델 만들기",
+      "description": "선택한 기법으로 모델을 학습시키고 설정과 결과를 기록합니다",
+      "url": "/kb/steps/modeling/mo-build-model",
+      "crispTask": "Build Model",
+      "outputs": [
+        "파라미터 설정",
+        "모델",
+        "모델 설명"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Build Model",
+        "모델 학습",
+        "모델 훈련"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "mo-assess-model",
+      "x": 20,
+      "y": 420,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-mo",
+      "phase": "mo",
+      "color": "violet",
+      "order": 4,
+      "title": "모델 검토하기",
+      "description": "검증 설계에 따라 모델 성능을 비교하고 다음 시도를 정합니다",
+      "url": "/kb/steps/modeling/mo-assess-model",
+      "crispTask": "Assess Model",
+      "outputs": [
+        "모델 평가",
+        "수정한 파라미터 설정"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Assess Model",
+        "모델 비교",
+        "성능 평가"
+      ]
+    },
+    {
+      "type": "decision",
+      "id": "dec-model-ok",
+      "x": 20,
+      "y": 540,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-mo",
+      "phase": "mo",
+      "color": "violet",
+      "title": "모델이 성공 기준을 넘는가?",
+      "description": "분석 목표를 정할 때 세운 성공 기준(예: 재현율 0.7 이상)과 검토 결과를 비교합니다. 넘으면 평가로 넘어가고, 못 넘으면 파라미터나 기법을 바꿔 다시 만듭니다. 데이터가 원인이면 데이터 준비로 돌아갑니다."
+    },
+    {
+      "type": "task",
+      "id": "ev-evaluate-results",
+      "x": 20,
+      "y": 60,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-ev",
+      "phase": "ev",
+      "color": "rose",
+      "order": 1,
+      "title": "결과 평가하기",
+      "description": "모델 결과가 비즈니스 성공 기준을 만족하는지 현업의 언어로 판단합니다",
+      "url": "/kb/steps/evaluation/ev-evaluate-results",
+      "crispTask": "Evaluate Results",
+      "outputs": [
+        "비즈니스 기준 대비 평가",
+        "승인된 모델"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Evaluate Results",
+        "비즈니스 평가"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "ev-review-process",
+      "x": 20,
+      "y": 180,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-ev",
+      "phase": "ev",
+      "color": "rose",
+      "order": 2,
+      "title": "과정 검토하기",
+      "description": "빠뜨린 작업이나 품질 문제가 없었는지 프로젝트 과정을 되짚습니다",
+      "url": "/kb/steps/evaluation/ev-review-process",
+      "crispTask": "Review Process",
+      "outputs": [
+        "과정 검토서"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Review Process",
+        "과정 점검"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "ev-determine-next-steps",
+      "x": 20,
+      "y": 300,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-ev",
+      "phase": "ev",
+      "color": "rose",
+      "order": 3,
+      "title": "다음 단계 정하기",
+      "description": "배포할지, 한 번 더 반복할지, 새 프로젝트를 시작할지 결정합니다",
+      "url": "/kb/steps/evaluation/ev-determine-next-steps",
+      "crispTask": "Determine Next Steps",
+      "outputs": [
+        "가능한 조치 목록",
+        "결정 사항"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Determine Next Steps",
+        "배포 결정",
+        "의사 결정"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "de-plan-deployment",
+      "x": 20,
+      "y": 60,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-de",
+      "phase": "de",
+      "color": "emerald",
+      "order": 1,
+      "title": "배포 계획 세우기",
+      "description": "결과를 현업에 적용할 방법, 일정, 담당자를 정합니다",
+      "url": "/kb/steps/deployment/de-plan-deployment",
+      "crispTask": "Plan Deployment",
+      "outputs": [
+        "배포 계획"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Plan Deployment",
+        "배포 전략"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "de-plan-monitoring-maintenance",
+      "x": 20,
+      "y": 180,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-de",
+      "phase": "de",
+      "color": "emerald",
+      "order": 2,
+      "title": "모니터링·유지보수 계획 세우기",
+      "description": "운영 중 성능 저하를 알아챌 지표와 점검 주기, 다시 학습할 기준을 정합니다",
+      "url": "/kb/steps/deployment/de-plan-monitoring-maintenance",
+      "crispTask": "Plan Monitoring and Maintenance",
+      "outputs": [
+        "모니터링·유지보수 계획"
+      ],
+      "level": "intermediate",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Plan Monitoring and Maintenance",
+        "모델 모니터링",
+        "재학습 계획"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "de-produce-final-report",
+      "x": 20,
+      "y": 300,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-de",
+      "phase": "de",
+      "color": "emerald",
+      "order": 3,
+      "title": "최종 보고서 작성하기",
+      "description": "프로젝트의 목표·과정·결과·한계를 보고서와 발표 자료로 정리합니다",
+      "url": "/kb/steps/deployment/de-produce-final-report",
+      "crispTask": "Produce Final Report",
+      "outputs": [
+        "최종 보고서",
+        "최종 발표 자료"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Produce Final Report",
+        "결과 보고서",
+        "발표 자료"
+      ]
+    },
+    {
+      "type": "task",
+      "id": "de-review-project",
+      "x": 20,
+      "y": 420,
+      "width": 220,
+      "height": 80,
+      "parent": "phase-de",
+      "phase": "de",
+      "color": "emerald",
+      "order": 4,
+      "title": "프로젝트 회고하기",
+      "description": "잘된 점과 아쉬운 점, 다음 프로젝트에 가져갈 교훈을 기록합니다",
+      "url": "/kb/steps/deployment/de-review-project",
+      "crispTask": "Review Project",
+      "outputs": [
+        "경험 기록"
+      ],
+      "level": "beginner",
+      "status": "draft",
+      "optional": false,
+      "theories": [],
+      "code": [],
+      "errorsTotal": 0,
+      "errorsOpen": 0,
+      "aliases": [
+        "Review Project",
+        "프로젝트 회고",
+        "레트로스펙티브"
+      ]
+    },
+    {
+      "type": "deliverable",
+      "id": "deliv-final-report",
+      "x": 1600,
+      "y": 700,
+      "width": 120,
+      "height": 80,
+      "title": "최종 보고서",
+      "description": "목표, 데이터, 방법, 결과, 한계, 다음 할 일을 정리한 보고서와 발표 자료입니다."
+    },
+    {
+      "type": "deliverable",
+      "id": "deliv-deployed-model",
+      "x": 1740,
+      "y": 700,
+      "width": 120,
+      "height": 80,
+      "title": "운영 중인 결과물",
+      "description": "현업에 적용된 모델·대시보드·규칙과 모니터링 계획입니다. 운영 지표가 기준 아래로 떨어지면 다음 사이클을 시작합니다."
+    }
+  ],
+  "edges": [
+    {
+      "id": "s-bu-1",
+      "type": "sequence",
+      "source": "bu-determine-business-objectives",
+      "target": "bu-assess-situation",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-bu-2",
+      "type": "sequence",
+      "source": "bu-assess-situation",
+      "target": "bu-determine-data-mining-goals",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-bu-3",
+      "type": "sequence",
+      "source": "bu-determine-data-mining-goals",
+      "target": "bu-produce-project-plan",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "p-bu-du",
+      "type": "sequence",
+      "source": "phase-bu",
+      "target": "phase-du",
+      "sourceHandle": "right-out",
+      "targetHandle": "left-in"
+    },
+    {
+      "id": "s-du-1",
+      "type": "sequence",
+      "source": "du-collect-initial-data",
+      "target": "du-describe-data",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-du-2",
+      "type": "sequence",
+      "source": "du-describe-data",
+      "target": "du-explore-data",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-du-3",
+      "type": "sequence",
+      "source": "du-explore-data",
+      "target": "du-verify-data-quality",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-du-4",
+      "type": "sequence",
+      "source": "du-verify-data-quality",
+      "target": "dec-data-ok",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "b-data-yes",
+      "type": "branch",
+      "source": "dec-data-ok",
+      "target": "phase-dp",
+      "sourceHandle": "right-out",
+      "targetHandle": "left-in",
+      "label": "예",
+      "offset": 30
+    },
+    {
+      "id": "b-data-no",
+      "type": "branch",
+      "source": "dec-data-ok",
+      "target": "du-collect-initial-data",
+      "sourceHandle": "left-out",
+      "targetHandle": "left-in",
+      "label": "아니오",
+      "offset": 10
+    },
+    {
+      "id": "s-dp-1",
+      "type": "sequence",
+      "source": "dp-select-data",
+      "target": "dp-clean-data",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-dp-2",
+      "type": "sequence",
+      "source": "dp-clean-data",
+      "target": "dp-construct-data",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-dp-3",
+      "type": "sequence",
+      "source": "dp-construct-data",
+      "target": "dp-integrate-data",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-dp-4",
+      "type": "sequence",
+      "source": "dp-integrate-data",
+      "target": "dp-format-data",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "p-dp-mo",
+      "type": "sequence",
+      "source": "phase-dp",
+      "target": "phase-mo",
+      "sourceHandle": "right-out",
+      "targetHandle": "left-in"
+    },
+    {
+      "id": "s-mo-1",
+      "type": "sequence",
+      "source": "mo-select-modeling-techniques",
+      "target": "mo-generate-test-design",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-mo-2",
+      "type": "sequence",
+      "source": "mo-generate-test-design",
+      "target": "mo-build-model",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-mo-3",
+      "type": "sequence",
+      "source": "mo-build-model",
+      "target": "mo-assess-model",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-mo-4",
+      "type": "sequence",
+      "source": "mo-assess-model",
+      "target": "dec-model-ok",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "b-model-yes",
+      "type": "branch",
+      "source": "dec-model-ok",
+      "target": "phase-ev",
+      "sourceHandle": "right-out",
+      "targetHandle": "left-in",
+      "label": "예",
+      "offset": 30
+    },
+    {
+      "id": "b-model-no",
+      "type": "branch",
+      "source": "dec-model-ok",
+      "target": "mo-build-model",
+      "sourceHandle": "left-out",
+      "targetHandle": "left-in",
+      "label": "아니오",
+      "offset": 10
+    },
+    {
+      "id": "s-ev-1",
+      "type": "sequence",
+      "source": "ev-evaluate-results",
+      "target": "ev-review-process",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-ev-2",
+      "type": "sequence",
+      "source": "ev-review-process",
+      "target": "ev-determine-next-steps",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "p-ev-de",
+      "type": "sequence",
+      "source": "phase-ev",
+      "target": "phase-de",
+      "sourceHandle": "right-out",
+      "targetHandle": "left-in"
+    },
+    {
+      "id": "s-de-1",
+      "type": "sequence",
+      "source": "de-plan-deployment",
+      "target": "de-plan-monitoring-maintenance",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-de-2",
+      "type": "sequence",
+      "source": "de-plan-monitoring-maintenance",
+      "target": "de-produce-final-report",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "s-de-3",
+      "type": "sequence",
+      "source": "de-produce-final-report",
+      "target": "de-review-project",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "d-report",
+      "type": "sequence",
+      "source": "phase-de",
+      "target": "deliv-final-report",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "d-model",
+      "type": "sequence",
+      "source": "phase-de",
+      "target": "deliv-deployed-model",
+      "sourceHandle": "bottom-out",
+      "targetHandle": "top-in"
+    },
+    {
+      "id": "f-du-bu",
+      "type": "feedback",
+      "source": "phase-du",
+      "target": "phase-bu",
+      "sourceHandle": "top-out",
+      "targetHandle": "top-in-2",
+      "label": "목표 조정",
+      "offset": 30
+    },
+    {
+      "id": "f-mo-dp",
+      "type": "feedback",
+      "source": "phase-mo",
+      "target": "phase-dp",
+      "sourceHandle": "top-out",
+      "targetHandle": "top-in-0",
+      "label": "데이터 재준비",
+      "offset": 30
+    },
+    {
+      "id": "f-ev-bu",
+      "type": "feedback",
+      "source": "phase-ev",
+      "target": "phase-bu",
+      "sourceHandle": "top-out",
+      "targetHandle": "top-in-1",
+      "label": "목표 재검토",
+      "offset": 120
+    },
+    {
+      "id": "f-de-bu",
+      "type": "feedback",
+      "source": "phase-de",
+      "target": "phase-bu",
+      "sourceHandle": "top-out",
+      "targetHandle": "top-in-0",
+      "label": "다음 사이클",
+      "offset": 150
+    }
+  ],
+  "taskCount": 24
+}

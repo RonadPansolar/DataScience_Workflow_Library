@@ -157,6 +157,9 @@ scripts/
 plugins/remark-wiki.ts [[링크]], ![[인용]], ![[이미지]], .md 상대 링크, 삽입 블록 안 상대 경로 보정
 lib/                   kb-schema, roadmap-schema(LAYOUT), kb-index, roadmap-data, mdx-parse(앵커·이미지·링크 분석),
                        notebook, progress(완료 체크), roadmap-session(임시 편집·되돌리기), source, shared
+packages/              공용 부품(pnpm 작업 공간, 2026-12-20): @dsl/schema(로드맵 스키마·LAYOUT·단계 정보),
+                       @dsl/validate(로드맵 검사·배치·손잡이·도달·순환), @dsl/roadmap-ui(노드·엣지 부품)
+e2e/                   로드맵 화면·조작 동등 시험(Playwright, .github/workflows/equivalence.yml)
 components/
   roadmap/             roadmap-app(도구 막대: 되돌리기·다시 실행·초기화), nodes, panel(선 잇기·숨기기), list-view
   kb/                  collection-view, block, embed, wiki-link, notebook-cell, kb-image, mermaid, auto-sections 등
@@ -359,6 +362,15 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | HTML 주석·닫지 않은 태그·문자열 style | 빌드 실패 | `{/* */}`, `<br />`, 객체 style |
 | 공백이 든 이미지 경로 | 글자로 보임(경고) | `![[이름\|대체 텍스트]]` 또는 이름 바꾸기 |
 
+## 공용 부품 (2026-12-20, 관리자용 서비스 프로젝트와 함께)
+
+로드맵 편집기는 관리자용 서비스 프로젝트의 편집기 웹앱(관리자 모드)과 이 사이트(작업자 모드)가 함께 쓰는 공용 부품입니다(관리자용 서비스 프로젝트의 로드맵 편집기 정책안 24절). 순서는 5-1 부품 떼어 내기 → 5-2 React Flow 13 → 5-3 편집기의 관리자 모드 → 5-4 이 사이트의 작업자 모드입니다.
+
+- **5-1**(브랜치 `stage5/dsl-packages`): `packages/`에 pnpm 작업 공간. `lib/roadmap-schema.ts`와 단계 정보는 `@dsl/schema`, `scripts/build-index.ts`의 로드맵 검사·배치는 `@dsl/validate`의 `buildRoadmapView`, `components/roadmap/nodes.tsx`는 `@dsl/roadmap-ui`로 옮김. 검사 순서와 문장은 그대로이고 결과에 정책안 12.6의 규칙 번호를 붙임. 옛 import 경로는 다시 내보내기로 남김. 완료 체크는 `RoadmapUiProvider`로 넘김.
+- **동등 시험**: `pnpm test`(f1d89ff에서 받은 18가지 표본의 검사 문장과 화면 데이터), `.github/workflows/equivalence.yml`(Pull Request의 기준 커밋과 바꾼 커밋을 빌드해 `.generated/`, 화면 그림, 임시 편집 조작 결과를 견줌). 이 시험은 5-2와 5-4의 기준 시험으로도 씁니다.
+- **편집기의 고정**: 편집기 웹앱은 이 저장소의 특정 커밋의 `packages/`를 사본으로 받아 씁니다. 부품을 바꾸면 편집기 쪽도 새 커밋으로 올려야 합니다.
+- **라이선스**: 편집기 웹앱(MIT)이 부품 사본을 함께 배포하므로 이 저장소의 라이선스를 정해야 합니다(관리자용 서비스 프로젝트의 요청, 아직 LICENSE 없음).
+
 ## 다음 할 일
 
 - [x] 콘텐츠 입력 명세 1.0, 호환성 검토, 이미지 정책, 명세 1.1·인수인계서 2판
@@ -376,6 +388,9 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - [ ] 작성 중 페이지를 검색에서 뺄지, 정책 원문 두 문서에 다르게 구현한 점을 반영할지 정하기
 - [ ] 로드맵 Canvas 배치를 서비스가 JSON으로 바꿔 출력할지 정하기 (명세 1.1 남은 질문)
 - [ ] 2단계 검토: Supabase 진행 동기화, giscus 댓글, JupyterLite 브라우저 실행
+- [ ] **사용자:** 공용 부품 5-1(`stage5/dsl-packages`)과 5-2(`stage5/react-flow-13`) Pull Request를 차례로 합치기. 합친 뒤 편집기 웹앱이 그 커밋으로 부품을 받음
+- [ ] 5-4 작업자 모드: `lib/roadmap-session.ts`를 공용 편집기의 작업자 저장 어댑터로 바꾸고 schema 1 → 2 변환(관리자용 서비스 프로젝트 정책안 24.4, 24.9). 편집기에만 있는 로드맵 규칙(N-4, N-10~13, E-2~5, E-8·9, G-3~5)을 `@dsl/validate`로 옮기는 일이 먼저
+- [ ] 관리자용 서비스 프로젝트의 나머지 요청(데이터베이스 편집기 정책 14.1의 11개, 로드맵 정책안 23.1의 1~3·5~7·9, 24.10의 11·12). 라이선스, 검사 함수 분리, 편집 원본 묶음이 먼저
 
 ## 다음 세션 시작용 프롬프트
 

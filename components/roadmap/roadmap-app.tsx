@@ -41,22 +41,13 @@ import { cn } from '@/lib/cn';
 import { isStorageAvailable, reconcile, useProgress, VIEWPORT_KEY } from '@/lib/progress';
 import { useRoadmapSession, type RoadmapEdit } from '@/lib/roadmap-session';
 import type { RoadmapView, ViewNode, ViewTaskNode } from '@/lib/roadmap-schema';
-import { nodeTypes, type RoadmapFlowNode } from './nodes';
+import { nodeTypes, PHASE_HEX, RoadmapUiProvider, toFlowEdge, toFlowNode, type RoadmapFlowNode } from '@dsl/roadmap-ui';
 import { PreviewPanel } from './panel';
 import { ListView } from './list-view';
 
 /* ------------------------------------------------------------------ */
 /* 도우미                                                               */
 /* ------------------------------------------------------------------ */
-
-const PHASE_HEX: Record<string, string> = {
-  bu: '#0ea5e9',
-  du: '#14b8a6',
-  dp: '#f59e0b',
-  mo: '#8b5cf6',
-  ev: '#f43f5e',
-  de: '#10b981',
-};
 
 function useMediaQuery(query: string) {
   return useSyncExternalStore(
@@ -80,22 +71,8 @@ function toFlowNodes(
   return view.nodes.filter((n) => !hidden.has(n.id)).map((n) => {
     const parent = n.type === 'task' || n.type === 'decision' ? n.parent : undefined;
     const s = edit.positions[n.id];
-    const position = s && s.p === (parent ?? '') ? { x: s.x, y: s.y } : { x: n.x, y: n.y };
-    return {
-      id: n.id,
-      type: n.type,
-      position,
-      data: { node: n, highlighted: highlighted === n.id },
-      parentId: parent,
-      extent: parent ? 'parent' : undefined,
-      width: n.width,
-      height: n.height,
-      draggable,
-      connectable: false,
-      dragHandle: n.type === 'phase' ? '.phase-drag' : undefined,
-      zIndex: n.type === 'phase' ? 0 : 1,
-      ariaLabel: n.type === 'task' ? `${n.order}. ${n.title}` : n.title,
-    } as RoadmapFlowNode;
+    const position = s && s.p === (parent ?? '') ? { x: s.x, y: s.y } : undefined;
+    return toFlowNode(n, { position, draggable, highlighted: highlighted === n.id });
   });
 }
 
@@ -105,31 +82,7 @@ const CUSTOM_EDGE_PREFIX = 'my-';
 function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, selectedEdge: string | null): BuiltInEdge[] {
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
   const hidden = new Set(edit.hidden);
-  const base = view.edges.filter((e) => !hidden.has(e.source) && !hidden.has(e.target)).map((e): BuiltInEdge => {
-    const s = byId.get(e.source);
-    const t = byId.get(e.target);
-    const straight =
-      e.type === 'sequence' &&
-      ((s?.type === 'phase' && t?.type === 'phase') || (s?.type !== 'phase' && t?.type !== 'phase' && t?.type !== 'deliverable'));
-    const common = {
-      id: e.id,
-      source: e.source,
-      target: e.target,
-      sourceHandle: e.sourceHandle,
-      targetHandle: e.targetHandle,
-      label: e.label,
-      animated: e.type === 'feedback',
-      className: e.type,
-      focusable: false,
-      markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: e.type === 'feedback' ? '#94a3b8' : '#64748b' },
-      labelBgPadding: [4, 2] as [number, number],
-      labelBgBorderRadius: 4,
-      zIndex: e.type === 'feedback' ? 0 : 2,
-    };
-    return straight
-      ? { ...common, type: 'straight' }
-      : { ...common, type: 'smoothstep', pathOptions: { offset: e.offset ?? 20, borderRadius: 12 } };
-  });
+  const base = view.edges.filter((e) => !hidden.has(e.source) && !hidden.has(e.target)).map((e) => toFlowEdge(e, byId));
   const custom = edit.edges
     .filter((e) => byId.has(e.from) && byId.has(e.to) && !hidden.has(e.from) && !hidden.has(e.to))
     .map(
@@ -222,6 +175,12 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const isMobile = useMediaQuery('(max-width: 767px)');
   const progress = useProgress();
   const { completed, clearProgress, importState, exportJson } = progress;
+  // 노드 부품(@dsl/roadmap-ui)의 완료 체크. 완료 목록이 바뀔 때만 새 값을 넘깁니다.
+  const progressToggle = progress.toggle;
+  const completion = useMemo(
+    () => ({ completed, isDone: (id: string) => completed.includes(id), toggle: (id: string) => progressToggle(id) }),
+    [completed, progressToggle],
+  );
   // 임시 편집 (탭을 닫으면 사라지고 원본 로드맵은 바뀌지 않음)
   const session = useRoadmapSession(view.version);
   const { edit, apply, undo, redo, reset, canUndo, canRedo, isModified } = session;
@@ -706,58 +665,60 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
 
       {mode === 'map' ? (
         <div className="relative h-[calc(100dvh-13rem)] min-h-[520px] overflow-hidden rounded-2xl border border-fd-border">
-          <ReactFlow<RoadmapFlowNode, BuiltInEdge>
-            className="roadmap-flow"
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            onNodesChange={onNodesChange}
-            onInit={onInit}
-            onNodeClick={onNodeClick}
-            onNodeDoubleClick={onNodeDoubleClick}
-            onNodeDragStop={onNodeDragStop}
-            onEdgeClick={onEdgeClick}
-            onPaneClick={() => {
-              setSelected(null);
-              setSelectedEdge(null);
-              setConnectFrom(null);
-              setMenuOpen(false);
-            }}
-            onMoveEnd={onMoveEnd}
-            nodesDraggable={draggable}
-            nodesConnectable={false}
-            elementsSelectable
-            snapToGrid
-            snapGrid={[view.grid, view.grid]}
-            minZoom={0.2}
-            maxZoom={1.75}
-            zoomOnDoubleClick={false}
-            colorMode={resolvedTheme === 'dark' ? 'dark' : 'light'}
-            proOptions={{ hideAttribution: false }}
-          >
-            <Background variant={BackgroundVariant.Dots} gap={view.grid} size={1} />
-            <Controls showInteractive={false} showFitView={false} position="bottom-left" aria-label="확대·축소">
-              <ControlButton onClick={() => fitAll(300)} title="전체 보기" aria-label="전체 보기">
-                <Maximize className="!fill-none" strokeWidth={2.5} aria-hidden />
-              </ControlButton>
-            </Controls>
-            {!isMobile && (
-              <MiniMap
-                pannable
-                zoomable
-                position="bottom-center"
-                style={{ width: 150, height: 84 }}
-                nodeColor={(n) => {
-                  const v = (n.data as { node?: ViewNode }).node;
-                  if (!v) return '#94a3b8';
-                  const ph = v.type === 'deliverable' ? 'de' : v.phase;
-                  return v.type === 'phase' ? `${PHASE_HEX[ph]}33` : PHASE_HEX[ph];
-                }}
-                nodeStrokeWidth={2}
-                ariaLabel="로드맵 미니맵"
-              />
-            )}
-          </ReactFlow>
+          <RoadmapUiProvider completion={completion}>
+            <ReactFlow<RoadmapFlowNode, BuiltInEdge>
+              className="roadmap-flow"
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              onNodesChange={onNodesChange}
+              onInit={onInit}
+              onNodeClick={onNodeClick}
+              onNodeDoubleClick={onNodeDoubleClick}
+              onNodeDragStop={onNodeDragStop}
+              onEdgeClick={onEdgeClick}
+              onPaneClick={() => {
+                setSelected(null);
+                setSelectedEdge(null);
+                setConnectFrom(null);
+                setMenuOpen(false);
+              }}
+              onMoveEnd={onMoveEnd}
+              nodesDraggable={draggable}
+              nodesConnectable={false}
+              elementsSelectable
+              snapToGrid
+              snapGrid={[view.grid, view.grid]}
+              minZoom={0.2}
+              maxZoom={1.75}
+              zoomOnDoubleClick={false}
+              colorMode={resolvedTheme === 'dark' ? 'dark' : 'light'}
+              proOptions={{ hideAttribution: false }}
+            >
+              <Background variant={BackgroundVariant.Dots} gap={view.grid} size={1} />
+              <Controls showInteractive={false} showFitView={false} position="bottom-left" aria-label="확대·축소">
+                <ControlButton onClick={() => fitAll(300)} title="전체 보기" aria-label="전체 보기">
+                  <Maximize className="!fill-none" strokeWidth={2.5} aria-hidden />
+                </ControlButton>
+              </Controls>
+              {!isMobile && (
+                <MiniMap
+                  pannable
+                  zoomable
+                  position="bottom-center"
+                  style={{ width: 150, height: 84 }}
+                  nodeColor={(n) => {
+                    const v = (n.data as { node?: ViewNode }).node;
+                    if (!v) return '#94a3b8';
+                    const ph = v.type === 'deliverable' ? 'de' : v.phase;
+                    return v.type === 'phase' ? `${PHASE_HEX[ph]}33` : PHASE_HEX[ph];
+                  }}
+                  nodeStrokeWidth={2}
+                  ariaLabel="로드맵 미니맵"
+                />
+              )}
+            </ReactFlow>
+          </RoadmapUiProvider>
           {selectedEdge && (
             <div className="absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-fd-border bg-fd-popover px-3 py-2 text-sm shadow-lg">
               <span>내 연결선을 골랐습니다.</span>
