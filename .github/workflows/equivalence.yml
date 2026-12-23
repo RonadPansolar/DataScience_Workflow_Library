@@ -51,7 +51,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base }}
+      # 수동 실행에서 고른 기준. Pull Request에서는 비워 두고 아래 "기준 커밋 빌드"가 정합니다.
+      BASE_INPUT: ${{ inputs.base }}
     steps:
       - name: 저장소 받기
         uses: actions/checkout@v6
@@ -89,6 +90,10 @@ jobs:
 
       - name: 기준 커밋 빌드
         run: |
+          # Pull Request에서는 합친 결과(refs/pull/N/merge)의 첫 부모, 곧 지금 base 브랜치의 끝과 견줍니다.
+          # pull_request.base.sha는 Pull Request를 만든 때의 값이라, 그사이 main에 들어온 콘텐츠가 차이로 잡힙니다.
+          BASE_REF="${BASE_INPUT:-$(git rev-parse HEAD^1)}"
+          echo "기준 커밋: $BASE_REF"
           git worktree add "$WORK/base" "$BASE_REF"
           cd "$WORK/base"
           pnpm install --frozen-lockfile
