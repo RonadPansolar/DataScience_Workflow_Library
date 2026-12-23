@@ -45,6 +45,11 @@ pnpm start        # out/ 폴더를 로컬에서 띄워 봅니다
 | `pnpm test` | 공용 부품 단위 시험(검사 문장·화면 데이터가 옮기기 전과 같은지) |
 | `pnpm e2e` | 빌드한 사이트(`out/`)로 로드맵 화면·조작 동등 시험. Playwright 브라우저를 먼저 받습니다(`pnpm exec playwright install chromium`). 자세한 환경 변수는 `e2e/playwright.config.ts` |
 
+
+### 공용 부품의 라이선스
+
+`packages/`의 공용 부품(`@dsl/schema`, `@dsl/validate`, `@dsl/roadmap-ui`)은 MIT 라이선스입니다(`packages/LICENSE`). 편집기 웹앱(MIT)이 이 부품의 사본을 함께 배포하기 때문입니다. 지식 베이스 콘텐츠(`content/`, `notebooks/`)와 사이트 코드의 라이선스는 따로 정합니다.
+
 ## 폴더 구조
 
 ```text
