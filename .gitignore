@@ -1,5 +1,7 @@
 # deps
-/node_modules
+# 작업 공간 부품(packages/*)의 node_modules도 막습니다. pnpm이 설치할 때 만드는 연결(심볼릭 링크)이라
+# 저장소에 들어가면 편집기의 "저장소 zip 열기"가 안전 규칙대로 zip을 거부합니다(2026-12-24).
+node_modules/
 
 # generated content
 .source
