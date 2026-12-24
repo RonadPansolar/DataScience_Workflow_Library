@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+// 앞 단계로 되돌아가는 판단 갈래를 상자 위로 그리는 엣지(정책안 5.2)
+import { edgeTypes } from '@dsl/roadmap-ui';
 import {
   Background,
   BackgroundVariant,
@@ -682,6 +684,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
               nodes={nodes}
               edges={edges}
               nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
               onNodesChange={onNodesChange}
               onInit={onInit}
               onNodeClick={onNodeClick}

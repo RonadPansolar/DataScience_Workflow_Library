@@ -16,5 +16,6 @@ export {
   type DeliverableFlowNode,
   type RoadmapFlowNode,
 } from './nodes.tsx';
+export { RoadmapStepEdge, edgeTypes, roundedPath, overRoutePoints, type OverRouteData } from './edges.tsx';
 export { RoadmapUiProvider, useCompletion, type RoadmapCompletion } from './context.tsx';
 export { PHASE_HEX, toFlowNode, toFlowEdge, nodeIndex, type FlowNodeOptions } from './flow.ts';
