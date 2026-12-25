@@ -111,3 +111,23 @@ test('들어가는 면을 적은 되돌아가기는 적은 면으로 들어갑�
   // 남은 되돌아가기 두 개가 위쪽 자리를 빈틈없이 나눠 씁니다.
   assert.deepEqual(view.edges.filter((e) => e.target === 'phase-bu' && e.type === 'feedback' && e.id !== 'f-ev-bu').map((e) => e.targetHandle).sort(), ['top-in-0', 'top-in-1']);
 });
+
+test('N-9의 예외(L6-17): 단계의 되돌아가기가 "아니오"를 대신할 때만 갈래 하나를 받습니다', () => {
+  const n9 = (edit: (roadmap: { edges: Edge[] }) => void) => {
+    const roadmap = read('crisp-dm.json');
+    roadmap.nodes.push({ id: 'dec-deploy-ok', type: 'decision', parent: 'phase-ev', title: '배포해도 되는가?', description: '판단 기준' });
+    roadmap.edges.push(
+      { id: 's-ev-dec', type: 'sequence', from: 'ev-determine-next-steps', to: 'dec-deploy-ok' },
+      { id: 'b-deploy-ok-yes', type: 'branch', from: 'dec-deploy-ok', to: 'phase-de', label: '예' },
+    );
+    edit(roadmap);
+    return buildRoadmapView(roadmap, pages).findings.filter((f) => f.rule === 'N-9').length;
+  };
+  const edge = (roadmap: { edges: Edge[] }, id: string) => roadmap.edges.find((e) => e.id === id)!;
+  assert.equal(n9(() => {}), 0, '점선 f-ev-bu "목표 재검토"가 대신함');
+  assert.equal(n9((r) => { r.edges = r.edges.filter((e) => e.id !== 'f-ev-bu'); }), 1, '되돌아가기가 없음');
+  assert.equal(n9((r) => { delete edge(r, 'f-ev-bu').label; }), 1, '되돌아가기에 라벨이 없음');
+  assert.equal(n9((r) => { delete edge(r, 'b-deploy-ok-yes').label; }), 1, '남은 갈래에 라벨이 없음');
+  assert.equal(n9((r) => { edge(r, 'b-deploy-ok-yes').to = 'phase-bu'; }), 1, '남은 갈래가 뒤 단계로 가지 않음');
+  assert.equal(n9((r) => { r.edges = r.edges.filter((e) => e.id !== 'b-deploy-ok-yes'); }), 1, '갈래가 없음');
+});
