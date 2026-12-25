@@ -64,7 +64,7 @@ const DECISION_EDIT: Overlay = {
   ],
 };
 
-/** 작업자 모드가 더한 화면(창, 상태 띠, 메뉴, 내 노드)의 axe 검사. 사이트에 원래 있던 위반은 따로 봅니다(PR 본문 L5-1). */
+/** 작업자 모드가 더한 화면(창, 상태 띠, 메뉴, 내 노드)의 axe 검사. 화면 전체는 아래 "로드맵 화면 전체에 axe 위반이 없고"가 봅니다. */
 async function axeWorker(page: Page, include: string[]) {
   let builder = new AxeBuilder({ page });
   for (const selector of include) builder = builder.include(selector);
@@ -345,20 +345,76 @@ test('판이 바뀌면 초기화하기 전에 파일로 내보내기를 한 번 
   await expect(page.getByText(`로드맵이 v${OTHER_VERSION}에서`)).toHaveCount(0);
 });
 
-test('작업자 편집을 얹어도 화면 전체의 axe 위반이 늘지 않습니다(사이트에 원래 있던 위반은 PR 본문 L5-1)', async ({ page, browser }) => {
-  const violations = async (p: Page) =>
-    new Set((await new AxeBuilder({ page: p }).analyze()).violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)));
-  const pristine = await browser.newContext();
-  const plain = await pristine.newPage();
-  await openRoadmap(plain);
-  const before = await violations(plain);
-  await pristine.close();
-  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: DECISION_EDIT, future: [] });
-  await openRoadmap(page, 23);
-  await expect(page.getByTestId('worker-status')).toContainText('문제 0');
-  const added = [...(await violations(page))].filter((v) => !before.has(v));
-  expect(added).toEqual([]);
-});
+/**
+ * 로드맵 화면 전체의 axe 위반 0(5-4의 L5-1을 고친 뒤). 캔버스에서는 단계 상자 위에 카드가 겹쳐 있어 axe가 글자 대비를
+ * "판정 못함"으로 넘기는 곳이 많으므로, 노드 글자의 대비는 겹친 바탕과 투명도까지 셈해 따로 봅니다.
+ */
+async function lowContrast(page: Page) {
+  return page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    type Rgb = [number, number, number];
+    const parse = (color: string) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      return { rgb: [r, g, b] as Rgb, a: a / 255 };
+    };
+    const mix = (top: Rgb, a: number, back: Rgb) => top.map((v, i) => v * a + back[i] * (1 - a)) as Rgb;
+    const over = (color: string, back: Rgb) => {
+      const { rgb, a } = parse(color);
+      return mix(rgb, a, back);
+    };
+    const luminance = (c: Rgb) => {
+      const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const body = parse(getComputedStyle(document.body).backgroundColor).rgb;
+    const low: string[] = [];
+    for (const el of document.querySelectorAll('.react-flow__node *')) {
+      const text = [...el.childNodes].map((n) => (n.nodeType === Node.TEXT_NODE ? n.textContent!.trim() : '')).join('');
+      if (!text) continue;
+      const node = el.closest('.react-flow__node')!;
+      // 작업·판단 카드 뒤에는 그 단계의 상자가 있습니다.
+      const phase = node.querySelector('[data-phase]')?.getAttribute('data-phase');
+      const box = node.matches('.react-flow__node-task, .react-flow__node-decision') && document.querySelector(`.react-flow__node-phase [data-phase="${phase}"]`);
+      const back = box ? over(getComputedStyle(box).backgroundColor, body) : body;
+      const chain: Element[] = [];
+      for (let e: Element | null = el; e && e !== node.parentElement; e = e.parentElement) chain.unshift(e);
+      const paint = (i: number, behind: Rgb, withText: boolean): Rgb => {
+        if (i === chain.length) return withText ? over(getComputedStyle(el).color, behind) : behind;
+        const style = getComputedStyle(chain[i]);
+        return mix(paint(i + 1, over(style.backgroundColor, behind), withText), Number(style.opacity), behind);
+      };
+      const [a, b] = [luminance(paint(0, back, true)), luminance(paint(0, back, false))];
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < 4.5) low.push(`${node.getAttribute('data-id')} "${text}" ${ratio.toFixed(2)}`);
+    }
+    return low;
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`로드맵 화면 전체에 axe 위반이 없고 노드 글자의 대비가 4.5:1 이상입니다(${theme}: 정본, 내 편집, 목록 보기)`, async ({ page }) => {
+    const violations = async () =>
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
+    await openRoadmap(page);
+    expect(await violations()).toEqual([]);
+    expect(await lowContrast(page)).toEqual([]);
+    await page.getByRole('button', { name: '목록 보기' }).click();
+    await expect(page.getByRole('button', { name: '지도 보기' })).toBeVisible();
+    expect(await violations()).toEqual([]);
+
+    await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: DECISION_EDIT, future: [] });
+    await openRoadmap(page, 23);
+    await expect(page.getByTestId('worker-status')).toContainText('문제 0');
+    expect(await violations()).toEqual([]);
+    expect(await lowContrast(page)).toEqual([]);
+  });
+}
 
 /* ------------------------------------------------------------------ */
 /* 화살표 모양 고치기(정책안 5.2, 16.9)                                   */

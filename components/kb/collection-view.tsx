@@ -92,7 +92,7 @@ function compare(a: unknown, b: unknown) {
 }
 
 const PHASE_RANK = Object.fromEntries(PHASES.map((p, i) => [p, i]));
-const TYPE_RANK: Record<KbType, number> = { step: 0, guide: 1, theory: 2, code: 3, error: 4, term: 5, hub: 9 };
+const TYPE_RANK: Record<KbType, number> = { step: 0, guide: 1, theory: 2, code: 3, error: 4, term: 5, method: 6, family: 7, hub: 9 };
 
 /** 기본 정렬: 작업 단계는 CRISP-DM 순서(단계 → order), 나머지는 유형별 제목 가나다순 */
 function defaultCompare(a: IndexPage, b: IndexPage) {

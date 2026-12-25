@@ -20,6 +20,7 @@
 - 로드맵 화면의 편집 부품(창, 검사, 파일)은 편집을 시작할 때 늦게 불러옵니다. 첫 화면 묶음에는 Zod를 쓰는 부품 코드(`@dsl/schema/roadmap-edit`, `@dsl/validate/roadmap-edit-check`)를 직접 import하지 않습니다. 임시 편집이 없을 때의 로드맵 화면은 동등 시험(`equivalence.yml`)이 픽셀까지 기준 빌드와 견주므로, 늘 보이는 자리에 새 단추를 두지 않습니다.
 - 콘텐츠 입력 규칙을 바꾸면 claude.ai 프로젝트 문서 `spec/콘텐츠-입력-명세.md`도 함께 고칩니다.
 - 로드맵 스키마·검사·배치 계산·노드 부품은 공용 부품 `packages/`(`@dsl/schema`, `@dsl/validate`, `@dsl/roadmap-ui`)에 있고, 편집기 웹앱(`RonadPansolar/DataScience_Workflow_Editor`)이 커밋을 고정해 함께 씁니다. 부품은 파일 시스템·네트워크·Next.js·`@/` 별칭을 쓰지 않고, 상대 import에 `.ts`/`.tsx`를 붙입니다. 바꾸면 `pnpm test`를 돌리고, 저장소 검사의 문장이나 화면이 바뀌는 변경이면 Pull Request 본문에 편집기 쪽 영향을 적습니다.
+- 로드맵 확장(구축 6-1): 작업 노드의 `slots`, `content/roadmap/vocab.json`(통제 어휘), `content/kb/methods/**`(방법·방법군), `content/roadmap/recipes/*.json`. 스키마는 `@dsl/schema/extension`, 규칙 S·M·K·Q는 `@dsl/validate/extension`에 있고 편집기도 같은 코드를 씁니다. 방법 폴더마다 방법군 `index.mdx`(`type: family`, id `fam-…`)를 두고, 분류값은 어휘에 있는 것만 씁니다. 어휘 값은 지우거나 이름을 바꾸지 않고 `deprecated`와 `replaced_by`를 씁니다. 규칙을 바꾸면 `packages/validate/test/extension.test.ts`의 표본과 `pnpm index:sample`(견본 방법 3개)을 함께 봅니다. 견본은 시험 자료라 `content/`에 넣지 않습니다.
 - `main`에는 Pull Request로만 합칩니다. GitHub Actions(`.github/workflows/ci.yml`)의 "콘텐츠 검사와 빌드"가 통과해야 합니다.
 
 ## Fumadocs

@@ -207,6 +207,34 @@ export function findHeadingSlugs(tree: Root): string[] {
   return slugs;
 }
 
+/** 방법 페이지의 공개 기준(로드맵 편집기 정책안 8.6)에 쓰는 것: 절마다 글이 있는지, 블록 글자, 노트북 셀 수, 목록 뷰 */
+export function findMethodBody(tree: Root) {
+  const sections: { title: string; empty: boolean }[] = [];
+  let notebookCells = 0;
+  let collectionView = false;
+  visit(tree, (node) => {
+    const name = (node as { name?: string }).name;
+    if (name === 'NotebookCell') notebookCells += 1;
+    if (name === 'CollectionView') collectionView = true;
+  });
+  for (const node of tree.children) {
+    if (node.type === 'heading' && node.depth === 2) sections.push({ title: toString(node).trim(), empty: true });
+    else if (sections.length && node.type !== 'mdxFlowExpression' && hasContent(node)) sections[sections.length - 1].empty = false;
+  }
+  const interpretText = toString({ type: 'root', children: extractBlockChildren(tree, 'interpret') ?? [] } as Root);
+  return { sections, blocks: findBlocks(tree).map((b) => b.id), interpretText, notebookCells, collectionView };
+}
+
+/** 글자나 그림, 노트북 셀이 있는 절인가 (빈 Block, 빈 표는 내용이 아님) */
+function hasContent(node: RootContent): boolean {
+  if (toString(node).trim()) return true;
+  let found = false;
+  visit(node, (n) => {
+    if (n.type === 'image' || n.type === 'code' || (n as { name?: string }).name === 'NotebookCell') found = true;
+  });
+  return found;
+}
+
 export interface ImageRef {
   url: string;
   alt: string;

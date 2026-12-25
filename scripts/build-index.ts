@@ -10,11 +10,13 @@
  *   3. 역참조와 백링크를 계산해 .generated/kb-index.json 작성
  *   4. 노트북의 라벨 셀을 꺼내 .generated/notebook-cells.json 작성
  *   5. 로드맵을 검증하고 좌표를 계산해 .generated/roadmap-view.json 작성
+ *      로드맵 확장(어휘·방법·슬롯·레시피, 로드맵 편집기 정책안 12.5)을 검증하고 .generated/catalog.json 작성
  *   6. 이미지·마크다운 링크·메뉴(meta.json)를 검사 (콘텐츠 입력 명세 1.1)
  * 오류가 하나라도 있으면 종료 코드 1로 끝나서 빌드가 멈춥니다.
  *
  * 옵션
  *   --report <파일>  검사 결과를 JSON으로 저장 (GitHub Actions·관리자용 서비스가 읽음)
+ *   --base <폴더>    견줄 기준(보통 main)의 저장소 폴더. 어휘 값·공개된 방법 id·레시피가 쓰는 슬롯을 지웠는지 봅니다
  *   GitHub Actions 안에서는 오류·경고를 파일 줄 위치 주석(::error file=…)으로도 출력합니다.
  */
 import fs from 'node:fs';
@@ -32,6 +34,7 @@ import {
   findMarkdownLinks,
   findBrokenImageText,
   findCaretBlockMarkers,
+  findMethodBody,
   normalizeAnchor,
   isAllowedImage,
   isImageName,
@@ -41,6 +44,8 @@ import {
 import { readNotebookCells, type NotebookCell } from '../lib/notebook';
 import type { RoadmapView } from '../lib/roadmap-schema';
 import { buildRoadmapView } from '@dsl/validate';
+import { checkExtension, type ExtensionBase, type ExtensionPage } from '@dsl/validate/extension';
+import { roadmapSchema } from '@dsl/schema';
 import { roadmapEditJsonSchema } from '@dsl/schema/roadmap-edit-json';
 import type { IndexPage, KbIndex } from '../lib/kb-index';
 import { visit } from 'unist-util-visit';
@@ -50,6 +55,8 @@ const ROOT = process.cwd();
 const KB_DIR = path.join(ROOT, 'content/kb');
 const OUT_DIR = path.join(ROOT, '.generated');
 const ROADMAP_FILE = path.join(ROOT, 'content/roadmap/crisp-dm.json');
+const VOCAB_FILE = 'content/roadmap/vocab.json';
+const RECIPES_DIR = 'content/roadmap/recipes';
 const TAGS_FILE = path.join(ROOT, 'content/tags.json');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 
@@ -62,7 +69,9 @@ export const IMAGE_LIMITS = {
 } as const;
 
 const argv = process.argv.slice(2);
-const reportPath = argv.includes('--report') ? argv[argv.indexOf('--report') + 1] : undefined;
+const option = (name: string) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
+const reportPath = option('--report');
+const basePath = option('--base');
 
 /* ------------------------------------------------------------------ */
 /* 결과 보고                                                            */
@@ -98,6 +107,8 @@ const RELATION_FIELDS: Record<KbType, Record<string, KbType>> = {
   error: { steps: 'step', code: 'code' },
   term: { theory: 'theory' },
   guide: { steps: 'step' },
+  method: { theories: 'theory' },
+  family: { theory: 'theory' },
   hub: {},
 };
 
@@ -156,6 +167,8 @@ interface Parsed {
   images: ReturnType<typeof findImages>;
   imageEmbeds: ImageEmbed[];
   mdLinks: MarkdownLink[];
+  /** 방법·방법군 페이지만: 로드맵 확장 검사가 보는 것 */
+  extension?: Pick<ExtensionPage, 'formerIds' | 'replacedBy' | 'body'>;
 }
 
 const tagsData = JSON.parse(fs.readFileSync(TAGS_FILE, 'utf8')) as {
@@ -283,6 +296,9 @@ for (const file of files) {
     images: findImages(tree),
     imageEmbeds: findImageEmbeds(tree),
     mdLinks: findMarkdownLinks(tree),
+    ...(kind === 'method' || kind === 'family'
+      ? { extension: { formerIds: data.former_ids as string[], replacedBy: data.replaced_by as string | undefined, body: findMethodBody(tree) } }
+      : {}),
   });
 }
 
@@ -665,7 +681,8 @@ for (const page of Object.values(pages)) {
   if (page.type === 'step' && page.status === 'published' && (page.relations.theories ?? []).length === 0) {
     warn(page.file, '공개된 작업 단계에 연결된 이론이 없습니다');
   }
-  if (page.type !== 'hub' && page.status === 'published') {
+  // 방법·방법군은 로드맵의 슬롯과 폴더로 찾아가므로 고아 페이지를 보지 않습니다.
+  if (page.type !== 'hub' && page.type !== 'method' && page.type !== 'family' && page.status === 'published') {
     const incoming =
       page.backlinks.length + Object.values(page.reverse).reduce((n, ids) => n + ids.length, 0);
     if (incoming === 0 && page.type !== 'step' && page.type !== 'guide') {
@@ -699,6 +716,61 @@ function buildRoadmap(): RoadmapView | undefined {
 const roadmapView = buildRoadmap();
 
 /* ------------------------------------------------------------------ */
+/* 5-1. 로드맵 확장: 어휘·방법·슬롯·레시피                              */
+/* ------------------------------------------------------------------ */
+
+/** JSON 파일 읽기. 없으면 undefined, 읽지 못하면 까닭을 알리고 undefined */
+function readJsonFile(root: string, file: string, report: (message: string) => void): unknown {
+  const full = path.join(root, file);
+  if (!fs.existsSync(full)) return undefined;
+  try {
+    return JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch (e) {
+    report(`JSON을 읽을 수 없습니다: ${(e as Error).message}`);
+    return undefined;
+  }
+}
+
+function readRoadmapFiles(root: string, report: (file: string, message: string) => void): Omit<ExtensionBase, 'pages'> {
+  const roadmap = roadmapSchema.safeParse(readJsonFile(root, 'content/roadmap/crisp-dm.json', () => {}));
+  const dir = path.join(root, RECIPES_DIR);
+  const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
+  return {
+    roadmap: roadmap.success ? roadmap.data : undefined,
+    vocab: readJsonFile(root, VOCAB_FILE, (m) => report(VOCAB_FILE, m)),
+    recipes: names.flatMap((name) => {
+      const file = `${RECIPES_DIR}/${name}`;
+      const data = readJsonFile(root, file, (m) => report(file, m));
+      return data === undefined ? [] : [{ file, data }];
+    }),
+  };
+}
+
+/** 견줄 기준의 방법·방법군. 기준은 이미 검사를 통과한 것이라 속성만 읽습니다. */
+function readBase(root: string): ExtensionBase {
+  const pages = walk(path.join(root, 'content/kb/methods')).map((full): ExtensionPage => {
+    const file = path.relative(root, full).replace(/\\/g, '/');
+    const data = matter(fs.readFileSync(full, 'utf8')).data as Record<string, unknown>;
+    return { id: String(data.id ?? ''), type: kindForPath(file), title: String(data.title ?? ''), status: String(data.status ?? ''), file, props: data, formerIds: (data.former_ids as string[]) ?? [] };
+  });
+  return { ...readRoadmapFiles(root, () => {}), pages: pages.filter((p) => p.type !== 'hub') };
+}
+
+/** 검사는 공용 부품 @dsl/validate/extension에 있고 편집기 웹앱도 같은 코드를 씁니다. 알림(notice)은 편집기만 보입니다. */
+function buildCatalog() {
+  if (!roadmapView) return undefined; // 로드맵 파일의 오류를 먼저 고칩니다.
+  const head = readRoadmapFiles(ROOT, err);
+  const extensionPages = parsed
+    .filter((p) => pages[p.page.id] === p.page)
+    .map((p): ExtensionPage => ({ id: p.page.id, type: p.page.type, title: p.page.title, status: p.page.status, file: p.page.file, url: p.page.url, props: p.page.type === 'family' ? { ...p.page.props, theory: p.page.relations.theory?.[0] } : p.page.props, ...p.extension }));
+  const { findings, catalog } = checkExtension({ ...head, pages: extensionPages, base: basePath ? readBase(path.resolve(ROOT, basePath)) : undefined });
+  for (const f of findings) if (f.level !== 'notice') (f.level === 'error' ? err : warn)(f.file, `[${f.rule}] ${f.message}`);
+  return catalog;
+}
+
+const catalog = buildCatalog();
+
+/* ------------------------------------------------------------------ */
 /* 6. 쓰기와 보고                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -714,6 +786,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'kb-index.json'), JSON.stringify(index, null, 2));
 fs.writeFileSync(path.join(OUT_DIR, 'notebook-cells.json'), JSON.stringify(notebookCells));
 if (roadmapView) fs.writeFileSync(path.join(OUT_DIR, 'roadmap-view.json'), JSON.stringify(roadmapView, null, 2));
+if (catalog) fs.writeFileSync(path.join(OUT_DIR, 'catalog.json'), JSON.stringify(catalog, null, 2));
 // 작업자 편집 파일의 공개 JSON Schema(로드맵 편집기 정책안 24.10의 12). 사이트에서는 /schemas/로 받습니다.
 {
   const schemaText = JSON.stringify(roadmapEditJsonSchema(), null, 2) + '\n';
@@ -741,6 +814,9 @@ console.log(
 );
 if (roadmapView) {
   console.log(`[roadmap] v${roadmapView.version} · 노드 ${roadmapView.nodes.length}개 · 엣지 ${roadmapView.edges.length}개`);
+}
+if (catalog && (catalog.methods.length || catalog.slots.length)) {
+  console.log(`[catalog] 방법군 ${catalog.families.length}개 · 방법 ${catalog.methods.length}개(공개 ${catalog.methods.filter((m) => m.status === 'published').length}) · 슬롯 ${catalog.slots.length}개`);
 }
 for (const w of warnings) console.warn(`  경고  ${fmt(w)}`);
 for (const e of errors) console.error(`  오류  ${fmt(e)}`);
