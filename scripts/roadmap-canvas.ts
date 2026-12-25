@@ -161,9 +161,23 @@ function importCanvas() {
   }
   fs.writeFileSync(JSON_FILE, formatRoadmap(roadmap));
   const today = localDate();
-  fs.appendFileSync(CHANGELOG, `| ${roadmap.version} | ${today} | Obsidian Canvas에서 노드 ${moved}개의 좌표 조정 |\n`);
+  fs.writeFileSync(CHANGELOG, addVersionRow(fs.readFileSync(CHANGELOG, 'utf8'), `| ${roadmap.version} | ${today} | Obsidian Canvas에서 노드 ${moved}개의 좌표 조정 |`));
   console.log(`✔ 좌표 ${moved}개를 반영하고 version을 ${roadmap.version}로 올렸습니다. CHANGELOG에 한 줄을 추가했습니다.`);
   console.log('  "pnpm index"로 겹침·단계 상자 밖 검사를 다시 하세요.');
+}
+
+/**
+ * 판 표(버전 · 날짜 · 바뀐 점)의 마지막 줄 뒤에 넣습니다. 파일 끝에 붙이면 "어휘·레시피 변경" 표(로드맵 편집기 정책안 11.2)가
+ * 생긴 뒤에 엉뚱한 표로 들어갑니다.
+ */
+function addVersionRow(text: string, row: string) {
+  const lines = text.split('\n');
+  const head = lines.findIndex((l) => /^\|\s*버전\s*\|/.test(l));
+  if (head < 0) throw new Error('CHANGELOG.md에서 판 표(버전 · 날짜 · 바뀐 점)를 찾지 못했습니다');
+  let end = head;
+  while (lines[end + 1]?.startsWith('|')) end++;
+  lines.splice(end + 1, 0, row);
+  return lines.join('\n');
 }
 
 /** 사람이 고친 파일과 비슷하게: 노드·엣지 하나를 한 줄로 씁니다(변경 내역을 읽기 쉽게). */

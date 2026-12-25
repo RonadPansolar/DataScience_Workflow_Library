@@ -37,7 +37,8 @@ pnpm start        # out/ 폴더를 로컬에서 띄워 봅니다
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `pnpm index` | 지식 베이스와 로드맵을 검사하고 색인(`.generated/`)을 만듭니다. 규칙을 어기면 실패합니다. `--report <파일>`을 붙이면 결과를 JSON으로 저장합니다. |
+| `pnpm index` | 지식 베이스와 로드맵을 검사하고 색인(`.generated/`)을 만듭니다. 규칙을 어기면 실패합니다. `--report <파일>`을 붙이면 결과를 JSON으로, `--base <폴더>`를 붙이면 그 폴더의 저장소와 견줘 지운 어휘 값·방법 id·슬롯까지 봅니다. |
+| `pnpm index:sample` | 로드맵 확장의 견본(방법 3개)을 임시 폴더에 얹어 같은 검사를 돌립니다. 저장소 파일은 바꾸지 않습니다. |
 | `pnpm new <유형> <id> [하위 폴더]` | 템플릿으로 새 페이지를 만듭니다. 예: `pnpm new theory feature-scaling preprocessing` |
 | `pnpm notebooks` | `notebooks/`의 노트북을 다시 실행해 출력까지 저장합니다. 먼저 `pip install -r requirements.txt`. 파이썬은 `python3`·`python`·`py` 순으로 자동으로 찾고(Windows는 `python`부터), 환경 변수 `PYTHON`으로 직접 지정할 수도 있습니다. |
 | `pnpm canvas:export` / `pnpm canvas:import` | 로드맵을 Obsidian Canvas로 내보내 마우스로 배치를 고치고, 바뀐 좌표만 다시 가져옵니다. |
@@ -69,7 +70,7 @@ content/
     CHANGELOG.md            로드맵 변경 기록
   tags.json                 쓸 수 있는 태그 목록
 notebooks/                  실습 노트북 (출력 포함). data/ 에 합성 실습 데이터
-templates/                  페이지 유형별 템플릿 6개
+templates/                  페이지 유형별 템플릿 8개
 scripts/
   build-index.ts            검증 + 색인 생성 (kb-index.json, notebook-cells.json, roadmap-view.json)
   change-report.ts          Pull Request 변경 보고서 (GitHub Actions에서 사용)
@@ -98,6 +99,8 @@ pnpm new code sklearn-train-test-split           # 코드: 라이브러리 폴�
 pnpm new error pandas-settingwithcopywarning-chained
 pnpm new term term-overfitting
 pnpm new guide guide-titanic-survival
+pnpm new family fam-classification machine-learning/supervised/classification   # 방법군: 폴더의 index.mdx
+pnpm new method knn-classifier machine-learning/supervised/classification       # 방법: 방법군 폴더 안
 ```
 
 새 페이지는 `status: draft`로 시작합니다. 작성 중 페이지는 작성 현황 보드와 작업 목록에만 보이고, 공개 목록에서는 숨겨집니다.
@@ -184,6 +187,7 @@ missing_summary(df)
 - **배치 다듬기**: `pnpm canvas:export` → Obsidian에서 저장소 폴더를 보관함으로 열어 `content/roadmap/crisp-dm.canvas` 편집 → `pnpm canvas:import`. 또는 `/roadmap?edit=1`에서 노드를 옮기고 "JSON 내보내기"로 복사합니다.
 - **변경 기록**: 노드·엣지·기본 좌표를 바꾸면 `version`을 1 올리고 `CHANGELOG.md`에 한 줄을 남깁니다(`canvas:import`는 자동으로 합니다). 사용자 브라우저는 이 번호가 바뀌면 임시 편집을 버리고 완료 기록을 정리합니다.
 - **검사**: id 유일, 엣지 끝점 존재, 단계 상자 안·겹침 없음, 진행 엣지만으로 순환 금지, 판단 노드의 라벨 분기 2개 이상, 작업 노드 ↔ 작업 단계 페이지 1:1, 같은 단계 안 `order` 중복 금지
+- **확장**(구축 6-1): 작업 노드의 `slots`(작업 안에서 고를 결정), `content/roadmap/vocab.json`(통제 어휘), `content/kb/methods/`(방법·방법군), `content/roadmap/recipes/`(레시피)를 규칙 S·M·K·Q로 검사하고 `.generated/catalog.json`을 만듭니다. 오류 문장 앞의 `[S-3]` 같은 번호는 로드맵 편집기 정책안 12.5의 규칙입니다
 
 기본 로드맵은 관리자가 관리자용 서비스로 갱신한 `crisp-dm.json`으로 고정됩니다. 사용자가 화면에서 고친 내용은 **원본 데이터에 절대 반영되지 않습니다.**
 
