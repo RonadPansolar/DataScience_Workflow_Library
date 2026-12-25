@@ -34,7 +34,9 @@ export default defineConfig({
     locale: 'ko-KR',
     timezoneId: 'Asia/Seoul',
   },
-  expect: { toHaveScreenshot: { maxDiffPixels: 0, animations: 'disabled', caret: 'hide' } },
+  // threshold: 기본값 0.2는 옅은 색 차이를 같은 픽셀로 봅니다(카드의 흐림이 바뀌어도 거의 잡지 못함). 0은 같은 빌드를 두 번 찍어도
+  // 그림자 자리가 색 값 1~2만큼 흔들려 실패하므로, 그 흔들림만 넘기는 0.02를 씁니다.
+  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0.02, animations: 'disabled', caret: 'hide' } },
   webServer: {
     command: `pnpm exec serve "${siteDir}" -l ${PORT} --no-clipboard --no-port-switching`,
     url: `http://127.0.0.1:${PORT}/roadmap/`,

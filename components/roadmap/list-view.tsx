@@ -21,11 +21,11 @@ export function ListView({ view, onSelect }: { view: RoadmapView; onSelect: (id:
         return (
           <details key={ph.id} data-phase={ph.phase} open={i < 2} className="group rounded-xl border border-fd-border bg-[var(--phase-tint)]">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3">
-              <span className="flex size-6 items-center justify-center rounded-full bg-[var(--phase)] text-xs font-bold text-white dark:text-black">
+              <span className="flex size-6 items-center justify-center rounded-full bg-[var(--phase-ink)] text-xs font-bold text-white dark:text-black">
                 {i + 1}
               </span>
               <span className="flex-1">
-                <span className="block font-semibold text-[var(--phase)]">{ph.title}</span>
+                <span className="block font-semibold text-[var(--phase-ink)]">{ph.title}</span>
                 <span className="block text-xs text-fd-muted-foreground">{ph.en}</span>
               </span>
               <span className="text-xs text-fd-muted-foreground">
@@ -36,7 +36,7 @@ export function ListView({ view, onSelect }: { view: RoadmapView; onSelect: (id:
             <ol className="space-y-2 px-3 pb-3">
               {items.map((n) =>
                 n.type === 'task' ? (
-                  <li key={n.id} className={cn('flex items-center gap-3 rounded-lg border border-fd-border bg-fd-card px-3 py-2.5', n.status === 'draft' && 'opacity-70')}>
+                  <li key={n.id} className={cn('flex items-center gap-3 rounded-lg border border-fd-border px-3 py-2.5', n.status === 'draft' ? 'bg-fd-card/40' : 'bg-fd-card')}>
                     <button
                       type="button"
                       onClick={() => toggle(n.id)}
@@ -50,7 +50,7 @@ export function ListView({ view, onSelect }: { view: RoadmapView; onSelect: (id:
                       {isDone(n.id) && <Check className="size-4" strokeWidth={3} />}
                     </button>
                     <button type="button" onClick={() => onSelect(n.id)} className="min-w-0 flex-1 text-left">
-                      <span className="block truncate text-sm font-semibold">
+                      <span className={cn('block truncate text-sm', n.status === 'draft' ? 'font-medium text-fd-muted-foreground' : 'font-semibold')}>
                         {n.order}. {n.title}
                       </span>
                       <span className="block truncate text-xs text-fd-muted-foreground">

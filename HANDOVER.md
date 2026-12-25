@@ -390,7 +390,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - **라이선스**: 공용 부품(`packages/`)은 MIT(`packages/LICENSE`, 브랜치 `stage5/packages-license`). 콘텐츠와 사이트 코드의 라이선스는 아직입니다.
 - **5-4**(브랜치 `stage5/worker-mode`, `stage5/packages-license` 위): 작업자 모드(위 "로드맵"의 작업자 모드). 부품에 더한 것: `@dsl/schema`의 `roadmap-edit-format`(작업자 편집의 모양·상수·로드맵 편집기 판 `ROADMAP_EDITOR_VERSION` 1.1.0, Zod 없음)·`roadmap-edit`(Zod 스키마, `parseRoadmapEditFile`)·`roadmap-edit-json`(공개 JSON Schema), `@dsl/validate`의 `edges`(5.1 엣지 규칙, 편집기 `rules.ts`에서 옮김)·`roadmap-edit`(탭 저장 변환, 정본, 새 id, 그릴 자리)·`roadmap-edit-check`(검사, 다시 얹기, 파일). `@dsl/roadmap-ui`의 판단·최종 산출물 노드는 `mine`이면 "내 판단"·"내 산출물"로 보입니다. 첫 화면 묶음이 Zod 쪽 코드를 싣지 않도록 사이트는 하위 경로(`@dsl/validate/edges` 등)로 읽습니다.
 - **5-4 시험**: `pnpm test`(작업자 편집 표본), `e2e/roadmap-worker.spec.ts`(24.9의 1·2·4·5·7·8, axe), `e2e/first-load.spec.ts`와 `scripts/compare-first-load.ts`(첫 화면 스크립트 크기·그려지기까지의 시간을 기준 빌드와 견줌), `scripts/check-site-safety.ts`(빌드 결과에 토큰·저장소 쓰기·밖으로 보내기 코드가 없음, CI "콘텐츠 검사와 빌드"에도 있음). 동등 시험은 화면 그림·조작 결과·첫 화면 속도만 기준 빌드와 견주고, 작업자 모드 시험은 바꾼 빌드에서만 돕니다.
-- **axe**: 작업자 모드가 더한 화면(창, 상태 띠, 메뉴, 내 노드)은 위반 0입니다. 사이트 로드맵 화면에 원래 있던 위반(단계 제목·작성 중 칩 등의 글자 대비, `main` 랜드마크 겹침)은 고치면 동등 시험의 화면 그림이 바뀌므로 5-4에서 고치지 않았습니다(PR 본문 L5-1, 따로 고칠 일).
+- **axe**: 로드맵 화면 전체와 첫 화면의 위반이 0입니다(2026-12-25, 브랜치 `fix/roadmap-axe`, L5-1). 글자용 단계 색 `--phase-ink`를 더했고(밝은 화면에서만 `--phase`보다 진함), 작성 중 카드는 글자를 흐리는 대신 바탕·왼쪽 띠·제목을 옅게 합니다. `<main>`은 `HomeLayout`이 그리므로 홈 묶음의 페이지는 `<div>`를 씁니다. 캔버스에서는 axe가 대비를 판정하지 못하는 글자가 많아, `e2e/roadmap-worker.spec.ts`가 겹친 바탕과 투명도까지 셈해 4.5:1을 봅니다. 지식 베이스 페이지에 원래 있던 위반(목차 `region`, 할 일 칸 `label`, 단계 칩의 대비)은 아직입니다.
 
 ## 다음 할 일
 
@@ -412,7 +412,8 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - [ ] **사용자:** 공용 부품 Pull Request #2(5-1) → #3(5-2) → #4(MIT) → #5(5-4 작업자 모드)를 차례로 합치기. 합친 뒤 편집기 웹앱이 그 커밋으로 부품을 받음
 - [x] 화살표 모양 고치기와 파일 끌어 놓기(2026-12-25, 브랜치 `feature/edge-shape`)
 - [x] 5-4 작업자 모드(2026-12-20, 브랜치 `stage5/worker-mode`): 작업자 저장 어댑터와 schema 1 → 2 변환, 내 판단·산출물, 5.1 연결선, 파일 내보내기·가져오기와 다시 얹기, 같은 키, axe, 늦게 불러오기, 사이트 안전 검사
-- [ ] 로드맵 화면에 원래 있던 axe 위반(글자 대비, `main` 랜드마크) 고치기. 동등 시험의 화면 그림이 바뀌므로 따로 Pull Request로 하고 기준 그림을 그때 새로 받음(5-4 PR의 L5-1)
+- [x] 로드맵 화면에 원래 있던 axe 위반(글자 대비, `main` 랜드마크) 고치기(2026-12-25, 5-4 PR의 L5-1)
+- [ ] 지식 베이스 페이지의 axe 위반(목차 `region`, 할 일 칸 `label`, 단계 칩의 대비)
 - [ ] 편집기에만 있는 나머지 로드맵 규칙(N-4, N-10~13, E-8·9, G-3~5)을 `@dsl/validate`로 옮기기(E-2~E-5는 5-4에서 `edges`·`roadmap-edit-check`로 옮김)
 - [ ] 관리자용 서비스 프로젝트의 나머지 요청(데이터베이스 편집기 정책 14.1의 11개, 로드맵 정책안 23.1의 1~3·5~7·9, 24.10의 11·12). 라이선스, 검사 함수 분리, 편집 원본 묶음이 먼저
 
