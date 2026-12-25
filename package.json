@@ -71,6 +71,10 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "rehype-katex>katex": "$katex",
+      "micromark-extension-math>katex": "$katex"
+    }
   }
 }

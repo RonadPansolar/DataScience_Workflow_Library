@@ -50,7 +50,8 @@ export default function HomePage() {
   ];
 
   return (
-    <main className="flex flex-1 flex-col">
+    // main 랜드마크는 HomeLayout이 그리므로 여기서는 div를 씁니다.
+    <div className="flex flex-1 flex-col">
       {/* 첫 화면 */}
       <section className="border-b border-fd-border">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[1.05fr_1fr] md:px-6 md:py-20">
@@ -125,7 +126,7 @@ export default function HomePage() {
               >
                 <span className="absolute inset-y-0 left-0 w-1 bg-[var(--phase)]" aria-hidden />
                 <div className="flex items-center gap-2.5">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-[var(--phase)] text-sm font-bold text-white dark:text-black">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-[var(--phase-ink)] text-sm font-bold text-white dark:text-black">
                     {p.no}
                   </span>
                   <div className="min-w-0">
@@ -133,7 +134,7 @@ export default function HomePage() {
                     <p className="text-xs text-fd-muted-foreground">{p.info.en}</p>
                   </div>
                   {p.published === p.tasks.length && (
-                    <span className="ms-auto rounded-full bg-[var(--phase-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--phase)] ring-1 ring-[var(--phase)]/30">
+                    <span className="ms-auto rounded-full bg-[var(--phase-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--phase-ink)] ring-1 ring-[var(--phase)]/30">
                       작성 완료
                     </span>
                   )}
@@ -154,7 +155,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--phase)]">
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--phase-ink)]">
                   단계 개요 보기
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </span>
@@ -185,7 +186,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 
@@ -237,9 +238,9 @@ function MiniRoadmap({
               href={p.url}
               data-phase={p.ph}
               className="group flex min-w-0 flex-col gap-1.5 rounded-xl bg-[var(--phase-tint)] p-1.5 ring-1 ring-[var(--phase)]/25 transition hover:ring-[var(--phase)] md:p-2"
-              aria-label={`${p.no}단계 ${p.info.title}`}
+              aria-label={`${p.no}. ${p.info.title} 단계`}
             >
-              <span className="truncate text-center text-[11px] font-semibold text-[var(--phase)]">{p.no}</span>
+              <span className="truncate text-center text-[11px] font-semibold text-[var(--phase-ink)]">{p.no}</span>
               {p.tasks.map((t) => (
                 <span
                   key={t.id}
