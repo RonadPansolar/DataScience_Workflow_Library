@@ -7,7 +7,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./edges": "./src/edges.ts",
+    "./roadmap-edit": "./src/roadmap-edit.ts",
+    "./roadmap-edit-check": "./src/roadmap-edit-check.ts"
   },
   "dependencies": {
     "@dsl/schema": "workspace:*"

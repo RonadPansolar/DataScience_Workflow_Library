@@ -5,7 +5,9 @@
 #   1. 검사 문장·화면 데이터: packages/validate의 단위 시험(f1d89ff에서 받은 기대 결과)
 #   2. .generated/ 전체(roadmap-view.json은 바이트까지)
 #   3. 로드맵 화면 그림(밝게·어둡게, 지도·목록·미리보기, 첫 화면)이 픽셀까지 같음
-#   4. 임시 편집·완료 체크 조작의 결과(sessionStorage·localStorage)가 같음
+#   4. 임시 편집·완료 체크 조작의 결과(sessionStorage·localStorage)가 같음(구축 5-4부터 탭 저장 형식이 schema 2라 형식과 상관없는 모양으로 견줌)
+#   5. 로드맵 화면을 처음 열 때 받는 스크립트 크기와 그려지기까지의 시간이 늘지 않음(24.9의 8)
+# 바꾼 빌드에는 작업자 모드 시험(e2e/roadmap-worker.spec.ts, 24.9)과 사이트 안전 검사(24.9의 2)를 더 돌립니다.
 # 실패하면 산출물 equivalence-report에 두 빌드의 그림과 차이, 조작 결과가 남습니다.
 # 쌓은 Pull Request(5-2가 5-1 위)에서도 돌도록 base 브랜치를 가리지 않습니다.
 name: 공용 부품 동등 시험
@@ -111,14 +113,14 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: 기준 빌드의 화면 찍기와 조작
-        run: pnpm e2e --update-snapshots
+        run: pnpm e2e roadmap-screens roadmap-session first-load --update-snapshots
         env:
           SITE_DIR: ${{ env.WORK }}/site-base
           E2E_SNAPSHOT_DIR: ${{ env.WORK }}/screens
           E2E_OBSERVE_DIR: ${{ env.WORK }}/observe-base
 
       - name: 바꾼 빌드의 화면 견주기와 조작
-        run: pnpm e2e
+        run: pnpm e2e roadmap-screens roadmap-session first-load
         env:
           SITE_DIR: ${{ env.WORK }}/site-head
           E2E_SNAPSHOT_DIR: ${{ env.WORK }}/screens
@@ -126,6 +128,17 @@ jobs:
 
       - name: 조작 결과 동등
         run: diff -u "$WORK/observe-base/roadmap-session.json" "$WORK/observe-head/roadmap-session.json"
+
+      - name: 첫 화면 속도 비교 (24.9의 8)
+        run: pnpm exec tsx scripts/compare-first-load.ts "$WORK/observe-base/first-load.json" "$WORK/observe-head/first-load.json"
+
+      - name: 작업자 모드 시험 (24.9, 바꾼 빌드만)
+        run: pnpm e2e roadmap-worker
+        env:
+          SITE_DIR: ${{ env.WORK }}/site-head
+
+      - name: 사이트 안전 검사 (24.9의 2, 바꾼 빌드)
+        run: pnpm exec tsx scripts/check-site-safety.ts "$WORK/site-head"
 
       - name: 결과 남기기
         if: always()

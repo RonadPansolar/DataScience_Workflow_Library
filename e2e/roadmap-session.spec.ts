@@ -3,17 +3,21 @@
  * 같은 키와 같은 결과로 동작하는지 봅니다(로드맵 편집기 정책안 24.8의 5-2, 24.9의 1·3).
  * 결과는 sessionStorage "dsl:roadmap:crisp-dm:session"과 localStorage "dsl:roadmap:crisp-dm"로 확인하고,
  * E2E_OBSERVE_DIR가 있으면 단계마다 값을 JSON으로 남겨 두 빌드의 결과를 견줄 수 있게 합니다.
+ *
+ * 구축 5-4부터 탭 저장 형식이 schema 1에서 schema 2(작업자 편집, 정책안 24.4)로 바뀌었으므로, 두 형식을 같은 모양
+ * (옮긴 자리, 숨긴 노드, 내 연결선의 출발·도착)으로 읽어 견줍니다. 내 연결선은 5.1 규칙에 맞는 쌍(같은 단계의 건너뛰는 진행)으로 긋습니다.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { EDGE_COUNT, NODE_COUNT } from './roadmap-data';
 
 const SESSION_KEY = 'dsl:roadmap:crisp-dm:session';
 const PROGRESS_KEY = 'dsl:roadmap:crisp-dm';
 const isMac = process.platform === 'darwin';
 const MOD = isMac ? 'Meta' : 'Control';
 
-type Edit = { positions: Record<string, { x: number; y: number; p: string }>; hidden: string[]; edges: { id: string; from: string; to: string }[] };
+type Edit = { positions: Record<string, { x: number; y: number; p: string }>; hidden: string[]; edges: { from: string; to: string }[] };
 
 const observed: Record<string, unknown> = {};
 function observe(name: string, value: unknown) {
@@ -26,10 +30,17 @@ test.afterAll(() => {
   fs.writeFileSync(path.join(dir, 'roadmap-session.json'), JSON.stringify(observed, null, 2) + '\n');
 });
 
+/** 탭 저장소의 지금 편집을 형식과 상관없는 모양으로 읽습니다(schema 1: hidden 배열, schema 2: hidden.nodes). */
 async function present(page: Page): Promise<Edit | null> {
   return page.evaluate((key) => {
     const raw = window.sessionStorage.getItem(key);
-    return raw ? (JSON.parse(raw).present as Edit) : null;
+    if (!raw) return null;
+    const p = JSON.parse(raw).present as { positions: Edit['positions']; hidden: string[] | { nodes: string[] }; edges: { from: string; to: string }[] };
+    return {
+      positions: p.positions,
+      hidden: Array.isArray(p.hidden) ? p.hidden : p.hidden.nodes,
+      edges: p.edges.map((e) => ({ from: e.from, to: e.to })),
+    };
   }, SESSION_KEY);
 }
 
@@ -56,8 +67,8 @@ async function drag(page: Page, id: string, dx: number, dy: number) {
 test('처음 열면 기본 로드맵이고 화면 맞춤이 같습니다', async ({ page }) => {
   await page.goto('/roadmap/');
   await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
-  await expect(page.locator('.react-flow__node')).toHaveCount(34);
-  await expect(page.locator('.react-flow__edge')).toHaveCount(33);
+  await expect(page.locator('.react-flow__node')).toHaveCount(NODE_COUNT);
+  await expect(page.locator('.react-flow__edge')).toHaveCount(EDGE_COUNT);
   await page.waitForTimeout(300);
   observe('first viewport', await page.locator('.react-flow__viewport').getAttribute('style'));
   await page.getByRole('button', { name: '전체 보기' }).click();
@@ -94,19 +105,19 @@ test('숨기기, 내 연결선 잇기와 Delete로 지우기, Esc로 잇기 취�
   expect((await present(page))?.hidden).toEqual(['dp-integrate-data']);
 
   await page.waitForTimeout(400);
-  await node(page, 'du-describe-data').click({ position: { x: 110, y: 45 } });
+  await node(page, 'du-collect-initial-data').click({ position: { x: 110, y: 45 } });
   await panel.getByRole('button', { name: '여기서 선 잇기' }).click();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  await node(page, 'dp-select-data').click({ position: { x: 110, y: 45 } });
+  await node(page, 'du-explore-data').click({ position: { x: 110, y: 45 } });
   expect((await present(page))?.edges).toEqual([]);
 
   await page.waitForTimeout(400);
-  await node(page, 'du-describe-data').click({ position: { x: 110, y: 45 } });
+  await node(page, 'du-collect-initial-data').click({ position: { x: 110, y: 45 } });
   await panel.getByRole('button', { name: '여기서 선 잇기' }).click();
   await page.waitForTimeout(400);
-  await node(page, 'dp-select-data').click({ position: { x: 110, y: 45 } });
-  expect((await present(page))?.edges).toEqual([{ id: 'my-1', from: 'du-describe-data', to: 'dp-select-data' }]);
+  await node(page, 'du-explore-data').click({ position: { x: 110, y: 45 } });
+  expect((await present(page))?.edges).toEqual([{ from: 'du-collect-initial-data', to: 'du-explore-data' }]);
   await expect(page.locator('.react-flow__edge.custom')).toHaveCount(1);
   observe('after hide and connect', await present(page));
 

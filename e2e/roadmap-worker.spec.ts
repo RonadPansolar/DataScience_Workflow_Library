@@ -1,0 +1,360 @@
+/**
+ * 작업자 모드 시험(로드맵 편집기 정책안 24.9, 구축 5-4). 바꾼 빌드에서만 돌립니다(.github/workflows/equivalence.yml).
+ *
+ *  1. 같은 키: Delete(정본 노드 숨기기, 내 노드 지우기), F2(내 노드 고치기), Ctrl/⌘+Z·Y·Shift+Z      → 24.9의 1
+ *  2. 작업자 편집을 밖으로 보내지 않음(요청은 모두 같은 사이트의 받기 GET·HEAD)                                  → 24.9의 2 (빌드 결과 검사는 scripts/check-site-safety.ts)
+ *  3. 내보낸 파일을 다른 브라우저에서 가져오면 같은 화면                                              → 24.9의 4
+ *  4. 판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이 보임                                       → 24.9의 5
+ *  5. 키보드만으로 내 판단 노드와 내 연결선, axe 위반 없음                                            → 24.9의 7
+ *  6. 편집 부품은 편집을 시작할 때 불러옴                                                             → 24.9의 8 (속도는 first-load.spec.ts)
+ *  7. schema 1 → 2 변환, 판이 바뀌면 초기화 전에 파일로 내보내기를 권함                                → 24.4, 24.5, 11.3
+ * 24.9의 3(새로 고쳐도 남고 새 탭은 정본)은 roadmap-session.spec.ts가 기준 빌드와 함께 봅니다.
+ * 24.9의 6(관리자 모드로 가져오기)은 편집기 저장소의 시험이 이 시험이 내보낸 모양의 파일로 봅니다.
+ */
+import fs from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { OTHER_VERSION, VERSION } from './roadmap-data';
+
+const SESSION_KEY = 'dsl:roadmap:crisp-dm:session';
+const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
+
+type Overlay = {
+  positions: Record<string, { x: number; y: number; p: string }>;
+  hidden: { nodes: string[]; edges: string[] };
+  nodes: Record<string, unknown>[];
+  edges: { id: string; type: string; from: string; to: string; label?: string }[];
+};
+
+const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
+
+async function openRoadmap(page: Page, tasks = 24) {
+  await page.goto('/roadmap/');
+  await expect(page.locator('.react-flow__node-task')).toHaveCount(tasks);
+  await page.getByRole('button', { name: '전체 보기' }).click();
+  await page.waitForTimeout(400);
+}
+
+async function stored(page: Page): Promise<{ schema: number; roadmapVersion: number; present: Overlay } | null> {
+  return page.evaluate((key) => JSON.parse(window.sessionStorage.getItem(key) ?? 'null'), SESSION_KEY);
+}
+
+/** 탭 저장소에 미리 편집을 넣고 엽니다(처음 한 번만). */
+async function seed(page: Page, value: unknown) {
+  await page.addInitScript(
+    ([key, v]) => {
+      if (!window.sessionStorage.getItem(key as string)) window.sessionStorage.setItem(key as string, JSON.stringify(v));
+    },
+    [SESSION_KEY, value] as const,
+  );
+}
+
+const EMPTY: Overlay = { positions: {}, hidden: { nodes: [], edges: [] }, nodes: [], edges: [] };
+
+/** 판단 하나와 갈래 둘, 들어오는 진행 하나(24.4의 예와 같은 모양) */
+const DECISION_EDIT: Overlay = {
+  positions: { 'du-explore-data': { x: 40, y: 300, p: 'phase-du' } },
+  hidden: { nodes: ['dp-integrate-data'], edges: ['f-de-bu'] },
+  nodes: [{ id: 'my-dec-1', type: 'decision', parent: 'phase-bu', title: '분석 범위가 정해졌나?', description: '목표와 데이터 범위를 확인합니다.' }],
+  edges: [
+    { id: 'my-1', type: 'sequence', from: 'bu-produce-project-plan', to: 'my-dec-1' },
+    { id: 'my-2', type: 'branch', from: 'my-dec-1', to: 'phase-du', label: '예' },
+    { id: 'my-3', type: 'branch', from: 'my-dec-1', to: 'bu-assess-situation', label: '아니오' },
+  ],
+};
+
+/** 작업자 모드가 더한 화면(창, 상태 띠, 메뉴, 내 노드)의 axe 검사. 사이트에 원래 있던 위반은 따로 봅니다(PR 본문 L5-1). */
+async function axeWorker(page: Page, include: string[]) {
+  let builder = new AxeBuilder({ page });
+  for (const selector of include) builder = builder.include(selector);
+  const result = await builder.analyze();
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+test('키보드만으로 내 판단 노드와 내 연결선을 만듭니다(24.9의 7)', async ({ page }) => {
+  await openRoadmap(page);
+  // 캔버스의 작업 노드에 포커스를 두고, 그 뒤로는 키보드만 씁니다.
+  await node(page, 'bu-produce-project-plan').focus();
+  await page.keyboard.press('d');
+  const decision = page.getByRole('dialog', { name: '내 판단 더하기' });
+  await expect(decision).toBeVisible();
+  await expect(decision.getByLabel('단계(parent)')).toHaveValue('phase-bu');
+  await axeWorker(page, ['dialog[open]']);
+  await page.keyboard.type('분석 범위가 정해졌나?');
+  await page.keyboard.press('Enter');
+  await expect(decision).toBeHidden();
+  await expect(node(page, 'my-dec-1')).toBeVisible();
+  await expect(node(page, 'my-dec-1')).toContainText('내 판단');
+
+  // 갈래 "예": 내 판단 → 데이터 이해 단계
+  await node(page, 'my-dec-1').focus();
+  await page.keyboard.press('e');
+  const edge = page.getByRole('dialog', { name: '내 연결선 긋기' });
+  await expect(edge).toBeVisible();
+  await expect(edge.getByLabel('출발(from)')).toHaveValue('my-dec-1');
+  await expect(edge.getByLabel('도착(to)')).toBeFocused();
+  await page.keyboard.type('phase-du');
+  await expect(edge.getByLabel('도착(to)')).toHaveValue('phase-du');
+  await expect(edge.getByRole('radio', { name: /판단 갈래/ })).toBeChecked();
+  await axeWorker(page, ['dialog[open]']);
+  await page.keyboard.press('Tab'); // 종류(판단 갈래)
+  await page.keyboard.press('Tab'); // 라벨
+  await page.keyboard.type('예');
+  await page.keyboard.press('Enter');
+  await expect(edge).toBeHidden();
+
+  // 갈래 "아니오": 내 판단 → 2. 상황 평가하기
+  await node(page, 'my-dec-1').focus();
+  await page.keyboard.press('e');
+  await expect(edge).toBeVisible();
+  await page.keyboard.type('bu-assess');
+  await expect(edge.getByLabel('도착(to)')).toHaveValue('bu-assess-situation');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('아니오');
+  await page.keyboard.press('Enter');
+  await expect(edge).toBeHidden();
+
+  // 들어오는 진행: 4. 프로젝트 계획 세우기 → 내 판단(이을 수 있는 종류가 하나라 라벨 칸이 없음)
+  await node(page, 'bu-produce-project-plan').focus();
+  await page.keyboard.press('e');
+  await expect(edge).toBeVisible();
+  await page.keyboard.type('my-dec-1');
+  await expect(edge.getByLabel('도착(to)')).toHaveValue('my-dec-1');
+  await expect(edge.getByRole('radio', { name: /진행/ })).toBeChecked();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(edge.getByRole('button', { name: '연결선 긋기' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(edge).toBeHidden();
+
+  const s = await stored(page);
+  expect(s?.schema).toBe(2);
+  expect(s?.present.nodes).toEqual([{ id: 'my-dec-1', type: 'decision', parent: 'phase-bu', title: '분석 범위가 정해졌나?', description: '' }]);
+  expect(s?.present.edges).toEqual([
+    { id: 'my-1', type: 'branch', from: 'my-dec-1', to: 'phase-du', label: '예' },
+    { id: 'my-2', type: 'branch', from: 'my-dec-1', to: 'bu-assess-situation', label: '아니오' },
+    { id: 'my-3', type: 'sequence', from: 'bu-produce-project-plan', to: 'my-dec-1' },
+  ]);
+  await expect(page.locator('.react-flow__edge.custom')).toHaveCount(3);
+  await expect(page.getByTestId('worker-status')).toContainText(`이 탭에만 저장됨 · 정본 v${VERSION} · 문제 0`);
+
+  // 만들 수 없는 쌍은 그 자리에서 막고 까닭을 보입니다(19.4): 다른 단계의 작업으로 가는 진행
+  await node(page, 'bu-produce-project-plan').focus();
+  await page.keyboard.press('e');
+  await page.keyboard.type('du-collect');
+  await expect(edge.getByText(/이을 수 있는 엣지 종류가 없습니다/)).toBeVisible();
+  await expect(edge.getByRole('button', { name: '연결선 긋기' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(edge).toBeHidden();
+
+  // 상태 띠·내 편집 목록·메뉴의 axe(키보드로 엶)
+  await axeWorker(page, ['[data-testid="worker-status"]', '.react-flow__node[data-id="my-dec-1"]']);
+  await page.getByRole('button', { name: '로드맵 설정' }).focus();
+  await page.keyboard.press('Enter');
+  await axeWorker(page, ['.roadmap-menu']);
+  await page.getByRole('button', { name: '내 편집 목록…' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: '내 편집 목록' })).toBeVisible();
+  await axeWorker(page, ['dialog[open]']);
+});
+
+test('Delete·F2·Esc와 되돌리기가 같은 키로 동작합니다(24.9의 1)', async ({ page }) => {
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: { ...EMPTY, nodes: DECISION_EDIT.nodes }, future: [] });
+  await openRoadmap(page);
+  // 정본 노드에서 Delete는 숨기기
+  await node(page, 'dp-integrate-data').focus();
+  await page.keyboard.press('Delete');
+  await expect(node(page, 'dp-integrate-data')).toHaveCount(0);
+  expect((await stored(page))?.present.hidden.nodes).toEqual(['dp-integrate-data']);
+  // 내 노드에서 F2는 고치기 창
+  await node(page, 'my-dec-1').focus();
+  await page.keyboard.press('F2');
+  const dialog = page.getByRole('dialog', { name: '내 판단 고치기' });
+  await expect(dialog.getByLabel('제목(title)')).toBeFocused();
+  await page.keyboard.press(`${MOD}+a`);
+  await page.keyboard.type('범위를 다시 볼까?');
+  await page.keyboard.press('Enter');
+  await expect(node(page, 'my-dec-1')).toContainText('범위를 다시 볼까?');
+  // 내 노드에서 Delete는 지우기
+  await node(page, 'my-dec-1').focus();
+  await page.keyboard.press('Delete');
+  await expect(node(page, 'my-dec-1')).toHaveCount(0);
+  expect((await stored(page))?.present.nodes).toEqual([]);
+  // 되돌리기 두 번, 다시 하기(Ctrl+Y, Ctrl/⌘+Shift+Z)
+  await page.locator('.react-flow__pane').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press(`${MOD}+z`);
+  await expect(node(page, 'my-dec-1')).toContainText('범위를 다시 볼까?');
+  await page.keyboard.press(`${MOD}+z`);
+  await expect(node(page, 'my-dec-1')).toContainText('분석 범위가 정해졌나?');
+  await page.keyboard.press('Control+y');
+  await expect(node(page, 'my-dec-1')).toContainText('범위를 다시 볼까?');
+  await page.keyboard.press(`${MOD}+Shift+z`);
+  await expect(node(page, 'my-dec-1')).toHaveCount(0);
+  // Esc는 잇기를 취소
+  await node(page, 'bu-assess-situation').click({ position: { x: 110, y: 45 } });
+  await page.getByRole('complementary', { name: '선택한 항목 미리보기' }).getByRole('button', { name: '여기서 선 잇기' }).click();
+  await expect(page.getByText(/에서 이을 노드를 누르세요/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByText(/에서 이을 노드를 누르세요/)).toBeHidden();
+});
+
+test('파일로 내보내 다른 브라우저에서 가져오면 같은 화면이고, 요청은 모두 같은 사이트의 받기(GET·HEAD)입니다(24.9의 2·4)', async ({ page, browser }) => {
+  const requests: string[] = [];
+  const watch = (p: Page) =>
+    p.on('request', (r) => {
+      const url = new URL(r.url());
+      // 사이트 자신의 파일 받기(GET)와 링크 미리 받기(HEAD)만 있어야 합니다. 몸통을 보내는 요청(POST 등)이나 다른 곳으로 가는 요청은 없습니다.
+      if (!['GET', 'HEAD'].includes(r.method()) || url.hostname !== '127.0.0.1' || r.postData() !== null) requests.push(`${r.method()} ${r.url()}`);
+    });
+  watch(page);
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: DECISION_EDIT, future: [] });
+  await openRoadmap(page, 23);
+  await expect(page.locator('.react-flow__edge.custom')).toHaveCount(3);
+  // Ctrl/⌘+S는 파일로 내보내기 창
+  await page.locator('.react-flow__pane').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press(`${MOD}+s`);
+  const dialog = page.getByRole('dialog', { name: '파일로 내보내기' });
+  await expect(dialog).toBeVisible();
+  await axeWorker(page, ['dialog[open]']);
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: '파일 내려받기' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^roadmap-edit-\d{4}-\d{2}-\d{2}\.dsl-roadmap-edit\.json$/);
+  const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
+  expect(file).toMatchObject({ kind: 'dsl.roadmap-edit', schemaVersion: 2, basedOn: { roadmap: 'crisp-dm', roadmapVersion: VERSION } });
+  expect({ positions: file.positions, hidden: file.hidden, nodes: file.nodes, edges: file.edges }).toEqual(DECISION_EDIT);
+  const boxes = async (p: Page) => Promise.all(['my-dec-1', 'du-explore-data', 'phase-du', 'deliv-final-report'].map((id) => node(p, id).boundingBox()));
+  const before = await boxes(page);
+
+  // 다른 브라우저(새 문맥)에서 가져오기
+  const other = await browser.newContext();
+  const fresh = await other.newPage();
+  watch(fresh);
+  await openRoadmap(fresh);
+  await fresh.getByRole('button', { name: '로드맵 설정' }).click();
+  await fresh.getByRole('button', { name: '파일 가져오기…' }).click();
+  const importer = fresh.getByRole('dialog', { name: '파일 가져오기' });
+  await importer.getByLabel('파일 고르기').setInputFiles((await download.path())!);
+  await expect(importer.getByText('내 노드 1')).toBeVisible();
+  await expect(importer.getByText(/뺀 항목/)).toHaveCount(0);
+  await axeWorker(fresh, ['dialog[open]']);
+  await importer.getByRole('button', { name: '가져와 바꾸기' }).click();
+  await expect(importer).toBeHidden();
+  expect((await stored(fresh))?.present).toEqual(DECISION_EDIT);
+  await fresh.getByRole('button', { name: '전체 보기' }).click();
+  await fresh.waitForTimeout(400);
+  expect(await boxes(fresh)).toEqual(before);
+  await expect(fresh.locator('.react-flow__edge.custom')).toHaveCount(3);
+  await other.close();
+  expect(requests).toEqual([]);
+});
+
+test('판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이 보입니다(24.9의 5)', async ({ page }) => {
+  await openRoadmap(page);
+  const file = {
+    kind: 'dsl.roadmap-edit',
+    schemaVersion: 2,
+    editor: '1.1.0',
+    basedOn: { roadmap: 'crisp-dm', roadmapVersion: OTHER_VERSION },
+    positions: { 'du-explore-data': { x: 40, y: 300, p: 'phase-du' }, 'du-old-task': { x: 0, y: 60, p: 'phase-du' }, 'dp-clean-data': { x: 40, y: 180, p: 'phase-du' } },
+    hidden: { nodes: ['dp-integrate-data', 'dp-old-task'], edges: ['s-old-1'] },
+    nodes: DECISION_EDIT.nodes,
+    edges: [...DECISION_EDIT.edges, { id: 'my-4', type: 'branch', from: 'my-dec-1', to: 'du-old-task', label: '다시' }],
+  };
+  await page.getByRole('button', { name: '로드맵 설정' }).click();
+  await page.getByRole('button', { name: '파일 가져오기…' }).click();
+  const importer = page.getByRole('dialog', { name: '파일 가져오기' });
+  await importer.getByLabel('파일 고르기').setInputFiles({ name: 'old.dsl-roadmap-edit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect(importer.getByText(`정본 v${OTHER_VERSION} 기준이라 지금 정본 v${VERSION}에 다시 얹었습니다`)).toBeVisible();
+  const dropped = importer.getByRole('list', { name: '뺀 항목' }).getByRole('listitem');
+  await expect(dropped).toHaveCount(5);
+  await expect(importer.getByText('뺀 항목 5개')).toBeVisible();
+  await expect(dropped.filter({ hasText: 'du-old-task' }).first()).toContainText('정본에 없는 노드입니다');
+  await expect(dropped.filter({ hasText: 'dp-clean-data' })).toContainText('부모 단계가 바뀌었습니다');
+  await expect(dropped.filter({ hasText: 'my-4' })).toContainText('E-1');
+  await importer.getByRole('button', { name: '가져와 바꾸기' }).click();
+  const s = await stored(page);
+  expect(Object.keys(s!.present.positions)).toEqual(['du-explore-data']);
+  expect(s!.present.hidden).toEqual({ nodes: ['dp-integrate-data'], edges: [] });
+  expect(s!.present.edges.map((e) => e.id)).toEqual(['my-1', 'my-2', 'my-3']);
+
+  // 스키마 오류인 파일은 거부합니다(24.5)
+  await page.getByRole('button', { name: '로드맵 설정' }).click();
+  await page.getByRole('button', { name: '파일 가져오기…' }).click();
+  await importer.getByLabel('파일 고르기').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, nodes: [{ id: 'dec-x', type: 'decision', parent: 'phase-bu', title: 'x', description: '' }] })) });
+  await expect(importer.getByRole('alert')).toContainText('형식이 맞지 않아 가져오지 않습니다');
+  await expect(importer.getByRole('button', { name: '가져와 바꾸기' })).toHaveCount(0);
+});
+
+test('편집 부품은 편집을 시작할 때 불러옵니다(24.9의 8)', async ({ page }) => {
+  const scripts: Promise<string>[] = [];
+  page.on('response', (r) => {
+    if (r.request().resourceType() === 'script') scripts.push(r.text().catch(() => ''));
+  });
+  await openRoadmap(page);
+  await page.waitForLoadState('networkidle');
+  const first = await Promise.all(scripts);
+  // 창(가져오기)의 글자는 편집 부품에만 있습니다.
+  expect(first.some((text) => text.includes('가져와 바꾸기'))).toBe(false);
+  await node(page, 'bu-assess-situation').focus();
+  await page.keyboard.press('d');
+  await expect(page.getByRole('dialog', { name: '내 판단 더하기' })).toBeVisible();
+  const after = await Promise.all(scripts);
+  expect(after.length).toBeGreaterThan(first.length);
+  expect(after.some((text) => text.includes('가져와 바꾸기'))).toBe(true);
+});
+
+test('지금 형식(schema 1)의 임시 편집을 schema 2로 바꾸고, 5.1에 어긋나는 옛 연결선은 경고로만 보입니다(24.4)', async ({ page }) => {
+  await seed(page, {
+    schema: 1,
+    roadmapVersion: VERSION,
+    past: [],
+    present: { positions: { 'du-explore-data': { x: 40, y: 300, p: 'phase-du' } }, hidden: ['dp-integrate-data'], edges: [{ id: 'my-1', from: 'du-describe-data', to: 'dp-select-data' }] },
+    future: [],
+  });
+  await openRoadmap(page, 23);
+  await expect(node(page, 'dp-integrate-data')).toHaveCount(0);
+  await expect(page.locator('.react-flow__edge.custom')).toHaveCount(1);
+  await expect(page.getByTestId('worker-status')).toContainText('문제 1');
+  await page.getByRole('button', { name: '내 편집 목록' }).click();
+  await expect(page.getByRole('dialog', { name: '내 편집 목록' })).toContainText('[E-2]');
+  await page.keyboard.press('Escape');
+  // 다음 편집부터 schema 2로 저장(옛 연결선은 sequence로 남음)
+  await node(page, 'bu-assess-situation').focus();
+  await page.keyboard.press('Delete');
+  const s = await stored(page);
+  expect(s?.schema).toBe(2);
+  expect(s?.present.hidden.nodes).toEqual(['dp-integrate-data', 'bu-assess-situation']);
+  expect(s?.present.edges).toEqual([{ id: 'my-1', type: 'sequence', from: 'du-describe-data', to: 'dp-select-data' }]);
+});
+
+test('판이 바뀌면 초기화하기 전에 파일로 내보내기를 한 번 권합니다(24.5, 11.3)', async ({ page }) => {
+  await seed(page, { schema: 2, roadmapVersion: OTHER_VERSION, past: [], present: DECISION_EDIT, future: [] });
+  await page.goto('/roadmap/');
+  await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
+  await expect(page.locator('.react-flow__edge.custom')).toHaveCount(0);
+  const toast = page.getByRole('status').filter({ hasText: `로드맵이 v${OTHER_VERSION}에서 v${VERSION}(으)로 바뀌어` });
+  await expect(toast).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), toast.getByRole('button', { name: '파일로 내보내기' }).click()]);
+  const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
+  expect(file.basedOn).toEqual({ roadmap: 'crisp-dm', roadmapVersion: OTHER_VERSION });
+  await expect(toast).toBeHidden();
+  expect((await stored(page))?.roadmapVersion).toBe(VERSION);
+  await page.reload();
+  await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
+  await expect(page.getByText(`로드맵이 v${OTHER_VERSION}에서`)).toHaveCount(0);
+});
+
+test('작업자 편집을 얹어도 화면 전체의 axe 위반이 늘지 않습니다(사이트에 원래 있던 위반은 PR 본문 L5-1)', async ({ page, browser }) => {
+  const violations = async (p: Page) =>
+    new Set((await new AxeBuilder({ page: p }).analyze()).violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(' ')}`)));
+  const pristine = await browser.newContext();
+  const plain = await pristine.newPage();
+  await openRoadmap(plain);
+  const before = await violations(plain);
+  await pristine.close();
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: DECISION_EDIT, future: [] });
+  await openRoadmap(page, 23);
+  await expect(page.getByTestId('worker-status')).toContainText('문제 0');
+  const added = [...(await violations(page))].filter((v) => !before.has(v));
+  expect(added).toEqual([]);
+});

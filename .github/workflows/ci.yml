@@ -77,6 +77,11 @@ jobs:
           # Pull Request: 내려받은 미리보기를 어느 폴더에서나 열 수 있게 주소 앞부분 없이 빌드합니다.
           BASE_PATH: ${{ github.event_name == 'push' && (vars.BASE_PATH || format('/{0}', github.event.repository.name)) || '' }}
 
+      # 로드맵 편집기 정책안 24.9의 2: 빌드 결과에 GitHub 토큰, 저장소에 쓰는 코드, 작업자 편집을 밖으로 보내는 코드가 없음
+      - name: 사이트 안전 검사
+        if: steps.build.outcome == 'success'
+        run: pnpm exec tsx scripts/check-site-safety.ts out
+
       # ---------- Pull Request: 변경 보고서 ----------
 
       - name: 합칠 대상(main) 색인 만들기

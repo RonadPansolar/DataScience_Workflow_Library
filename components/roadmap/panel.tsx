@@ -1,19 +1,23 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Bug, Code2, EyeOff, Spline, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Bug, Code2, EyeOff, Pencil, Spline, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useProgress } from '@/lib/progress';
 import { LEVEL_LABEL, PHASE_INFO } from '@/lib/kb-schema';
 import type { RoadmapView, ViewNode, ViewTaskNode } from '@/lib/roadmap-schema';
-import type { CustomEdge } from '@/lib/roadmap-session';
+import type { RoadmapEditEdge } from '@dsl/schema/roadmap-edit-format';
 
 /** 미리보기에서 쓰는 임시 편집 동작 (탭을 닫으면 사라짐, 원본 로드맵은 그대로) */
 export interface PanelEditing {
-  customEdges: CustomEdge[];
+  customEdges: readonly RoadmapEditEdge[];
   titleOf: (id: string) => string;
+  /** 정본 노드 숨기기(단계 노드와 내 노드에는 없음) */
   onHide?: () => void;
   onConnect: () => void;
   onRemoveEdge: (id: string) => void;
+  /** 내 노드(my-…) 고치기·지우기(로드맵 편집기 정책안 24.3) */
+  onEditMine?: () => void;
+  onRemoveMine?: () => void;
 }
 
 function LinkList({ icon, title, items }: { icon: React.ReactNode; title: string; items: { id: string; title: string; url: string }[] }) {
@@ -69,8 +73,8 @@ export function PreviewPanel({
           <div className="text-xs font-medium text-[var(--phase)]">
             {info.title} · {info.en}
             {node.type === 'task' && ` · ${node.order}번째 작업`}
-            {node.type === 'decision' && ' · 판단'}
-            {node.type === 'deliverable' && ' · 최종 산출물'}
+            {node.type === 'decision' && (editing?.onRemoveMine ? ' · 내 판단' : ' · 판단')}
+            {node.type === 'deliverable' && (editing?.onRemoveMine ? ' · 내 산출물' : ' · 최종 산출물')}
           </div>
           <h2 className="mt-0.5 text-lg font-bold leading-snug">{node.title}</h2>
           {node.type === 'task' && <div className="text-xs text-fd-muted-foreground">{node.crispTask}</div>}
@@ -147,6 +151,18 @@ export function PreviewPanel({
                   숨기기
                 </button>
               )}
+              {editing.onEditMine && (
+                <button type="button" onClick={editing.onEditMine} className="inline-flex h-8 items-center gap-1 rounded-md border border-fd-border px-2 text-xs hover:bg-fd-accent">
+                  <Pencil className="size-3.5" aria-hidden />
+                  고치기
+                </button>
+              )}
+              {editing.onRemoveMine && (
+                <button type="button" onClick={editing.onRemoveMine} className="inline-flex h-8 items-center gap-1 rounded-md border border-fd-border px-2 text-xs text-red-700 hover:bg-red-500/10 dark:text-red-300">
+                  <Trash2 className="size-3.5" aria-hidden />
+                  지우기
+                </button>
+              )}
             </div>
             {editing.customEdges.length > 0 && (
               <ul className="mt-2 space-y-1">
@@ -154,6 +170,7 @@ export function PreviewPanel({
                   <li key={e.id} className="flex items-center gap-1.5 text-xs">
                     <span className="truncate">
                       내 연결: {editing.titleOf(e.from)} → {editing.titleOf(e.to)}
+                      {e.label ? ` (${e.label})` : ''}
                     </span>
                     <button
                       type="button"

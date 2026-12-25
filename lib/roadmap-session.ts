@@ -1,106 +1,61 @@
 'use client';
 /**
- * 로드맵 임시 편집 (사용자 결정 2026-12-10)
+ * 로드맵 작업자 모드의 탭 저장 (사용자 결정 2026-12-10, 로드맵 편집기 정책안 24.3~24.5, 구축 5-4)
  *
- * - 사용자는 자기 작업에 맞게 로드맵을 임시로 고칠 수 있습니다: 노드 옮기기, 작업 숨기기, 내 연결선 긋기.
- * - 고친 내용은 이 브라우저 탭의 sessionStorage에만 있습니다. 탭(세션)을 닫고 다시 오면 기본 로드맵으로 돌아갑니다.
- * - 원본 데이터(content/roadmap/crisp-dm.json)와 빌드 결과는 절대 바꾸지 않습니다. 기본 로드맵은 관리자가
- *   관리자용 서비스로 갱신한 내용으로 고정됩니다.
- * - 되돌리기(Undo)·다시 실행(Redo)·초기화(Reset)를 지원합니다. 초기화도 한 번의 편집이라 되돌릴 수 있습니다.
+ * - 방문자(작업자)는 사이트에 빌드된 정본 위에 "내 편집"을 얹어 자기 작업에 맞게 로드맵을 고칩니다:
+ *   노드 옮기기, 정본 노드·엣지 숨기기, 내 판단·최종 산출물 노드(my-…), 내 연결선(my-…, 5.1 규칙).
+ * - 고친 내용은 이 브라우저 탭의 sessionStorage에만 있습니다. 같은 탭에서는 새로 고쳐도 남고, 탭을 닫으면 정본으로 돌아갑니다.
+ * - 원본 데이터(content/roadmap/crisp-dm.json)와 빌드 결과는 절대 바꾸지 않습니다. 어떤 서버에도 보내지 않고,
+ *   관리자 모드로 가는 길은 작업자 편집 파일(내려받기)뿐입니다(24.5, 24.6).
+ * - 되돌리기·다시 하기는 탭마다 100번, 초기화도 한 번의 편집이라 되돌릴 수 있습니다.
  *
  * sessionStorage 키 "dsl:roadmap:crisp-dm:session"
- *   { schema, roadmapVersion, past: Edit[], present: Edit, future: Edit[] }
- * 완료 체크(진행 기록)는 편집이 아니므로 여기가 아니라 lib/progress.ts(localStorage)에 남습니다.
+ *   { schema: 2, roadmapVersion, past, present, future }  present는 겹침(@dsl/schema의 RoadmapEditOverlay)
+ * 지금까지의 schema 1(positions, hidden: string[], edges: {id, from, to}[])은 읽을 때 schema 2로 바꿉니다(24.4).
+ * 완료 체크(진행 기록)는 편집이 아니므로 lib/progress.ts(localStorage)에 남습니다.
+ * 저장 형식과 변환은 공용 부품 @dsl/validate/roadmap-edit에 있고 편집기 웹앱도 같은 코드를 씁니다.
  */
 import { useCallback, useSyncExternalStore } from 'react';
+import type { RoadmapEditOverlay } from '@dsl/schema/roadmap-edit-format';
+import {
+  EMPTY_ROADMAP_EDIT,
+  ROADMAP_HISTORY_LIMIT,
+  ROADMAP_SESSION_KEY,
+  ROADMAP_SESSION_SCHEMA,
+  isEmptyRoadmapEdit,
+  readRoadmapEditSession,
+  type RoadmapEditSession,
+} from '@dsl/validate/roadmap-edit';
 
-export const SESSION_KEY = 'dsl:roadmap:crisp-dm:session';
-const SCHEMA = 1;
-/** 되돌리기 기록은 최근 100번까지 */
-export const HISTORY_LIMIT = 100;
+export const SESSION_KEY = ROADMAP_SESSION_KEY;
+export const HISTORY_LIMIT = ROADMAP_HISTORY_LIMIT;
+export type RoadmapEdit = RoadmapEditOverlay;
+export const EMPTY_EDIT = EMPTY_ROADMAP_EDIT;
 
-export interface SessionPosition {
-  x: number;
-  y: number;
-  /** 옮길 당시의 부모(단계) 노드 id. 없으면 '' */
-  p: string;
-}
-
-export interface CustomEdge {
-  id: string;
-  from: string;
-  to: string;
-}
-
-export interface RoadmapEdit {
-  /** 옮긴 노드의 위치 (부모 기준 상대 좌표) */
-  positions: Record<string, SessionPosition>;
-  /** 숨긴 노드 id */
-  hidden: string[];
-  /** 사용자가 그은 연결선 */
-  edges: CustomEdge[];
-}
-
-interface Stored {
-  schema: number;
-  roadmapVersion: number;
-  past: RoadmapEdit[];
-  present: RoadmapEdit;
-  future: RoadmapEdit[];
-}
-
-export const EMPTY_EDIT: RoadmapEdit = Object.freeze({ positions: {}, hidden: [], edges: [] }) as RoadmapEdit;
-
-const EMPTY: Stored = Object.freeze({
-  schema: SCHEMA,
+const EMPTY: RoadmapEditSession = Object.freeze({
+  schema: ROADMAP_SESSION_SCHEMA,
   roadmapVersion: 0,
   past: [],
-  present: EMPTY_EDIT,
+  present: EMPTY_ROADMAP_EDIT,
   future: [],
-}) as Stored;
+}) as RoadmapEditSession;
 
 let storageOk = true;
-let memory: Stored = EMPTY;
+let memory: RoadmapEditSession = EMPTY;
 let lastRaw: string | null | undefined;
-let lastParsed: Stored = EMPTY;
+let lastParsed: RoadmapEditSession = EMPTY;
 const listeners = new Set<() => void>();
 
-function sanitizeEdit(e: unknown): RoadmapEdit {
-  if (!e || typeof e !== 'object') return EMPTY_EDIT;
-  const d = e as Partial<RoadmapEdit>;
-  const positions: Record<string, SessionPosition> = {};
-  if (d.positions && typeof d.positions === 'object') {
-    for (const [id, p] of Object.entries(d.positions)) {
-      if (p && typeof p.x === 'number' && typeof p.y === 'number') positions[id] = { x: p.x, y: p.y, p: typeof p.p === 'string' ? p.p : '' };
-    }
-  }
-  return {
-    positions,
-    hidden: Array.isArray(d.hidden) ? d.hidden.filter((v): v is string => typeof v === 'string') : [],
-    edges: Array.isArray(d.edges)
-      ? d.edges.filter((v): v is CustomEdge => !!v && typeof v.id === 'string' && typeof v.from === 'string' && typeof v.to === 'string')
-      : [],
-  };
-}
-
-function parse(raw: string | null): Stored {
+function parse(raw: string | null): RoadmapEditSession {
   if (!raw) return EMPTY;
   try {
-    const d = JSON.parse(raw) as Partial<Stored>;
-    if (d.schema !== SCHEMA) return EMPTY;
-    return {
-      schema: SCHEMA,
-      roadmapVersion: typeof d.roadmapVersion === 'number' ? d.roadmapVersion : 0,
-      past: Array.isArray(d.past) ? d.past.map(sanitizeEdit) : [],
-      present: sanitizeEdit(d.present),
-      future: Array.isArray(d.future) ? d.future.map(sanitizeEdit) : [],
-    };
+    return readRoadmapEditSession(JSON.parse(raw)) ?? EMPTY;
   } catch {
     return EMPTY;
   }
 }
 
-function getSnapshot(): Stored {
+function getSnapshot(): RoadmapEditSession {
   if (!storageOk) return memory;
   let raw: string | null;
   try {
@@ -117,7 +72,7 @@ function getSnapshot(): Stored {
 
 const getServerSnapshot = () => EMPTY;
 
-function write(next: Stored) {
+function write(next: RoadmapEditSession) {
   memory = next;
   if (storageOk) {
     try {
@@ -136,26 +91,33 @@ function subscribe(listener: () => void) {
   };
 }
 
-const isEmptyEdit = (e: RoadmapEdit) => Object.keys(e.positions).length === 0 && e.hidden.length === 0 && e.edges.length === 0;
+/** 이 탭에 저장할 수 있는지(사생활 보호 창 등에서는 메모리로 동작하고 파일 내보내기를 권함, 24.5) */
+export function isSessionStorageAvailable(): boolean {
+  getSnapshot();
+  return storageOk;
+}
 
 export function useRoadmapSession(roadmapVersion: number) {
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const current = s.roadmapVersion === roadmapVersion ? s : { ...EMPTY, roadmapVersion };
+  // 판이 바뀌어 초기화될 임시 편집(11.3). 초기화하기 전에 파일로 내보내기를 한 번 권합니다(24.5).
+  const stale = s.roadmapVersion !== roadmapVersion && s.roadmapVersion > 0 && !isEmptyRoadmapEdit(s.present) ? { roadmapVersion: s.roadmapVersion, edit: s.present } : null;
 
-  /** 편집 한 번을 기록합니다. (이전 상태는 되돌리기 기록으로, 다시 실행 기록은 비움) */
+  /** 편집 한 번을 기록합니다. (이전 상태는 되돌리기 기록으로, 다시 하기 기록은 비움) */
   const apply = useCallback(
     (change: (prev: RoadmapEdit) => RoadmapEdit) => {
       const cur = getSnapshot();
       const base = cur.roadmapVersion === roadmapVersion ? cur : { ...EMPTY, roadmapVersion };
       const next = change(base.present);
-      if (JSON.stringify(next) === JSON.stringify(base.present)) return;
+      if (JSON.stringify(next) === JSON.stringify(base.present)) return false;
       write({
-        schema: SCHEMA,
+        schema: ROADMAP_SESSION_SCHEMA,
         roadmapVersion,
         past: [...base.past, base.present].slice(-HISTORY_LIMIT),
         present: next,
         future: [],
       });
+      return true;
     },
     [roadmapVersion],
   );
@@ -166,7 +128,7 @@ export function useRoadmapSession(roadmapVersion: number) {
     write({
       ...cur,
       past: cur.past.slice(0, -1),
-      present: cur.past[cur.past.length - 1],
+      present: cur.past[cur.past.length - 1]!,
       future: [cur.present, ...cur.future].slice(0, HISTORY_LIMIT),
     });
     return true;
@@ -178,7 +140,7 @@ export function useRoadmapSession(roadmapVersion: number) {
     write({
       ...cur,
       past: [...cur.past, cur.present].slice(-HISTORY_LIMIT),
-      present: cur.future[0],
+      present: cur.future[0]!,
       future: cur.future.slice(1),
     });
     return true;
@@ -188,19 +150,26 @@ export function useRoadmapSession(roadmapVersion: number) {
   const reset = useCallback(() => {
     const cur = getSnapshot();
     const base = cur.roadmapVersion === roadmapVersion ? cur : { ...EMPTY, roadmapVersion };
-    if (isEmptyEdit(base.present)) return false;
+    if (isEmptyRoadmapEdit(base.present)) return false;
     apply(() => EMPTY_EDIT);
     return true;
   }, [apply, roadmapVersion]);
+
+  /** 판이 바뀐 옛 임시 편집을 버리고 이 판으로 시작합니다(토스트를 한 번만 보이려고 비운 기록을 씀). */
+  const dropStale = useCallback(() => {
+    write({ ...EMPTY, roadmapVersion });
+  }, [roadmapVersion]);
 
   return {
     edit: current.present,
     canUndo: current.past.length > 0,
     canRedo: current.future.length > 0,
-    isModified: !isEmptyEdit(current.present),
+    isModified: !isEmptyRoadmapEdit(current.present),
+    stale,
     apply,
     undo,
     redo,
     reset,
+    dropStale,
   };
 }
