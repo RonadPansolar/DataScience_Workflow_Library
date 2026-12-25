@@ -179,7 +179,7 @@ missing_summary(df)
 로드맵의 기준 데이터는 `content/roadmap/crisp-dm.json` 하나입니다.
 
 - **노드**: `phase`(단계 6개), `task`(작업 24개, id = 작업 단계 페이지 id), `decision`(판단 2개), `deliverable`(최종 산출물 2개)
-- **엣지**: `sequence`(진행, 실선), `feedback`(되돌아가기, 점선·애니메이션), `branch`(판단 결과, "예/아니오" 라벨)
+- **엣지**: `sequence`(진행, 실선), `feedback`(되돌아가기, 점선·애니메이션), `branch`(판단 결과, "예/아니오" 라벨). 판단의 분기가 뒤 단계로 가는 하나뿐이면, 그 단계의 라벨 붙은 되돌아가기가 "아니오"를 대신해야 합니다
 - **좌표**: 비워 두면 빌드가 작업 페이지의 `phase`·`order`로 격자 좌표를 계산합니다(단계 열 260px, 간격 60px, 작업 220×80, 격자 20px). 직접 적은 좌표가 우선합니다. 단계 상자 높이는 가장 많은 칸(작업 + 판단)을 가진 단계에 맞춰 모든 단계가 함께 늘어납니다(기본 640, 칸이 하나 늘 때마다 120).
 - **배치 다듬기**: `pnpm canvas:export` → Obsidian에서 저장소 폴더를 보관함으로 열어 `content/roadmap/crisp-dm.canvas` 편집 → `pnpm canvas:import`. 또는 `/roadmap?edit=1`에서 노드를 옮기고 "JSON 내보내기"로 복사합니다.
 - **변경 기록**: 노드·엣지·기본 좌표를 바꾸면 `version`을 1 올리고 `CHANGELOG.md`에 한 줄을 남깁니다(`canvas:import`는 자동으로 합니다). 사용자 브라우저는 이 번호가 바뀌면 임시 편집을 버리고 완료 기록을 정리합니다.
