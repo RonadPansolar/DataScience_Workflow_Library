@@ -129,7 +129,7 @@ out/ 정적 사이트 ──▶ GitHub Pages https://ronadpansolar.github.io/Dat
 | 로드맵 | @xyflow/react (React Flow) | 13.1.0 (2026-12-20, 구축 5-2) |
 | 스키마 검증 | Zod | 4 |
 | 화면 | Tailwind CSS, Pretendard(로컬 파일), next-themes, lucide | Tailwind 4 |
-| 수식·흐름도·검색 | KaTeX, Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | mermaid 12.4.1 |
+| 수식·흐름도·검색 | KaTeX(수식을 HTML로 바꾸는 rehype-katex와 스타일시트가 같은 판을 쓰도록 `package.json`의 `pnpm.overrides`로 맞춤. 0.18부터 클래스 이름이 바뀌어 판이 다르면 위·아래 첨자 크기가 깨짐), Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | katex 0.19.1, mermaid 12.4.1 |
 | 검사 스크립트 | tsx, unified/remark, gray-matter, github-slugger, image-size | image-size 2.3.0 |
 | 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, nbclient 0.11 | `requirements.txt` |
 | 도구 | Node.js 24.24.0, pnpm 10 | GitHub Actions와 Claude 작업 환경에서만 |
