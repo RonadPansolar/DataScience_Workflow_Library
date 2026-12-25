@@ -161,8 +161,13 @@ export interface ViewEdge {
   sourceHandle: string;
   targetHandle: string;
   label?: string;
-  /** smoothstep 경로가 손잡이에서 처음 꺾이기까지의 거리 */
+  /** smoothstep 경로가 손잡이에서 처음 꺾이기까지의 거리. route가 'over'이면 상자 위 길의 높이 */
   offset?: number;
+  /**
+   * 'over': 앞 단계 상자로 되돌아가는 판단 갈래. 출발 상자 왼쪽 틈으로 올라가 상자들 위로 지나
+   * 도착 단계 상자 위쪽으로 들어갑니다(로드맵 편집기 정책안 5.2). 없으면 보통 꺾은 선입니다.
+   */
+  route?: 'over';
 }
 
 export interface RoadmapView {

@@ -185,9 +185,10 @@ export function buildRoadmapView(input: unknown, pages: Readonly<Record<string, 
 
   // 노드 정보 합치기 (지식 베이스 속성)
   const link = (id: string) => ({ id, title: pages[id]?.title ?? id, url: pages[id]?.url ?? '#' });
+  // 단계 상자 위쪽의 들어오는 손잡이 수: 되돌아가기 점선과 위로 도는 갈래
   const feedbackInCount = new Map<string, number>();
-  for (const e of roadmap.edges) {
-    if (e.type === 'feedback') feedbackInCount.set(e.to, (feedbackInCount.get(e.to) ?? 0) + 1);
+  for (const e of viewEdges) {
+    if (e.targetHandle.startsWith('top-in-')) feedbackInCount.set(e.target, (feedbackInCount.get(e.target) ?? 0) + 1);
   }
   const viewNodes: ViewNode[] = [];
   const ordered = [
@@ -428,6 +429,9 @@ export function reachableFromStart(
  * 엣지의 손잡이와 경로 꺾임 거리(정책안 5.2의 기본 손잡이). 파일에는 손잡이(fromSide·toSide)만 적고,
  * 비워 두면 여기서 기본값을 고릅니다. feedback은 도착 단계 위쪽 손잡이를 나눠 쓰고, 먼 곳에서 오는 선이 왼쪽입니다.
  */
+/** 위로 도는 갈래가 지나는 길의 높이(단계 상자 위 끝에서). 되돌아가기 점선(30px 단위)보다 아래 */
+export const OVER_LANE = 20;
+
 export function routeEdges(
   roadmap: RoadmapFile,
   nodeById: ReadonlyMap<string, RoadmapFileNode>,
@@ -440,17 +444,31 @@ export function routeEdges(
     const ph = nodeById.get(phaseNodeId);
     return ph && ph.type === 'phase' ? PHASES.indexOf(ph.phase) : 0;
   };
+  // 앞 단계 상자로 되돌아가는 판단 갈래(손잡이를 적지 않은 것): 상자들을 가로지르지 않게 위로 돌려 그립니다.
+  const isOver = (e: (typeof roadmap.edges)[number]) =>
+    e.type === 'branch' &&
+    !e.fromSide &&
+    !e.toSide &&
+    nodeById.get(e.from)?.type === 'decision' &&
+    nodeById.get(e.to)?.type === 'phase' &&
+    columnOf(e.to) < columnOf(e.from);
   const feedbackByTarget = new Map<string, typeof roadmap.edges>();
+  const overByTarget = new Map<string, typeof roadmap.edges>();
   for (const e of roadmap.edges) {
     if (e.type === 'feedback') (feedbackByTarget.get(e.to) ?? feedbackByTarget.set(e.to, []).get(e.to)!).push(e);
+    else if (isOver(e)) (overByTarget.get(e.to) ?? overByTarget.set(e.to, []).get(e.to)!).push(e);
   }
+  const farFirst = (target: string) => (a: (typeof roadmap.edges)[number], b: (typeof roadmap.edges)[number]) =>
+    Math.abs(columnOf(b.from) - columnOf(target)) - Math.abs(columnOf(a.from) - columnOf(target));
   const feedbackSlot = new Map<string, number>();
   for (const [target, list] of feedbackByTarget) {
     // 가장 먼 곳에서 오는 선이 가장 왼쪽 손잡이로 (선끼리 교차하지 않게)
-    const sorted = [...list].sort(
-      (a, b) => Math.abs(columnOf(b.from) - columnOf(target)) - Math.abs(columnOf(a.from) - columnOf(target)),
-    );
-    sorted.forEach((e, i) => feedbackSlot.set(e.id, i));
+    [...list].sort(farFirst(target)).forEach((e, i) => feedbackSlot.set(e.id, i));
+  }
+  // 위로 도는 갈래는 되돌아가기 점선보다 낮은 길로 오므로 그 오른쪽 손잡이를 씁니다.
+  for (const [target, list] of overByTarget) {
+    const base = feedbackByTarget.get(target)?.length ?? 0;
+    [...list].sort(farFirst(target)).forEach((e, i) => feedbackSlot.set(e.id, base + i));
   }
 
   const defaultSides = (e: (typeof roadmap.edges)[number]): [Side, Side] => {
@@ -472,6 +490,18 @@ export function routeEdges(
     if (e.type === 'feedback') {
       targetHandle = `top-in-${feedbackSlot.get(e.id) ?? 0}`;
       offset = 30 * Math.max(1, Math.abs(columnOf(e.from) - columnOf(e.to)));
+    } else if (isOver(e)) {
+      return {
+        id: e.id,
+        type: e.type,
+        source: e.from,
+        target: e.to,
+        sourceHandle: 'left-out',
+        targetHandle: `top-in-${feedbackSlot.get(e.id) ?? 0}`,
+        label: e.label,
+        offset: OVER_LANE,
+        route: 'over' as const,
+      };
     } else if (e.type === 'branch') {
       offset = fromSide === 'left' ? 10 : 30;
     }

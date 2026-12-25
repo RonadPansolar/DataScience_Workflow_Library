@@ -6,6 +6,7 @@
 import { MarkerType, type BuiltInEdge } from '@xyflow/react';
 import type { RoadmapView, ViewEdge, ViewNode } from '@dsl/schema';
 import type { RoadmapFlowNode } from './nodes.tsx';
+import type { OverRouteData } from './edges.tsx';
 
 /** 단계 색(미니맵 등 CSS 변수를 쓸 수 없는 곳) */
 export const PHASE_HEX: Record<string, string> = {
@@ -66,9 +67,10 @@ export function toFlowEdge(e: ViewEdge, byId: ReadonlyMap<string, ViewNode>): Bu
     labelBgBorderRadius: 4,
     zIndex: e.type === 'feedback' ? 0 : 2,
   };
-  return straight
-    ? { ...common, type: 'straight' }
-    : { ...common, type: 'smoothstep', pathOptions: { offset: e.offset ?? 20, borderRadius: 12 } };
+  if (straight) return { ...common, type: 'straight' };
+  // 앞 단계로 되돌아가는 판단 갈래: edgeTypes(edges.tsx)를 넣은 화면은 상자 위로 돌려 그리고, 넣지 않은 화면은 보통 꺾은 선
+  const over = e.route === 'over' ? { data: { route: 'over', lane: e.offset ?? 20 } satisfies OverRouteData } : {};
+  return { ...common, ...over, type: 'smoothstep', pathOptions: { offset: e.offset ?? 20, borderRadius: 12 } };
 }
 
 /** 노드 id → 화면 노드 */
