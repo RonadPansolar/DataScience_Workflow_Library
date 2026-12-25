@@ -7,6 +7,7 @@
  *  4. 판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이 보임                                       → 24.9의 5
  *  5. 키보드만으로 내 판단 노드와 내 연결선, axe 위반 없음                                            → 24.9의 7
  *  6. 편집 부품은 편집을 시작할 때 불러옴                                                             → 24.9의 8 (속도는 first-load.spec.ts)
+ *  6-1. 화살표 모양 고치기(16.9): 자동 방향, 끌기, 끌지 않는 단추, 되돌리기, 파일. 파일 고르기 단추와 끌어 놓기
  *  7. schema 1 → 2 변환, 판이 바뀌면 초기화 전에 파일로 내보내기를 권함                                → 24.4, 24.5, 11.3
  * 24.9의 3(새로 고쳐도 남고 새 탭은 정본)은 roadmap-session.spec.ts가 기준 빌드와 함께 봅니다.
  * 24.9의 6(관리자 모드로 가져오기)은 편집기 저장소의 시험이 이 시험이 내보낸 모양의 파일로 봅니다.
@@ -233,7 +234,7 @@ test('파일로 내보내 다른 브라우저에서 가져오면 같은 화면�
   await fresh.getByRole('button', { name: '로드맵 설정' }).click();
   await fresh.getByRole('button', { name: '파일 가져오기…' }).click();
   const importer = fresh.getByRole('dialog', { name: '파일 가져오기' });
-  await importer.getByLabel('파일 고르기').setInputFiles((await download.path())!);
+  await importer.getByLabel('작업자 편집 파일').setInputFiles((await download.path())!);
   await expect(importer.getByText('내 노드 1')).toBeVisible();
   await expect(importer.getByText(/뺀 항목/)).toHaveCount(0);
   await axeWorker(fresh, ['dialog[open]']);
@@ -263,7 +264,7 @@ test('판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이
   await page.getByRole('button', { name: '로드맵 설정' }).click();
   await page.getByRole('button', { name: '파일 가져오기…' }).click();
   const importer = page.getByRole('dialog', { name: '파일 가져오기' });
-  await importer.getByLabel('파일 고르기').setInputFiles({ name: 'old.dsl-roadmap-edit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await importer.getByLabel('작업자 편집 파일').setInputFiles({ name: 'old.dsl-roadmap-edit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await expect(importer.getByText(`정본 v${OTHER_VERSION} 기준이라 지금 정본 v${VERSION}에 다시 얹었습니다`)).toBeVisible();
   const dropped = importer.getByRole('list', { name: '뺀 항목' }).getByRole('listitem');
   await expect(dropped).toHaveCount(5);
@@ -280,7 +281,7 @@ test('판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이
   // 스키마 오류인 파일은 거부합니다(24.5)
   await page.getByRole('button', { name: '로드맵 설정' }).click();
   await page.getByRole('button', { name: '파일 가져오기…' }).click();
-  await importer.getByLabel('파일 고르기').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, nodes: [{ id: 'dec-x', type: 'decision', parent: 'phase-bu', title: 'x', description: '' }] })) });
+  await importer.getByLabel('작업자 편집 파일').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, nodes: [{ id: 'dec-x', type: 'decision', parent: 'phase-bu', title: 'x', description: '' }] })) });
   await expect(importer.getByRole('alert')).toContainText('형식이 맞지 않아 가져오지 않습니다');
   await expect(importer.getByRole('button', { name: '가져와 바꾸기' })).toHaveCount(0);
 });
@@ -357,4 +358,174 @@ test('작업자 편집을 얹어도 화면 전체의 axe 위반이 늘지 않습
   await expect(page.getByTestId('worker-status')).toContainText('문제 0');
   const added = [...(await violations(page))].filter((v) => !before.has(v));
   expect(added).toEqual([]);
+});
+
+/* ------------------------------------------------------------------ */
+/* 화살표 모양 고치기(정책안 5.2, 16.9)                                   */
+/* ------------------------------------------------------------------ */
+
+/** 선의 경로 위 한 점(화면 좌표). at은 0~1 */
+async function onEdge(page: Page, id: string, at: number) {
+  return page.locator(`.react-flow__edge[data-id="${id}"] .react-flow__edge-path`).evaluate((el, t) => {
+    const line = el as SVGPathElement;
+    const p = line.getPointAtLength(line.getTotalLength() * t).matrixTransform(line.getScreenCTM()!);
+    return { x: Math.round(p.x), y: Math.round(p.y) };
+  }, at);
+}
+async function dragHandle(page: Page, name: string, dx: number, dy: number, release = true) {
+  const box = (await page.locator(`[data-edge-handle="${name}"]`).boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8);
+  if (release) await page.mouse.up();
+}
+const shapeOfEdge = async (page: Page, id: string) => {
+  const e = (await stored(page))!.present.edges.find((x) => x.id === id) as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(e).filter(([k]) => !['id', 'type', 'from', 'to', 'label'].includes(k)));
+};
+
+test('내 연결선은 자리에 맞는 방향으로 그려집니다(아래 카드로는 곧게, 되돌아가면 왼쪽 여백으로)', async ({ page }) => {
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: { ...DECISION_EDIT, positions: {}, hidden: { nodes: [], edges: [] } }, future: [] });
+  await openRoadmap(page);
+  // 프로젝트 계획 세우기 → 내 판단: 위아래로 곧은 선
+  const [a, b] = [await onEdge(page, 'my-1', 0), await onEdge(page, 'my-1', 1)];
+  expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(1);
+  expect(b.y).toBeGreaterThan(a.y);
+  // 내 판단 → 상황 평가하기: 카드 왼쪽으로만 돌아 가운데 진행 화살표와 겹치지 않음
+  const card = (await node(page, 'bu-assess-situation').boundingBox())!;
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) expect((await onEdge(page, 'my-3', t)).x).toBeLessThanOrEqual(Math.ceil(card.x));
+});
+
+test('화살표를 끌어 꺾이는 자리·붙는 면·라벨 자리를 고치고, 되돌리기 한 번에 하나씩 돌아갑니다', async ({ page }) => {
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: { ...DECISION_EDIT, positions: {}, hidden: { nodes: [], edges: [] } }, future: [] });
+  await openRoadmap(page);
+  const p = await onEdge(page, 'my-3', 0.25);
+  await page.mouse.click(p.x, p.y);
+  const panel = page.getByTestId('edge-shape-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('아니오');
+  await axeWorker(page, ['[data-testid="edge-shape-panel"]']);
+  expect(await shapeOfEdge(page, 'my-3')).toEqual({});
+
+  await dragHandle(page, 'bend-0', -30, 0);
+  const bent = await shapeOfEdge(page, 'my-3');
+  expect(bent).toMatchObject({ fromSide: 'left', toSide: 'left' });
+  expect((bent.bends as number[])[0]).toBeLessThan(0);
+  await dragHandle(page, 'label', 0, 40);
+  const labelled = await shapeOfEdge(page, 'my-3');
+  expect(labelled.labelAt).toEqual(expect.any(Number));
+  expect({ ...labelled, labelAt: undefined }).toEqual({ ...bent, labelAt: undefined });
+  // 도착점을 카드 위쪽으로 끌면 위로 들어갑니다.
+  const card = (await node(page, 'bu-assess-situation').boundingBox())!;
+  await dragHandle(page, 'to', card.width * 0.7, -card.height / 2 - 4);
+  expect(await shapeOfEdge(page, 'my-3')).toMatchObject({ toSide: 'top' });
+
+  // 끄는 도중 Esc는 취소
+  const before = await shapeOfEdge(page, 'my-3');
+  await dragHandle(page, 'from', 0, -10, false);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  expect(await shapeOfEdge(page, 'my-3')).toEqual(before);
+  await expect(panel).toBeVisible();
+
+  await page.keyboard.press(`${MOD}+z`);
+  expect(await shapeOfEdge(page, 'my-3')).toEqual(labelled);
+  await page.keyboard.press(`${MOD}+z`);
+  expect(await shapeOfEdge(page, 'my-3')).toEqual(bent);
+  await page.keyboard.press(`${MOD}+z`);
+  expect(await shapeOfEdge(page, 'my-3')).toEqual({});
+  await page.keyboard.press(`${MOD}+Shift+z`);
+  // 새로 고쳐도 남습니다.
+  await page.reload();
+  await expect(page.locator('.react-flow__edge.custom')).toHaveCount(3);
+  expect(await shapeOfEdge(page, 'my-3')).toEqual(bent);
+});
+
+test('끌지 않고 키보드와 단추만으로 화살표 모양을 고치고, 파일로 옮겨도 같은 모양입니다', async ({ page, browser }) => {
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: { ...DECISION_EDIT, positions: {}, hidden: { nodes: [], edges: [] } }, future: [] });
+  await openRoadmap(page);
+  await page.locator('.react-flow__edge[data-id="my-3"]').focus();
+  await page.keyboard.press('Enter');
+  const panel = page.getByTestId('edge-shape-panel');
+  await expect(panel.getByRole('heading', { name: '내 연결선 모양' })).toBeFocused();
+  await panel.getByRole('group', { name: '출발 방향' }).getByRole('button', { name: '오른쪽' }).press('Enter');
+  await expect(panel.getByRole('group', { name: '출발 방향' }).getByRole('button', { name: '오른쪽' })).toHaveAttribute('aria-pressed', 'true');
+  await panel.getByRole('group', { name: '도착 방향' }).getByRole('button', { name: '오른쪽' }).press('Enter');
+  expect(await shapeOfEdge(page, 'my-3')).toEqual({ fromSide: 'right', toSide: 'right' });
+  await panel.getByRole('button', { name: '1번째 세로선 오른쪽으로 10px' }).press('Enter');
+  await panel.getByRole('button', { name: '1번째 세로선 오른쪽으로 10px' }).press('Enter');
+  await panel.getByRole('button', { name: '도착점 위로 10px' }).press('Enter');
+  await panel.getByRole('slider').focus();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  const shape = await shapeOfEdge(page, 'my-3');
+  expect(shape).toEqual({ fromSide: 'right', toSide: 'right', toShift: -10, bends: [expect.any(Number)], labelAt: 1 });
+  await panel.getByRole('button', { name: '꺾임 더하기' }).press('Enter');
+  expect((await shapeOfEdge(page, 'my-3')).bends).toHaveLength(3);
+  await panel.getByRole('button', { name: '꺾임 줄이기' }).press('Enter');
+  expect((await shapeOfEdge(page, 'my-3')).bends).toHaveLength(1);
+  const final = (await stored(page))!.present;
+  const path = await page.locator('.react-flow__edge[data-id="my-3"] .react-flow__edge-path').getAttribute('d');
+
+  await page.keyboard.press(`${MOD}+s`);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '파일 내려받기' }).click()]);
+  const file = (await download.path())!;
+  const other = await browser.newContext();
+  const fresh = await other.newPage();
+  await openRoadmap(fresh);
+  await fresh.getByRole('button', { name: '로드맵 설정' }).click();
+  await fresh.getByRole('button', { name: '파일 가져오기…' }).click();
+  const importer = fresh.getByRole('dialog', { name: '파일 가져오기' });
+  // "파일 고르기"는 단추이고, 누르면 파일 창이 열립니다.
+  const [chooser] = await Promise.all([fresh.waitForEvent('filechooser'), importer.getByRole('button', { name: '파일 고르기' }).click()]);
+  await chooser.setFiles(file);
+  await importer.getByRole('button', { name: '가져와 바꾸기' }).click();
+  expect((await stored(fresh))?.present).toEqual(final);
+  await expect(fresh.locator('.react-flow__edge[data-id="my-3"] .react-flow__edge-path')).toHaveAttribute('d', path!);
+  await other.close();
+
+  // "자동 모양으로"는 모양을 모두 지웁니다.
+  await panel.getByRole('button', { name: '자동 모양으로' }).click();
+  expect(await shapeOfEdge(page, 'my-3')).toEqual({});
+});
+
+test('파일을 끌어 놓아 가져옵니다. 칸 밖에 놓아도 화면을 떠나지 않습니다', async ({ page }) => {
+  await openRoadmap(page);
+  await page.getByRole('button', { name: '로드맵 설정' }).click();
+  await page.getByRole('button', { name: '파일 가져오기…' }).click();
+  const importer = page.getByRole('dialog', { name: '파일 가져오기' });
+  const drop = importer.getByTestId('edit-drop');
+  await expect(importer.getByRole('button', { name: '파일 고르기' })).toBeFocused();
+  await axeWorker(page, ['dialog[open]']);
+  const text = JSON.stringify({ kind: 'dsl.roadmap-edit', schemaVersion: 2, editor: '1.1.0', basedOn: { roadmap: 'crisp-dm', roadmapVersion: VERSION }, ...DECISION_EDIT });
+  const transfer = (names: string[]) =>
+    page.evaluateHandle(
+      ([body, files]) => {
+        const data = new DataTransfer();
+        for (const name of files as string[]) data.items.add(new File([body as string], name, { type: 'application/json' }));
+        return data;
+      },
+      [text, names] as const,
+    );
+  const one = await transfer(['roadmap-edit-2026-12-25.dsl-roadmap-edit.json']);
+  const broken = await page.evaluateHandle(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['그림'], 'picture.png', { type: 'image/png' }));
+    return data;
+  });
+  // 칸 밖(창 제목)에 놓기: 브라우저가 파일을 열지 않게 막음
+  const prevented = await importer.getByRole('heading', { name: '파일 가져오기' }).evaluate((el, data) => !el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data })), one);
+  expect(prevented).toBe(true);
+  await drop.dispatchEvent('dragenter', { dataTransfer: one });
+  await expect(drop).toContainText('여기에 놓으면 파일을 읽습니다');
+  await drop.dispatchEvent('drop', { dataTransfer: await transfer(['a.json', 'b.json']) });
+  await expect(importer.getByRole('alert')).toContainText('파일을 하나만');
+  await drop.dispatchEvent('drop', { dataTransfer: broken });
+  await expect(importer.getByRole('alert')).toContainText('작업자 편집 파일의 형식이 맞지 않아');
+  await drop.dispatchEvent('drop', { dataTransfer: one });
+  await expect(importer.getByText('내 연결선 3')).toBeVisible();
+  await importer.getByRole('button', { name: '가져와 바꾸기' }).click();
+  expect((await stored(page))?.present).toEqual(DECISION_EDIT);
 });

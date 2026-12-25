@@ -18,6 +18,7 @@ import {
   newEditErrors,
   nextMyEdgeId,
   nextMyNodeId,
+  readRoadmapEdit,
   readRoadmapEditSession,
   rebaseRoadmapEdit,
   roadmapEditBaseFromView,
@@ -184,4 +185,17 @@ test('그릴 자리: 단계 상자 밖으로 나가면 모든 단계 상자를 �
   assert.equal(inDp.phaseHeight, 760);
   assert.equal(inDp.deliverableShift, 120);
   assert.deepEqual(inDp.positions.get('my-deliv-1'), { x: 1880, y: 820 });
+});
+
+test('내 연결선의 모양은 탭 저장·파일·다시 얹기를 거쳐도 남고, 규칙에 맞지 않는 모양은 걸러집니다', () => {
+  const shape = { fromSide: 'left', toSide: 'left', fromShift: -20, bends: [-40], labelAt: 25 } as const;
+  const edges = [{ id: 'my-2', type: 'sequence', from: 'du-collect-initial-data', to: 'du-explore-data', ...shape }];
+  const read = readRoadmapEdit({ positions: {}, hidden: { nodes: [], edges: [] }, nodes: [], edges });
+  assert.deepEqual(read.edges, edges);
+  const kept = rebaseRoadmapEdit(read, base);
+  assert.deepEqual(kept.dropped, []);
+  assert.deepEqual(kept.edit.edges, edges);
+  const bad = rebaseRoadmapEdit({ ...read, edges: [{ ...read.edges[0]!, bends: [10, 20] }] }, base);
+  assert.equal(bad.edit.edges.length, 0);
+  assert.match(bad.dropped[0]!.reason, /E-10/);
 });

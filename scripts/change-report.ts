@@ -159,6 +159,14 @@ const roadmap = {
   }),
   addedEdges: [...headEdges].filter((k) => !baseEdges.has(k)),
   removedEdges: [...baseEdges].filter((k) => !headEdges.has(k)),
+  /** 이어진 곳은 같고 화살표 모양(손잡이, 꺾임, 라벨 자리)만 바뀐 엣지 */
+  reshapedEdges: (headRoadmap?.edges ?? [])
+    .filter((e) => {
+      const before = baseRoadmap?.edges.find((b) => edgeKey(b) === edgeKey(e));
+      const look = (x: typeof e) => JSON.stringify([x.sourceHandle.split('-')[0], x.targetHandle.split('-')[0], x.shape ?? null]);
+      return before !== undefined && look(before) !== look(e);
+    })
+    .map(edgeKey),
 };
 const roadmapChanged =
   roadmap.versionBefore !== roadmap.versionAfter ||
@@ -311,7 +319,7 @@ md.push(
   `| 페이지 | 추가 ${counts('added')} · 수정 ${counts('modified')} · 이동 ${counts('renamed')} · 삭제 ${counts('deleted')} |`,
   `| 이미지 | ${imageChanges.length}개 파일 변경 |`,
   `| 노트북 | ${notebookChanges.length}개 파일 변경 |`,
-  `| 로드맵 | ${roadmapChanged ? `version ${roadmap.versionBefore ?? '?'} → ${roadmap.versionAfter ?? '?'} (노드 +${roadmap.addedNodes.length} −${roadmap.removedNodes.length}, 연결 +${roadmap.addedEdges.length} −${roadmap.removedEdges.length})` : '변경 없음'} |`,
+  `| 로드맵 | ${roadmapChanged ? `version ${roadmap.versionBefore ?? '?'} → ${roadmap.versionAfter ?? '?'} (노드 +${roadmap.addedNodes.length} −${roadmap.removedNodes.length}, 연결 +${roadmap.addedEdges.length} −${roadmap.removedEdges.length}${roadmap.reshapedEdges.length ? `, 선 모양 ${roadmap.reshapedEdges.length}` : ''})` : '변경 없음'} |`,
   `| 검사 | 오류 ${nErr} · 경고 ${nWarn} |`,
   '',
 );
