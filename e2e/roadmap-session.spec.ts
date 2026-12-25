@@ -121,7 +121,13 @@ test('숨기기, 내 연결선 잇기와 Delete로 지우기, Esc로 잇기 취�
   await expect(page.locator('.react-flow__edge.custom')).toHaveCount(1);
   observe('after hide and connect', await present(page));
 
-  await page.locator('.react-flow__edge.custom .react-flow__edge-text').click({ force: true });
+  // 선 위의 한 점을 누릅니다(모양은 판마다 다를 수 있어 경로에서 자리를 얻음).
+  const at = await page.locator('.react-flow__edge.custom .react-flow__edge-path').evaluate((el) => {
+    const line = el as SVGPathElement;
+    const p = line.getPointAtLength(line.getTotalLength() / 2).matrixTransform(line.getScreenCTM()!);
+    return { x: p.x, y: p.y };
+  });
+  await page.mouse.click(at.x, at.y);
   await page.keyboard.press('Delete');
   expect((await present(page))?.edges).toEqual([]);
   await expect(page.locator('.react-flow__edge.custom')).toHaveCount(0);

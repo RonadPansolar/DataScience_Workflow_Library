@@ -82,3 +82,32 @@ test('어느 손잡이를 적어도 노드에 있는 손잡이로 이어집니�
     }
   }
 });
+
+test('선 모양(bends·shift·labelAt)은 화면 데이터로 넘어가고, 꺾임 수가 면과 맞지 않으면 E-10 오류입니다', () => {
+  const view = withDeployDecision({ fromSide: 'left', toSide: 'left', bends: [-40], toShift: 20, labelAt: 30 } as Partial<Edge>);
+  const no = view.edges.find((e) => e.id === 'b-deploy-ok-no')!;
+  assert.equal(no.route, undefined);
+  assert.deepEqual(no.shape, { toShift: 20, bends: [-40], labelAt: 30 });
+  // 고치지 않은 엣지에는 shape가 없어 화면 데이터가 그대로입니다.
+  assert.equal(view.edges.filter((e) => 'shape' in e).length, 1);
+  // 라벨 자리만 적으면 위로 도는 길은 그대로
+  assert.equal(withDeployDecision({ labelAt: 80 } as Partial<Edge>).edges.find((e) => e.id === 'b-deploy-ok-no')!.route, 'over');
+
+  const roadmap = read('crisp-dm.json');
+  roadmap.edges[0] = { ...roadmap.edges[0], fromSide: 'right', toSide: 'left', bends: [10, 20] };
+  roadmap.edges[1] = { ...roadmap.edges[1], bends: [10] };
+  const rules = buildRoadmapView(roadmap, pages).findings.filter((f) => f.rule === 'E-10').map((f) => f.target);
+  assert.deepEqual(rules, [roadmap.edges[0].id, roadmap.edges[1].id]);
+  roadmap.edges[0] = { ...roadmap.edges[0], bends: [15] };
+  assert.equal(buildRoadmapView(roadmap, pages).findings[0]?.rule, 'N-1');
+});
+
+test('들어가는 면을 적은 되돌아가기는 적은 면으로 들어갑니다', () => {
+  const roadmap = read('crisp-dm.json');
+  const f = roadmap.edges.find((e: Edge) => e.id === 'f-ev-bu');
+  f.toSide = 'bottom';
+  const view = buildRoadmapView(roadmap, pages).view!;
+  assert.equal(view.edges.find((e) => e.id === 'f-ev-bu')!.targetHandle, 'bottom-in');
+  // 남은 되돌아가기 두 개가 위쪽 자리를 빈틈없이 나눠 씁니다.
+  assert.deepEqual(view.edges.filter((e) => e.target === 'phase-bu' && e.type === 'feedback' && e.id !== 'f-ev-bu').map((e) => e.targetHandle).sort(), ['top-in-0', 'top-in-1']);
+});

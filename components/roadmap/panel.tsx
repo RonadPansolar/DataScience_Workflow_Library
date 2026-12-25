@@ -15,6 +15,8 @@ export interface PanelEditing {
   onHide?: () => void;
   onConnect: () => void;
   onRemoveEdge: (id: string) => void;
+  /** 내 연결선의 화살표 모양 고치기 */
+  onShapeEdge?: (id: string) => void;
   /** 내 노드(my-…) 고치기·지우기(로드맵 편집기 정책안 24.3) */
   onEditMine?: () => void;
   onRemoveMine?: () => void;
@@ -172,10 +174,20 @@ export function PreviewPanel({
                       내 연결: {editing.titleOf(e.from)} → {editing.titleOf(e.to)}
                       {e.label ? ` (${e.label})` : ''}
                     </span>
+                    {editing.onShapeEdge && (
+                      <button
+                        type="button"
+                        onClick={() => editing.onShapeEdge?.(e.id)}
+                        className="ml-auto shrink-0 rounded px-1.5 py-0.5 text-teal-700 hover:bg-teal-600/10 dark:text-teal-300"
+                        aria-label={`내 연결선 ${editing.titleOf(e.from)}에서 ${editing.titleOf(e.to)} 모양 고치기`}
+                      >
+                        모양
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => editing.onRemoveEdge(e.id)}
-                      className="ml-auto shrink-0 rounded px-1.5 py-0.5 text-red-600 hover:bg-red-500/10"
+                      className={cn('shrink-0 rounded px-1.5 py-0.5 text-red-600 hover:bg-red-500/10', !editing.onShapeEdge && 'ml-auto')}
                       aria-label={`내 연결선 ${editing.titleOf(e.from)}에서 ${editing.titleOf(e.to)} 지우기`}
                     >
                       지우기

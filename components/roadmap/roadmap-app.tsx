@@ -8,7 +8,6 @@ import {
   BackgroundVariant,
   ControlButton,
   Controls,
-  MarkerType,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
@@ -16,6 +15,7 @@ import {
   useReactFlow,
   useReactFlowStoreApi,
   type BuiltInEdge,
+  type EdgeMarker,
   type EdgeMouseHandler,
   type NodeMouseHandler,
   type OnNodeDrag,
@@ -52,6 +52,9 @@ import type { RoadmapView, ViewDecisionNode, ViewDeliverableNode, ViewEdge, View
 import { nodeTypes, PHASE_HEX, RoadmapUiProvider, toFlowEdge, toFlowNode, type RoadmapFlowNode } from '@dsl/roadmap-ui';
 import { ROADMAP_EDITOR_VERSION, isMyId } from '@dsl/schema/roadmap-edit-format';
 import { allowedEdgeTypes, connectReason, type EdgeGraphNode } from '@dsl/validate/edges';
+import { routeMyEdges, type RouteNode } from '@dsl/validate/edge-route';
+import { shapeOf, withShape } from '@dsl/validate/edge-shape';
+import type { EdgeShape } from '@dsl/schema/edge-shape';
 import { MY_NODE_SIZE, layoutRoadmapEdit, nextMyEdgeId, roadmapEditBaseFromView, type OverlayLayout, type RoadmapEditBase } from '@dsl/validate/roadmap-edit';
 import type { RoadmapEditIssue } from '@dsl/validate/roadmap-edit-check';
 import { PreviewPanel } from './panel';
@@ -60,6 +63,9 @@ import type { WorkerRequest } from './worker-tools';
 
 // 작업자 모드의 편집 부품(판단·연결선 창, 파일 내보내기·가져오기)은 편집을 시작할 때 처음 불러옵니다(정책안 24.9의 8).
 const WorkerTools = dynamic(() => import('./worker-tools').then((m) => m.WorkerTools), { ssr: false });
+// 화살표 모양 고치기(캔버스 손잡이와 패널)는 내 연결선을 고를 때 처음 불러옵니다.
+const EdgeShapeHandles = dynamic(() => import('./edge-shape').then((m) => m.EdgeShapeHandles), { ssr: false });
+const EdgeShapePanel = dynamic(() => import('./edge-shape').then((m) => m.EdgeShapePanel), { ssr: false });
 
 /* ------------------------------------------------------------------ */
 /* 도우미                                                               */
@@ -150,44 +156,53 @@ function toFlowNodes(
 /** 사용자가 그은 임시 연결선 (탭을 닫으면 사라짐) */
 const CUSTOM_EDGE_PREFIX = 'my-';
 
-function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay, selectedEdge: string | null): BuiltInEdge[] {
+/** 내 연결선을 지금 그려진 자리(옮긴 노드, 내 노드, 늘어난 단계 상자)에 맞춰 화면 데이터로 바꿉니다. 정본과 같은 자동 방향을 씁니다. */
+function myViewEdges(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay): ViewEdge[] {
+  if (edit.edges.length === 0) return [];
+  const nodes = toFlowNodes(view, edit, overlay, false, null).map((n): RouteNode => ({
+    id: n.id,
+    type: n.data.node.type,
+    parent: n.parentId,
+    phase: n.data.node.type === 'deliverable' ? undefined : n.data.node.phase,
+    x: n.position.x,
+    y: n.position.y,
+    width: n.width ?? n.data.node.width,
+    height: n.height ?? n.data.node.height,
+  }));
+  const shown = new Set(nodes.map((n) => n.id));
+  return routeMyEdges(nodes, edit.edges.filter((e) => shown.has(e.from) && shown.has(e.to)));
+}
+
+function toFlowEdges(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay, mineEdges: readonly ViewEdge[], selectedEdge: string | null): BuiltInEdge[] {
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
   const hidden = new Set(edit.hidden.nodes);
   const hiddenEdges = new Set(edit.hidden.edges);
-  const mine = new Set(overlay.mine.map((n) => n.id));
   const base = view.edges.filter((e) => !hidden.has(e.source) && !hidden.has(e.target) && !hiddenEdges.has(e.id)).map((e) => toFlowEdge(e, byId));
-  const exists = (id: string) => (byId.has(id) && !hidden.has(id)) || mine.has(id);
-  const custom = edit.edges
-    .filter((e) => exists(e.from) && exists(e.to))
-    .map(
-      (e): BuiltInEdge => ({
-        id: e.id,
-        source: e.from,
-        target: e.to,
-        sourceHandle: 'right-out',
-        targetHandle: 'left-in',
-        type: 'smoothstep',
-        pathOptions: { offset: 24, borderRadius: 12 },
-        className: cn('custom', e.type === 'feedback' && 'feedback', selectedEdge === e.id && 'is-selected'),
-        label: e.label ?? '내 연결',
-        ariaLabel: `내 연결선, ${byId.get(e.from)?.title ?? overlay.mine.find((n) => n.id === e.from)?.title ?? e.from} → ${byId.get(e.to)?.title ?? overlay.mine.find((n) => n.id === e.to)?.title ?? e.to}${e.label ? `, ${e.label}` : ''}`,
-        focusable: true,
-        selectable: true,
-        markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#0d9488' },
-        labelBgPadding: [4, 2],
-        labelBgBorderRadius: 4,
-        zIndex: 3,
-      }),
-    );
+  const all = new Map([...view.nodes, ...overlay.mine].map((n) => [n.id, n]));
+  const titleOf = (id: string) => all.get(id)?.title ?? id;
+  const custom = mineEdges.map((e): BuiltInEdge => {
+    const flow = toFlowEdge(e, all);
+    return {
+      ...flow,
+      // 내 연결선은 늘 가로·세로로만 갑니다(노드를 옆으로 옮겨도 비스듬해지지 않게).
+      ...(flow.type === 'straight' ? { type: 'smoothstep', pathOptions: { offset: 20, borderRadius: 12 } } : {}),
+      animated: false,
+      className: cn('custom', e.type === 'feedback' && 'feedback', selectedEdge === e.id && 'is-selected'),
+      ariaLabel: `내 연결선, ${titleOf(e.source)} → ${titleOf(e.target)}${e.label ? `, ${e.label}` : ''}`,
+      focusable: true,
+      selectable: true,
+      markerEnd: { ...(flow.markerEnd as EdgeMarker), color: '#0d9488' },
+      zIndex: 3,
+    } as BuiltInEdge;
+  });
   return [...base, ...custom];
 }
 
 /** 미리보기 패널이 읽는 화면 데이터: 정본에 내 노드·연결선을 더하고 숨긴 것을 뺌. 내 편집이 없으면 정본 그대로 */
-function mergedViewOf(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay): RoadmapView {
+function mergedViewOf(view: RoadmapView, edit: RoadmapEdit, overlay: Overlay, mineEdges: readonly ViewEdge[]): RoadmapView {
   if (edit.nodes.length === 0 && edit.edges.length === 0 && edit.hidden.edges.length === 0) return view;
   const hiddenEdges = new Set(edit.hidden.edges);
-  const myEdges: ViewEdge[] = edit.edges.map((e) => ({ id: e.id, type: e.type, source: e.from, target: e.to, sourceHandle: 'right-out', targetHandle: 'left-in', ...(e.label ? { label: e.label } : {}) }));
-  return { ...view, nodes: [...view.nodes, ...overlay.mine], edges: [...view.edges.filter((e) => !hiddenEdges.has(e.id)), ...myEdges] };
+  return { ...view, nodes: [...view.nodes, ...overlay.mine], edges: [...view.edges.filter((e) => !hiddenEdges.has(e.id)), ...mineEdges] };
 }
 
 /** 작업자 편집의 기준(정본)과 검사용 그래프 */
@@ -310,6 +325,9 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const [notice, setNotice] = useState<string | null>(null);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
+  // 화살표 모양 고치기(정책안 16.9): 끄는 동안의 모양은 저장하지 않고 여기에만 둡니다. byKeyboard면 패널로 포커스를 옮깁니다.
+  const [shapeDraft, setShapeDraft] = useState<{ readonly id: string; readonly shape: EdgeShape } | null>(null);
+  const [shapeByKeyboard, setShapeByKeyboard] = useState(false);
   // 저장소를 쓸 수 있는지 (사생활 보호 모드 등). 서버 렌더링 때는 쓸 수 있다고 가정합니다.
   const storageOk = useSyncExternalStore(noopSubscribe, isStorageAvailable, () => true);
   const storageInTab = useSyncExternalStore(noopSubscribe, isSessionStorageAvailable, () => true);
@@ -329,8 +347,16 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
   const overlay = useMemo(() => overlayOf(view, edit), [view, edit]);
   const canonById = useMemo(() => new Map(view.nodes.map((n) => [n.id, n])), [view]);
   const nodeById = useMemo(() => new Map([...view.nodes, ...overlay.mine].map((n) => [n.id, n])), [view, overlay]);
-  const mergedView = useMemo(() => mergedViewOf(view, edit, overlay), [view, edit, overlay]);
-  const edges = useMemo(() => toFlowEdges(view, edit, overlay, selectedEdge), [view, edit, overlay, selectedEdge]);
+  const shownEdit = useMemo(
+    () => (shapeDraft ? { ...edit, edges: edit.edges.map((e) => (e.id === shapeDraft.id ? withShape(e, shapeDraft.shape) : e)) } : edit),
+    [edit, shapeDraft],
+  );
+  const mineEdges = useMemo(() => myViewEdges(view, shownEdit, overlay), [view, shownEdit, overlay]);
+  const mergedView = useMemo(() => mergedViewOf(view, edit, overlay, mineEdges), [view, edit, overlay, mineEdges]);
+  const edges = useMemo(() => toFlowEdges(view, edit, overlay, mineEdges, selectedEdge), [view, edit, overlay, mineEdges, selectedEdge]);
+  /** 고른 내 연결선: 저장된 것과 지금 그려진 것(끄는 동안의 모양까지) */
+  const pickedEdge = selectedEdge ? edit.edges.find((e) => e.id === selectedEdge) : undefined;
+  const pickedView = selectedEdge ? mineEdges.find((e) => e.id === selectedEdge) : undefined;
   const [nodes, setNodes, onNodesChange] = useNodesState<RoadmapFlowNode>(toFlowNodes(view, edit, overlay, draggable, null));
   // 문제 수(상태 띠). 검사 코드는 내 편집이 있을 때 늦게 불러옵니다(24.9의 8).
   const [checked, setChecked] = useState<{ readonly edit: RoadmapEdit; readonly issues: readonly RoadmapEditIssue[] } | null>(null);
@@ -398,7 +424,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
       }
       const type = types[0]!;
       apply((prev) => ({ ...prev, edges: [...prev.edges, { id: nextMyEdgeId(editBase, prev), type, from, to }] }));
-      flash('내 연결선을 그었습니다.');
+      flash('내 연결선을 그었습니다. 선을 누르면 방향·꺾임·라벨 자리를 고칠 수 있습니다.');
     },
     [apply, editBase, flash, openTool, storedEdit],
   );
@@ -407,6 +433,23 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
     (id: string) => {
       apply((prev) => ({ ...prev, edges: prev.edges.filter((e) => e.id !== id) }));
       setSelectedEdge((s) => (s === id ? null : s));
+    },
+    [apply],
+  );
+
+  /** 화살표 모양 고치기를 엽니다(선을 누르거나, 목록·미리보기의 "모양" 단추, 선에 포커스를 두고 Enter). */
+  const openShape = useCallback((id: string, byKeyboard = false) => {
+    setSelected(null);
+    setConnectFrom(null);
+    setShapeDraft(null);
+    setShapeByKeyboard(byKeyboard);
+    setSelectedEdge(id);
+  }, []);
+
+  const commitShape = useCallback(
+    (id: string, shape: EdgeShape) => {
+      setShapeDraft(null);
+      apply((prev) => ({ ...prev, edges: prev.edges.map((e) => (e.id === id ? withShape(e, shape) : e)) }));
     },
     [apply],
   );
@@ -495,6 +538,12 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
         else hideNode(id);
       } else if (!mod && !e.altKey && !e.repeat && mode === 'map' && !compare && target?.closest('.roadmap-flow')) {
         const focused = focusedNodeId();
+        const edgeId = target.closest<HTMLElement>('.react-flow__edge.custom')?.dataset.id;
+        if (edgeId && (e.code === 'Enter' || e.code === 'Space')) {
+          e.preventDefault();
+          openShape(edgeId, true);
+          return;
+        }
         const phaseOf = (id: string | null) => {
           const n = id ? nodeById.get(id) : undefined;
           return !n ? null : n.type === 'phase' ? n.id : n.type === 'task' || n.type === 'decision' ? n.parent : null;
@@ -522,7 +571,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [doUndo, doRedo, removeEdge, removeMyNode, hideNode, openTool, selectedEdge, selected, nodeById, tool, mode, compare, isMobile]);
+  }, [doUndo, doRedo, removeEdge, removeMyNode, hideNode, openTool, openShape, selectedEdge, selected, nodeById, tool, mode, compare, isMobile]);
 
   const focusNode = useCallback(
     (id: string, open = true) => {
@@ -575,9 +624,12 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
     [connectFrom, addEdge],
   );
 
-  const onEdgeClick: EdgeMouseHandler<BuiltInEdge> = useCallback((_, edge) => {
-    if (edge.id.startsWith(CUSTOM_EDGE_PREFIX)) setSelectedEdge(edge.id);
-  }, []);
+  const onEdgeClick: EdgeMouseHandler<BuiltInEdge> = useCallback(
+    (_, edge) => {
+      if (edge.id.startsWith(CUSTOM_EDGE_PREFIX)) openShape(edge.id);
+    },
+    [openShape],
+  );
   const onNodeDoubleClick: NodeMouseHandler<RoadmapFlowNode> = useCallback(
     (_, node) => {
       const n = nodeById.get(node.id);
@@ -984,6 +1036,15 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
               proOptions={{ hideAttribution: false }}
             >
               <Background variant={BackgroundVariant.Dots} gap={view.grid} size={1} />
+              {pickedEdge && pickedView && !isMobile && (
+                <EdgeShapeHandles
+                  key={pickedEdge.id}
+                  edge={pickedView}
+                  shape={shapeOf(pickedEdge)}
+                  onPreview={(shape) => setShapeDraft(shape ? { id: pickedEdge.id, shape } : null)}
+                  onCommit={(shape) => commitShape(pickedEdge.id, shape)}
+                />
+              )}
               <Controls showInteractive={false} showFitView={false} position="bottom-left" aria-label="확대·축소">
                 <ControlButton onClick={() => fitAll(300)} title="전체 보기" aria-label="전체 보기">
                   <Maximize className="!fill-none" strokeWidth={2.5} aria-hidden />
@@ -1007,13 +1068,26 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
               )}
             </ReactFlow>
           </RoadmapUiProvider>
-          {selectedEdge && (
+          {pickedEdge && pickedView && !isMobile && (
+            <EdgeShapePanel
+              key={pickedEdge.id}
+              edge={pickedView}
+              shape={shapeOf(pickedEdge)}
+              title={`${nodeById.get(pickedEdge.from)?.title ?? pickedEdge.from} → ${nodeById.get(pickedEdge.to)?.title ?? pickedEdge.to}`}
+              focusOnOpen={shapeByKeyboard}
+              onPreview={(shape) => setShapeDraft(shape ? { id: pickedEdge.id, shape } : null)}
+              onCommit={(shape) => commitShape(pickedEdge.id, shape)}
+              onRemove={() => removeEdge(pickedEdge.id)}
+              onClose={() => setSelectedEdge(null)}
+            />
+          )}
+          {pickedEdge && isMobile && (
             <div className="absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-fd-border bg-fd-popover px-3 py-2 text-sm shadow-lg">
               <span>내 연결선을 골랐습니다.</span>
               <button
                 type="button"
                 className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-1 text-xs font-semibold text-white"
-                onClick={() => removeEdge(selectedEdge)}
+                onClick={() => removeEdge(pickedEdge.id)}
               >
                 <Trash2 className="size-3.5" aria-hidden />
                 선 지우기
@@ -1040,6 +1114,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
                         setSelected(null);
                       },
                       onRemoveEdge: removeEdge,
+                      ...(isMobile ? {} : { onShapeEdge: (id: string) => openShape(id, true) }),
                       ...(isMyId(selectedNode.id)
                         ? { onEditMine: () => openTool({ kind: 'node', id: selectedNode.id }), onRemoveMine: () => removeMyNode(selectedNode.id) }
                         : {}),
@@ -1096,6 +1171,16 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
           onClose={() => setTool(null)}
           notify={flash}
           open={openTool}
+          {...(isMobile
+            ? {}
+            : {
+                openShape: (id: string) => {
+                  setTool(null);
+                  setCompare(false);
+                  setMode('map');
+                  openShape(id, true);
+                },
+              })}
           focusNode={(id) => {
             setTool(null);
             setCompare(false);

@@ -8,6 +8,7 @@
  * 작업자 편집은 어떤 서버에도 보내지 않습니다. 파일은 브라우저가 내려받기만 하고, 가져오기는 고른 파일을 읽기만 합니다(24.5).
  */
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Upload } from 'lucide-react';
 import { parseRoadmapEditFile } from '@dsl/schema/roadmap-edit';
 import { ROADMAP_EDITOR_VERSION, ROADMAP_EDIT_LIMITS, type RoadmapEditEdge, type RoadmapEditNode, type RoadmapEditOverlay } from '@dsl/schema/roadmap-edit-format';
 import { EDGE_TYPE_LABEL, allowedEdgeTypes, connectReason, type EdgeGraphNode, type EdgeType } from '@dsl/validate/edges';
@@ -45,6 +46,8 @@ export interface WorkerToolsProps {
   readonly notify: (message: string) => void;
   /** 만든 노드로 화면을 옮기고 고름 */
   readonly focusNode: (id: string) => void;
+  /** 내 연결선의 화살표 모양 고치기(창을 닫고 캔버스의 패널을 엶). 좁은 화면에는 없음 */
+  readonly openShape?: (id: string) => void;
   /** 다른 창으로 바꿈 */
   readonly open: (request: WorkerRequest) => void;
 }
@@ -305,7 +308,7 @@ function EdgeDialog(props: WorkerToolsProps & { readonly from: string | null; re
     const edge: RoadmapEditEdge = { id: nextMyEdgeId(base, edit), type, from, to, ...(text && type !== 'sequence' ? { label: text } : {}) };
     const blocked = tryApply(props, (prev) => ({ ...prev, edges: [...prev.edges, edge] }));
     if (blocked) return setErrors(blocked);
-    props.notify(`내 연결선을 그었습니다: ${names.get(from) ?? from} → ${names.get(to) ?? to}`);
+    props.notify(`내 연결선을 그었습니다: ${names.get(from) ?? from} → ${names.get(to) ?? to}. 선을 누르면 방향·꺾임·라벨 자리를 고칠 수 있습니다.`);
     props.onClose();
   };
 
@@ -456,7 +459,23 @@ function ImportDialog(props: WorkerToolsProps) {
   const { view, base } = props;
   const [errors, setErrors] = useState<string[]>([]);
   const [ready, setReady] = useState<{ name: string; edit: RoadmapEditOverlay; dropped: DroppedEditItem[]; version: number; editor: string } | null>(null);
-  const inputId = useId();
+  const hintId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+
+  // 창이 열려 있는 동안 칸 밖에 놓은 파일을 브라우저가 열어 화면을 떠나지 않게 합니다.
+  useEffect(() => {
+    const stop = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+    };
+    window.addEventListener('dragover', stop);
+    window.addEventListener('drop', stop);
+    return () => {
+      window.removeEventListener('dragover', stop);
+      window.removeEventListener('drop', stop);
+    };
+  }, []);
 
   const read = async (file: File | undefined) => {
     setErrors([]);
@@ -473,14 +492,57 @@ function ImportDialog(props: WorkerToolsProps) {
   return (
     <Dialog title="파일 가져오기" onClose={props.onClose} wide>
       <p className="m-0">
-        작업자 편집 파일(<code>*.dsl-roadmap-edit.json</code>)을 고르면 이 탭의 내 편집을 그 내용으로 바꿉니다. 바꾼 뒤에도 되돌리기(Ctrl+Z)로 지금 편집으로 돌아옵니다.
+        작업자 편집 파일(<code>*.dsl-roadmap-edit.json</code>)을 가져오면 이 탭의 내 편집을 그 내용으로 바꿉니다. 바꾼 뒤에도 되돌리기(Ctrl+Z)로 지금 편집으로 돌아옵니다.
       </p>
-      <Field label="파일 고르기">
-        {(id) => <input id={id} type="file" accept=".json,application/json" className="text-sm" data-autofocus onChange={(e) => void read(e.target.files?.[0])} aria-describedby={inputId} />}
-      </Field>
-      <p id={inputId} className="m-0 text-xs text-fd-muted-foreground">
-        파일은 이 브라우저 안에서만 읽습니다.
-      </p>
+      <div
+        data-testid="edit-drop"
+        data-over={over ? '' : undefined}
+        onDragEnter={(e) => {
+          if (e.dataTransfer.types.includes('Files')) setOver(true);
+        }}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          setOver(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          const files = e.dataTransfer.files;
+          if (files.length > 1) {
+            setReady(null);
+            setErrors(['파일을 하나만 놓으세요.']);
+            return;
+          }
+          void read(files[0]);
+        }}
+        className={`mt-3 flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center ${over ? 'border-fd-primary bg-fd-accent' : 'border-fd-muted-foreground/50 bg-fd-muted/40'}`}
+      >
+        <Upload className="size-6 text-fd-muted-foreground" aria-hidden />
+        <p className="m-0">{over ? '여기에 놓으면 파일을 읽습니다.' : '파일을 여기로 끌어 놓거나, 아래 단추로 고르세요.'}</p>
+        <button type="button" className={ready ? secondary : primary} data-autofocus aria-describedby={hintId} onClick={() => input.current?.click()}>
+          {ready ? '다른 파일 고르기' : '파일 고르기'}
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          aria-label="작업자 편집 파일"
+          onChange={(e) => {
+            void read(e.target.files?.[0]);
+            // 같은 파일을 고쳐서 다시 골라도 읽도록 비웁니다.
+            e.target.value = '';
+          }}
+        />
+        <p id={hintId} className="m-0 text-xs text-fd-muted-foreground">
+          파일은 이 브라우저 안에서만 읽습니다.
+        </p>
+      </div>
       <Errors items={errors} />
       {ready && (
         <div className="space-y-2" role="status">
@@ -574,6 +636,11 @@ function ItemsDialog(props: WorkerToolsProps) {
               {EDGE_TYPE_LABEL[e.type]} {edgeName(e.from, e.to)}
               {e.label ? ` · ${e.label}` : ''}
             </span>
+            {props.openShape && (
+              <button type="button" className={small} onClick={() => props.openShape?.(e.id)} aria-label={`내 연결선 ${edgeName(e.from, e.to)} 모양 고치기`}>
+                모양
+              </button>
+            )}
             <button
               type="button"
               className={small}
