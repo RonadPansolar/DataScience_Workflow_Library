@@ -7,6 +7,10 @@
  *   pnpm new code sklearn-train-test-split          → content/kb/code/sklearn/sklearn-train-test-split.mdx
  *   pnpm new error pandas-settingwithcopy-chained   → content/kb/errors/pandas/…
  *   pnpm new term term-overfitting                  → content/kb/glossary/term-overfitting.mdx
+ *   pnpm new family fam-classification machine-learning/supervised/classification
+ *                                                   → content/kb/methods/…/classification/index.mdx (방법군)
+ *   pnpm new method knn-classifier machine-learning/supervised/classification
+ *                                                   → content/kb/methods/…/classification/knn-classifier.mdx
  *
  * 새 페이지는 status: draft로 시작합니다. 내용을 채운 뒤 pnpm index로 검사하세요.
  */
@@ -14,14 +18,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ID_PATTERN, PHASES, PHASE_INFO, THEORY_DOMAINS, TYPE_FOLDER, type Phase } from '../lib/kb-schema';
 
-type Kind = keyof typeof TYPE_FOLDER;
-const KINDS = Object.keys(TYPE_FOLDER) as Kind[];
+type Kind = keyof typeof TYPE_FOLDER | 'family';
+const KINDS: Kind[] = [...(Object.keys(TYPE_FOLDER) as Kind[]), 'family'];
 
 const [kindArg, id, subArg] = process.argv.slice(2);
 
 function fail(msg: string): never {
   console.error(`✖ ${msg}`);
-  console.error('  사용법: pnpm new <step|theory|code|error|term|guide> <id> [하위 폴더]');
+  console.error('  사용법: pnpm new <step|theory|code|error|term|guide|method|family> <id> [하위 폴더]');
   process.exit(1);
 }
 
@@ -61,6 +65,9 @@ if (kind === 'step') {
   fail('용어 id는 term- 으로 시작합니다.');
 } else if (kind === 'guide' && !id.startsWith('guide-')) {
   fail('튜토리얼 id는 guide- 로 시작합니다.');
+} else if (kind === 'method' || kind === 'family') {
+  if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(sub)) fail('방법군 폴더를 적어 주세요 (예: machine-learning/supervised/classification).');
+  if (kind === 'family' && !id.startsWith('fam-')) fail('방법군 id는 fam- 으로 시작합니다.');
 }
 
 const now = new Date();
@@ -74,8 +81,10 @@ if (phase) body = body.replace(/^phase: .*$/m, `phase: ${phase}`);
 if (kind === 'theory') body = body.replace(/^domain: .*$/m, `domain: ${sub}`);
 if (kind === 'code' || kind === 'error') body = body.replace(/^library: .*$/m, `library: ${sub}`);
 
-const dir = path.join(kbRoot, TYPE_FOLDER[kind], sub);
-const file = path.join(dir, `${id}.mdx`);
+const dir = path.join(kbRoot, TYPE_FOLDER[kind === 'family' ? 'method' : kind], sub);
+// 방법군은 폴더의 index 페이지입니다.
+const file = path.join(dir, kind === 'family' ? 'index.mdx' : `${id}.mdx`);
+if (fs.existsSync(file)) fail(`이미 있는 파일입니다: ${path.relative(process.cwd(), file)}`);
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(file, body);
 

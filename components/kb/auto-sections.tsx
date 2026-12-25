@@ -174,6 +174,14 @@ export function AutoSections({ page }: { page: IndexPage }) {
           <Sources page={page} />
         </div>
       );
+    case 'method':
+      return (
+        <div className="not-prose">
+          <Section title="관련 이론" hint="속성 theories" ids={rel.theories} />
+          <Backlinks page={page} />
+          <Sources page={page} />
+        </div>
+      );
     case 'code':
       return (
         <div className="not-prose">

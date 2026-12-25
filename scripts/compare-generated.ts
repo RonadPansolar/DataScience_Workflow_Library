@@ -17,10 +17,13 @@ const list = (dir: string) => fs.readdirSync(dir).filter((f) => f.endsWith('.jso
 const baseFiles = list(baseDir);
 const headFiles = list(headDir);
 let failed = false;
-if (!isDeepStrictEqual(baseFiles, headFiles)) {
-  console.error(`파일 목록이 다릅니다: 기준 ${baseFiles.join(', ')} / 바꾼 것 ${headFiles.join(', ')}`);
+const gone = baseFiles.filter((f) => !headFiles.includes(f));
+if (gone.length) {
+  console.error(`기준에 있던 파일이 없어졌습니다: ${gone.join(', ')}`);
   failed = true;
 }
+// 새로 만드는 파일은 전의 화면과 자료를 바꾸지 않으므로 알리기만 합니다.
+for (const file of headFiles.filter((f) => !baseFiles.includes(f))) console.log(`${file}: 새 파일`);
 for (const file of baseFiles.filter((f) => headFiles.includes(f))) {
   const a = fs.readFileSync(path.join(baseDir, file), 'utf8');
   const b = fs.readFileSync(path.join(headDir, file), 'utf8');

@@ -7,6 +7,7 @@
     "build": "tsx scripts/build-index.ts && next build",
     "start": "serve out",
     "index": "tsx scripts/build-index.ts",
+    "index:sample": "tsx scripts/check-extension-sample.ts",
     "new": "tsx scripts/new-page.ts",
     "canvas:export": "tsx scripts/build-index.ts && tsx scripts/roadmap-canvas.ts export",
     "canvas:import": "tsx scripts/roadmap-canvas.ts import && tsx scripts/build-index.ts",
