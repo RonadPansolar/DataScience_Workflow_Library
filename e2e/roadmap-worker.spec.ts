@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { OTHER_VERSION, VERSION } from './roadmap-data';
 
 const SESSION_KEY = 'dsl:roadmap:crisp-dm:session';
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
@@ -136,7 +137,7 @@ test('키보드만으로 내 판단 노드와 내 연결선을 만듭니다(24.9
     { id: 'my-3', type: 'sequence', from: 'bu-produce-project-plan', to: 'my-dec-1' },
   ]);
   await expect(page.locator('.react-flow__edge.custom')).toHaveCount(3);
-  await expect(page.getByTestId('worker-status')).toContainText('이 탭에만 저장됨 · 정본 v1 · 문제 0');
+  await expect(page.getByTestId('worker-status')).toContainText(`이 탭에만 저장됨 · 정본 v${VERSION} · 문제 0`);
 
   // 만들 수 없는 쌍은 그 자리에서 막고 까닭을 보입니다(19.4): 다른 단계의 작업으로 가는 진행
   await node(page, 'bu-produce-project-plan').focus();
@@ -159,7 +160,7 @@ test('키보드만으로 내 판단 노드와 내 연결선을 만듭니다(24.9
 });
 
 test('Delete·F2·Esc와 되돌리기가 같은 키로 동작합니다(24.9의 1)', async ({ page }) => {
-  await seed(page, { schema: 2, roadmapVersion: 1, past: [], present: { ...EMPTY, nodes: DECISION_EDIT.nodes }, future: [] });
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: { ...EMPTY, nodes: DECISION_EDIT.nodes }, future: [] });
   await openRoadmap(page);
   // 정본 노드에서 Delete는 숨기기
   await node(page, 'dp-integrate-data').focus();
@@ -207,7 +208,7 @@ test('파일로 내보내 다른 브라우저에서 가져오면 같은 화면�
       if (!['GET', 'HEAD'].includes(r.method()) || url.hostname !== '127.0.0.1' || r.postData() !== null) requests.push(`${r.method()} ${r.url()}`);
     });
   watch(page);
-  await seed(page, { schema: 2, roadmapVersion: 1, past: [], present: DECISION_EDIT, future: [] });
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: DECISION_EDIT, future: [] });
   await openRoadmap(page, 23);
   await expect(page.locator('.react-flow__edge.custom')).toHaveCount(3);
   // Ctrl/⌘+S는 파일로 내보내기 창
@@ -219,7 +220,7 @@ test('파일로 내보내 다른 브라우저에서 가져오면 같은 화면�
   const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: '파일 내려받기' }).click()]);
   expect(download.suggestedFilename()).toMatch(/^roadmap-edit-\d{4}-\d{2}-\d{2}\.dsl-roadmap-edit\.json$/);
   const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
-  expect(file).toMatchObject({ kind: 'dsl.roadmap-edit', schemaVersion: 2, basedOn: { roadmap: 'crisp-dm', roadmapVersion: 1 } });
+  expect(file).toMatchObject({ kind: 'dsl.roadmap-edit', schemaVersion: 2, basedOn: { roadmap: 'crisp-dm', roadmapVersion: VERSION } });
   expect({ positions: file.positions, hidden: file.hidden, nodes: file.nodes, edges: file.edges }).toEqual(DECISION_EDIT);
   const boxes = async (p: Page) => Promise.all(['my-dec-1', 'du-explore-data', 'phase-du', 'deliv-final-report'].map((id) => node(p, id).boundingBox()));
   const before = await boxes(page);
@@ -253,7 +254,7 @@ test('판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이
     kind: 'dsl.roadmap-edit',
     schemaVersion: 2,
     editor: '1.1.0',
-    basedOn: { roadmap: 'crisp-dm', roadmapVersion: 7 },
+    basedOn: { roadmap: 'crisp-dm', roadmapVersion: OTHER_VERSION },
     positions: { 'du-explore-data': { x: 40, y: 300, p: 'phase-du' }, 'du-old-task': { x: 0, y: 60, p: 'phase-du' }, 'dp-clean-data': { x: 40, y: 180, p: 'phase-du' } },
     hidden: { nodes: ['dp-integrate-data', 'dp-old-task'], edges: ['s-old-1'] },
     nodes: DECISION_EDIT.nodes,
@@ -263,7 +264,7 @@ test('판이 다른 파일은 사라진 대상만 빠지고 뺀 항목 목록이
   await page.getByRole('button', { name: '파일 가져오기…' }).click();
   const importer = page.getByRole('dialog', { name: '파일 가져오기' });
   await importer.getByLabel('파일 고르기').setInputFiles({ name: 'old.dsl-roadmap-edit.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
-  await expect(importer.getByText(/정본 v7 기준이라 지금 정본 v1에 다시 얹었습니다/)).toBeVisible();
+  await expect(importer.getByText(`정본 v${OTHER_VERSION} 기준이라 지금 정본 v${VERSION}에 다시 얹었습니다`)).toBeVisible();
   const dropped = importer.getByRole('list', { name: '뺀 항목' }).getByRole('listitem');
   await expect(dropped).toHaveCount(5);
   await expect(importer.getByText('뺀 항목 5개')).toBeVisible();
@@ -305,7 +306,7 @@ test('편집 부품은 편집을 시작할 때 불러옵니다(24.9의 8)', asyn
 test('지금 형식(schema 1)의 임시 편집을 schema 2로 바꾸고, 5.1에 어긋나는 옛 연결선은 경고로만 보입니다(24.4)', async ({ page }) => {
   await seed(page, {
     schema: 1,
-    roadmapVersion: 1,
+    roadmapVersion: VERSION,
     past: [],
     present: { positions: { 'du-explore-data': { x: 40, y: 300, p: 'phase-du' } }, hidden: ['dp-integrate-data'], edges: [{ id: 'my-1', from: 'du-describe-data', to: 'dp-select-data' }] },
     future: [],
@@ -327,20 +328,20 @@ test('지금 형식(schema 1)의 임시 편집을 schema 2로 바꾸고, 5.1에 
 });
 
 test('판이 바뀌면 초기화하기 전에 파일로 내보내기를 한 번 권합니다(24.5, 11.3)', async ({ page }) => {
-  await seed(page, { schema: 2, roadmapVersion: 7, past: [], present: DECISION_EDIT, future: [] });
+  await seed(page, { schema: 2, roadmapVersion: OTHER_VERSION, past: [], present: DECISION_EDIT, future: [] });
   await page.goto('/roadmap/');
   await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
   await expect(page.locator('.react-flow__edge.custom')).toHaveCount(0);
-  const toast = page.getByRole('status').filter({ hasText: '로드맵이 v7에서 v1(으)로 바뀌어' });
+  const toast = page.getByRole('status').filter({ hasText: `로드맵이 v${OTHER_VERSION}에서 v${VERSION}(으)로 바뀌어` });
   await expect(toast).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent('download'), toast.getByRole('button', { name: '파일로 내보내기' }).click()]);
   const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
-  expect(file.basedOn).toEqual({ roadmap: 'crisp-dm', roadmapVersion: 7 });
+  expect(file.basedOn).toEqual({ roadmap: 'crisp-dm', roadmapVersion: OTHER_VERSION });
   await expect(toast).toBeHidden();
-  expect((await stored(page))?.roadmapVersion).toBe(1);
+  expect((await stored(page))?.roadmapVersion).toBe(VERSION);
   await page.reload();
   await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
-  await expect(page.getByText('로드맵이 v7에서')).toHaveCount(0);
+  await expect(page.getByText(`로드맵이 v${OTHER_VERSION}에서`)).toHaveCount(0);
 });
 
 test('작업자 편집을 얹어도 화면 전체의 axe 위반이 늘지 않습니다(사이트에 원래 있던 위반은 PR 본문 L5-1)', async ({ page, browser }) => {
@@ -351,7 +352,7 @@ test('작업자 편집을 얹어도 화면 전체의 axe 위반이 늘지 않습
   await openRoadmap(plain);
   const before = await violations(plain);
   await pristine.close();
-  await seed(page, { schema: 2, roadmapVersion: 1, past: [], present: DECISION_EDIT, future: [] });
+  await seed(page, { schema: 2, roadmapVersion: VERSION, past: [], present: DECISION_EDIT, future: [] });
   await openRoadmap(page, 23);
   await expect(page.getByTestId('worker-status')).toContainText('문제 0');
   const added = [...(await violations(page))].filter((v) => !before.has(v));

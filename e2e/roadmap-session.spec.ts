@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { EDGE_COUNT, NODE_COUNT } from './roadmap-data';
 
 const SESSION_KEY = 'dsl:roadmap:crisp-dm:session';
 const PROGRESS_KEY = 'dsl:roadmap:crisp-dm';
@@ -66,8 +67,8 @@ async function drag(page: Page, id: string, dx: number, dy: number) {
 test('처음 열면 기본 로드맵이고 화면 맞춤이 같습니다', async ({ page }) => {
   await page.goto('/roadmap/');
   await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
-  await expect(page.locator('.react-flow__node')).toHaveCount(34);
-  await expect(page.locator('.react-flow__edge')).toHaveCount(33);
+  await expect(page.locator('.react-flow__node')).toHaveCount(NODE_COUNT);
+  await expect(page.locator('.react-flow__edge')).toHaveCount(EDGE_COUNT);
   await page.waitForTimeout(300);
   observe('first viewport', await page.locator('.react-flow__viewport').getAttribute('style'));
   await page.getByRole('button', { name: '전체 보기' }).click();

@@ -3,12 +3,13 @@
  * 기준 빌드: E2E_SNAPSHOT_DIR=… pnpm e2e --update-snapshots, 바꾼 빌드: 같은 폴더로 pnpm e2e
  */
 import { expect, test, type Page } from '@playwright/test';
+import { EDGE_COUNT } from './roadmap-data';
 
 async function openRoadmap(page: Page, theme: 'light' | 'dark') {
   await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
   await page.goto('/roadmap/');
   await expect(page.locator('.react-flow__node-task')).toHaveCount(24);
-  await expect(page.locator('.react-flow__edge')).toHaveCount(33);
+  await expect(page.locator('.react-flow__edge')).toHaveCount(EDGE_COUNT);
   // 글꼴과 첫 화면 맞춤이 끝날 때까지
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
