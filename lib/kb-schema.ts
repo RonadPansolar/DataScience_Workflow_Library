@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { pageSchema } from 'fumadocs-core/source/schema';
 import { PHASES, STEP_FOLDER } from '@dsl/schema';
+import { FAMILY_ID_PATTERN, familyFields, methodFields } from '@dsl/schema/extension';
 
 /* ------------------------------------------------------------------ */
 /* CRISP-DM 단계                                                        */
@@ -19,18 +20,20 @@ export { PHASES, PHASE_INFO, type Phase } from '@dsl/schema';
 /* 페이지 유형                                                          */
 /* ------------------------------------------------------------------ */
 
-/** 정책의 6개 유형 + 컬렉션·단계 개요 페이지(index.mdx)를 위한 hub */
-export const KB_TYPES = ['step', 'theory', 'code', 'error', 'term', 'guide', 'hub'] as const;
+/** 정책의 6개 유형 + 방법 카탈로그(구축 6-1)의 방법·방법군 + 컬렉션·단계 개요 페이지(index.mdx)를 위한 hub */
+export const KB_TYPES = ['step', 'theory', 'code', 'error', 'term', 'guide', 'method', 'family', 'hub'] as const;
 export type KbType = (typeof KB_TYPES)[number];
 
 /** 유형 → 컬렉션 폴더 (content/kb/<폴더>) */
-export const TYPE_FOLDER: Record<Exclude<KbType, 'hub'>, string> = {
+export const TYPE_FOLDER: Record<Exclude<KbType, 'hub' | 'family'>, string> = {
   step: STEP_FOLDER,
   theory: 'theory',
   code: 'code',
   error: 'errors',
   term: 'glossary',
   guide: 'guides',
+  // 방법군(family)은 이 폴더 안의 하위 폴더마다 있는 index 페이지입니다(로드맵 편집기 정책안 8절).
+  method: 'methods',
 };
 
 export const TYPE_LABEL: Record<KbType, string> = {
@@ -40,6 +43,8 @@ export const TYPE_LABEL: Record<KbType, string> = {
   error: '에러 복기',
   term: '용어',
   guide: '튜토리얼',
+  method: '방법',
+  family: '방법군',
   hub: '개요',
 };
 
@@ -187,6 +192,28 @@ export function guideSchema(fileId: string) {
   });
 }
 
+/** 방법 페이지(content/kb/methods/…/<id>.mdx). 구조 속성은 공용 부품 @dsl/schema가 정합니다(로드맵 편집기 정책안 8.3). */
+export function methodSchema(fileId: string) {
+  return pageSchema.extend({
+    ...commonFields(fileId),
+    type: z.literal('method'),
+    ...methodFields,
+    sources: z.array(sourceItem).default([]),
+    theories: idList,
+  });
+}
+
+/** 방법군 페이지(content/kb/methods/…/index.mdx). 파일 이름이 index라 id는 fam- 으로 따로 정합니다(정책안 8.1, 8.4). */
+export function familySchema() {
+  return pageSchema.extend({
+    ...commonFields(''),
+    id: z.string().min(3).max(60).regex(FAMILY_ID_PATTERN, '방법군 id는 fam- 으로 시작하고 영문 소문자, 숫자, 하이픈만 씁니다'),
+    type: z.literal('family'),
+    ...familyFields,
+    theory: id.optional(),
+  });
+}
+
 /** 컬렉션·단계 개요 페이지(index.mdx) */
 export const hubSchema = pageSchema.extend({
   id: id.optional(),
@@ -213,14 +240,17 @@ export function kindForPath(filePath: string): SchemaKind {
     : normalized;
   const segments = rel.split('/');
   const file = segments[segments.length - 1];
-  if (file === 'index.mdx' || file === 'index.md') return 'hub';
   const folder = segments[0];
-  const entry = (Object.entries(TYPE_FOLDER) as [Exclude<KbType, 'hub'>, string][]).find(
+  if (file === 'index.mdx' || file === 'index.md') {
+    // methods/ 아래 폴더의 index는 방법군, methods/index는 다른 컬렉션처럼 개요입니다.
+    return folder === TYPE_FOLDER.method && segments.length > 2 ? 'family' : 'hub';
+  }
+  const entry = (Object.entries(TYPE_FOLDER) as [Exclude<KbType, 'hub' | 'family'>, string][]).find(
     ([, f]) => f === folder,
   );
   if (!entry) {
     throw new Error(
-      `[KB] ${filePath}: 알 수 없는 컬렉션 폴더 "${folder}" (steps, theory, code, errors, glossary, guides 중 하나여야 합니다)`,
+      `[KB] ${filePath}: 알 수 없는 컬렉션 폴더 "${folder}" (steps, theory, code, errors, glossary, guides, methods 중 하나여야 합니다)`,
     );
   }
   return entry[0];
@@ -247,6 +277,10 @@ export function schemaForPath(filePath: string) {
       return termSchema(fileId);
     case 'guide':
       return guideSchema(fileId);
+    case 'method':
+      return methodSchema(fileId);
+    case 'family':
+      return familySchema();
     case 'hub':
       return hubSchema;
   }
@@ -258,6 +292,8 @@ export type CodeData = z.output<ReturnType<typeof codeSchema>>;
 export type ErrorData = z.output<ReturnType<typeof errorSchema>>;
 export type TermData = z.output<ReturnType<typeof termSchema>>;
 export type GuideData = z.output<ReturnType<typeof guideSchema>>;
+export type MethodData = z.output<ReturnType<typeof methodSchema>>;
+export type FamilyData = z.output<ReturnType<typeof familySchema>>;
 export type HubData = z.output<typeof hubSchema>;
 export type KbFrontmatter =
   | StepData
@@ -266,4 +302,6 @@ export type KbFrontmatter =
   | ErrorData
   | TermData
   | GuideData
+  | MethodData
+  | FamilyData
   | HubData;

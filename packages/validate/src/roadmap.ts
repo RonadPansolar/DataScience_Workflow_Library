@@ -75,7 +75,7 @@ export function buildRoadmapView(input: unknown, pages: Readonly<Record<string, 
 
   const parsed = roadmapSchema.safeParse(input);
   if (!parsed.success) {
-    for (const i of parsed.error.issues) err('N-1', `${i.path.join('.')} — ${i.message}`);
+    for (const i of parsed.error.issues) err(i.path.includes('slots') ? 'S-1' : 'N-1', `${i.path.join('.')} — ${i.message}`);
     return { findings };
   }
   const roadmap: RoadmapFile = parsed.data;

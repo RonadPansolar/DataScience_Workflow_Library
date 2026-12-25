@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import Link from 'next/link';
 import { Map as MapIcon, NotebookPen } from 'lucide-react';
 import type { IndexPage } from '@/lib/kb-index';
@@ -13,6 +15,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <dd className="m-0 text-sm">{children}</dd>
     </div>
   );
+}
+
+/** 통제 어휘(content/roadmap/vocab.json)의 화면 이름 */
+function vocabLabel(group: string, key: unknown) {
+  const vocab = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content/roadmap/vocab.json'), 'utf8')) as Record<string, { key: string; label: string }[]>;
+  return vocab[group]?.find((v) => v.key === key)?.label ?? String(key);
 }
 
 /** 페이지 유형별 머리말 (속성을 노션의 속성 칸처럼 보여 줌) */
@@ -35,7 +43,7 @@ export function PageHeader({ page }: { page: IndexPage }) {
         ))}
       </div>
 
-      {page.type !== 'hub' && (
+      {page.type !== 'hub' && page.type !== 'family' && (
         <dl className="m-0 space-y-1.5 rounded-xl border border-fd-border bg-fd-card/60 px-4 py-3">
           {page.type === 'step' && (
             <>
@@ -99,6 +107,12 @@ export function PageHeader({ page }: { page: IndexPage }) {
               <Row label="데이터셋">{String(p.dataset)}</Row>
               <Row label="예상 시간">{String(p.duration_min)}분</Row>
             </>
+          )}
+          {page.type === 'method' && (
+            <Row label="역할">
+              {vocabLabel('roles', p.role)}
+              {p.problem ? <span className="text-fd-muted-foreground"> · {vocabLabel('problems', p.problem)}</span> : null}
+            </Row>
           )}
           {page.aliases.length > 0 && <Row label="다른 이름">{page.aliases.join(', ')}</Row>}
           {page.replaced_by && pages[page.replaced_by] && (

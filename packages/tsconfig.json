@@ -25,7 +25,9 @@
     "./schema/src/index.ts",
     "./schema/src/roadmap-edit.ts",
     "./schema/src/roadmap-edit-json.ts",
+    "./schema/src/extension.ts",
     "./validate/src/index.ts",
+    "./validate/src/extension.ts",
     "./roadmap-ui/src/index.ts",
     "./roadmap-ui/src/edge-editor.tsx"
   ]

@@ -98,6 +98,8 @@ const TYPE: Record<string, string> = {
   error: '에러 복기',
   term: '용어',
   guide: '튜토리얼',
+  method: '방법',
+  family: '방법군',
   hub: '개요',
 };
 const CHANGE: Record<Change, string> = { added: '추가', modified: '수정', deleted: '삭제', renamed: '이동' };

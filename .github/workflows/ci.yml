@@ -56,9 +56,23 @@ jobs:
       - name: 부품 설치
         run: pnpm install --frozen-lockfile
 
+      # 어휘 값·공개된 방법 id·레시피가 쓰는 슬롯을 지웠는지는 합칠 대상과 견줘야 압니다(로드맵 편집기 정책안 12.5의 K-2, K-3, M-1, M-5, S-6).
+      - name: 합칠 대상(main) 받기
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: git worktree add --detach ../base "origin/${{ github.event.pull_request.base.ref || 'main' }}"
+
       - name: 콘텐츠 검사 (pnpm index)
         id: index
-        run: pnpm index --report .generated/check-report.json
+        run: |
+          BASE_ARGS=()
+          if [ -d ../base/content ]; then BASE_ARGS=(--base ../base); fi
+          pnpm index --report .generated/check-report.json "${BASE_ARGS[@]}"
+
+      # 구축 6-1의 넘어가는 기준. 표본은 시험 자료라 사이트에 들어가지 않습니다.
+      - name: 로드맵 확장 표본 검사 (견본 방법 3개)
+        if: steps.index.outcome == 'success'
+        run: pnpm index:sample
 
       - name: 코드 검사 (lint, 타입)
         if: steps.index.outcome == 'success'
@@ -89,7 +103,6 @@ jobs:
         continue-on-error: true
         run: |
           BASE_REF="origin/${{ github.event.pull_request.base.ref || 'main' }}"
-          git worktree add --detach ../base "$BASE_REF"
           # 이 브랜치의 검사 스크립트로 main의 콘텐츠를 읽습니다. main에 오류가 있어도 색인은 만들어집니다.
           (cd ../base && "$GITHUB_WORKSPACE/node_modules/.bin/tsx" "$GITHUB_WORKSPACE/scripts/build-index.ts" > /dev/null 2>&1 || true)
           git diff --name-status -M "$(git merge-base "$BASE_REF" HEAD)" HEAD > .generated/changed-files.txt

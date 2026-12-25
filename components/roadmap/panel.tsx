@@ -72,7 +72,7 @@ export function PreviewPanel({
     >
       <div className="flex items-start gap-2 border-b border-fd-border border-t-4 border-t-[var(--phase)] px-4 py-3">
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium text-[var(--phase)]">
+          <div className="text-xs font-medium text-[var(--phase-ink)]">
             {info.title} · {info.en}
             {node.type === 'task' && ` · ${node.order}번째 작업`}
             {node.type === 'decision' && (editing?.onRemoveMine ? ' · 내 판단' : ' · 판단')}

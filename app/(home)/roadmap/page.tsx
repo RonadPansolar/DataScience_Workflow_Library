@@ -15,7 +15,8 @@ export default function RoadmapPage() {
   const sourceJson = fs.readFileSync(path.join(process.cwd(), 'content/roadmap/crisp-dm.json'), 'utf8');
 
   return (
-    <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-6 md:px-6">
+    // main 랜드마크는 HomeLayout이 그리므로 여기서는 div를 씁니다.
+    <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 px-4 py-6 md:px-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{view.title}</h1>
@@ -28,6 +29,6 @@ export default function RoadmapPage() {
       <Suspense fallback={<div className="h-[560px] animate-pulse rounded-2xl border border-fd-border bg-fd-muted/40" />}>
         <RoadmapApp view={view} sourceJson={sourceJson} />
       </Suspense>
-    </main>
+    </div>
   );
 }
