@@ -2,6 +2,7 @@
   "name": "ds-process-library",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "tsx scripts/dev.ts",
     "build": "tsx scripts/build-index.ts && next build",

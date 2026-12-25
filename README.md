@@ -47,9 +47,15 @@ pnpm start        # out/ 폴더를 로컬에서 띄워 봅니다
 | `pnpm exec tsx scripts/check-site-safety.ts out` | 빌드 결과에 GitHub 토큰, 저장소에 쓰는 코드, 작업자 편집을 밖으로 보내는 코드가 없는지 봅니다(CI도 돌림). |
 
 
-### 공용 부품의 라이선스
+## 라이선스
 
-`packages/`의 공용 부품(`@dsl/schema`, `@dsl/validate`, `@dsl/roadmap-ui`)은 MIT 라이선스입니다(`packages/LICENSE`). 편집기 웹앱(MIT)이 이 부품의 사본을 함께 배포하기 때문입니다. 지식 베이스 콘텐츠(`content/`, `notebooks/`)와 사이트 코드의 라이선스는 따로 정합니다.
+| 대상 | 라이선스 | 파일 |
+| --- | --- | --- |
+| 콘텐츠: `content/`, `notebooks/` 아래의 글·그림·로드맵·노트북·실습 데이터 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 출처를 밝히면 고치거나 상업적으로 써도 됩니다. | `LICENSE-CONTENT` |
+| 그 밖의 사이트 코드(`app/`, `components/`, `lib/`, `scripts/`, `plugins/`, `templates/`, `e2e/` 등) | MIT | `LICENSE` |
+| 공용 부품(`packages/`: `@dsl/schema`, `@dsl/validate`, `@dsl/roadmap-ui`) | MIT. 편집기 웹앱(MIT)이 사본을 함께 배포합니다. | `packages/LICENSE` |
+
+다른 사람의 글이나 그림을 넣을 때는 그 저작물의 조건을 먼저 확인하고, 이 라이선스로 줄 수 없는 것이면 그 자리에 출처와 라이선스를 따로 적습니다.
 
 ## 폴더 구조
 
