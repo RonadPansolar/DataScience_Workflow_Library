@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "id": "crisp-dm",
   "title": "CRISP-DM 데이터 분석 로드맵",
   "grid": 20,
@@ -36,7 +36,24 @@
 
     { "id": "mo-select-modeling-techniques", "type": "task", "parent": "phase-mo" },
     { "id": "mo-generate-test-design", "type": "task", "parent": "phase-mo" },
-    { "id": "mo-build-model", "type": "task", "parent": "phase-mo" },
+    {
+      "id": "mo-build-model",
+      "type": "task",
+      "parent": "phase-mo",
+      "slots": [
+        {
+          "id": "algorithm",
+          "title": "학습 알고리즘",
+          "description": "이 데이터로 학습시킬 알고리즘을 고릅니다. 여러 개를 골라 같은 조건에서 견줄 수 있습니다.",
+          "role": "model",
+          "accepts": ["fam-supervised"],
+          "modes": ["single", "variants"],
+          "max": 5,
+          "consumes": ["dataset", "split"],
+          "produces": ["model", "predictions"]
+        }
+      ]
+    },
     { "id": "mo-assess-model", "type": "task", "parent": "phase-mo" },
     {
       "id": "dec-model-ok",
