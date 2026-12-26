@@ -3,45 +3,100 @@ id: logistic-regression
 title: 로지스틱 회귀
 type: method
 description: 범주에 속할 확률을 변수의 가중합으로 맞힙니다
-status: draft
+status: published
 level: beginner
 role: model
 problem: classification
 target: [binary, multiclass]
 features:
   native: [discrete, continuous]
+  with_prep:
+    nominal: fam-encoding
+    ordinal: fam-encoding
 requires: [no-missing, scaled]
 fit: true
+params:
+  - name: alpha
+    label: 규제의 세기
+    type: float
+    default: 1
+    range: [0, null]
+    advice:
+      small-data: { reason: 0.1부터 100까지 열 배씩 바꿔 교차검증으로 견줍니다. 표본이 적을수록 규제를 세게 한 쪽이 나을 때가 많습니다 }
+  - name: l1_ratio
+    label: L1 규제의 비중
+    type: float
+    default: 0
+    range: [0, 1]
+    advice:
+      high-dimensional: { value: 1, reason: 도움이 적은 변수의 계수를 0으로 만들어 변수를 추려 냅니다 }
+  - name: class_weight
+    label: 범주의 무게
+    type: enum
+    default: null
+    options: [null, balanced]
+    advice:
+      imbalanced: { value: balanced, reason: 적은 쪽 범주를 틀렸을 때 더 크게 세어 놓치는 일을 줄입니다 }
+  - name: max_iter
+    label: 최대 반복 수
+    type: int
+    default: 100
+    range: [1, null]
+contexts:
+  explainability-required: prefer
+  realtime-inference: prefer
+  small-data: prefer
+impl:
+  python: sklearn.linear_model.LogisticRegression
 theories: []
-sources: []
-tags: []
-aliases: []
+sources:
+  - title: scikit-learn 1.10 문서 — Logistic regression
+    url: https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  - title: scikit-learn 1.10 문서 — Tuning the decision threshold for class prediction
+    url: https://scikit-learn.org/stable/modules/classification_threshold.html
+tags:
+  - scikit-learn
+  - 모델링
+aliases:
+  - logistic regression
+  - 로짓
+  - logit
+  - LogisticRegression
+  - 오즈비
 created: 2026-12-26
 ---
-
-{/*
- 구조 속성(role부터 contexts까지)의 값은 content/roadmap/vocab.json에 있는 것만 씁니다. 역할(role)에 맞지 않는 속성은 지웁니다.
-params의 예: { name: n_neighbors, label: 이웃 수, type: int, default: 5, range: [1, 50], advice: { small-data: { value: 3, reason: 까닭 } } }
-실행할 수 있는 방법이면 impl: { python: 패키지.모듈.이름 }을 더하고 "코드" 절에 노트북 셀을 인용합니다.
-공개하려면 일곱 절과 인용 블록 summary·params·interpret을 모두 채웁니다(로드맵 편집기 정책안 8.6). 
-*/}
 
 ## 한눈에 보기
 
 <Block id="summary">
 
-이 방법이 무엇을 하고 언제 고르는지 3\~5문장으로 씁니다.
+변수마다 계수를 곱해 더한 값을 0과 1 사이의 **확률**로 바꿔, 어느 범주에 속하는지 맞힙니다. 계산이 빠르고, 계수를 보면 어떤 변수가 확률을 올리고 내리는지 설명할 수 있습니다. 그래서 분류 문제에서 가장 먼저 만들어 보는 기준 모델로 좋습니다. 대신 변수를 더하기만 하므로, 굽은 관계나 변수끼리 얽힌 효과는 따로 만들어 넣지 않으면 배우지 못합니다.
 
 </Block>
 
 ## 언제 쓰고, 언제 쓰지 말아야 하나
 
-- 쓰면 좋은 때
-- 피해야 하는 때
+쓰면 좋은 때
+
+- 분류 모델을 처음 만들 때. 더 복잡한 모델이 정말 나은지 견줄 기준이 됩니다.
+- 왜 그렇게 예측했는지 설명해야 할 때
+- 범주뿐 아니라 확률이 필요할 때. 예: 이탈할 확률이 높은 고객부터 연락하기
+- 표본이 많지 않을 때
+
+다른 방법을 함께 볼 때
+
+- 관계가 많이 굽어 있거나, 두 변수가 함께 있을 때만 효과가 날 때. 구간으로 나눈 변수나 곱한 변수를 더하거나, 나무 기반 모델과 견줍니다.
+- 맞힐 값이 범주가 아니라 금액 같은 숫자일 때. 이름에 "회귀"가 있지만 분류 방법입니다.
 
 ## 데이터 조건
 
-받는 변수 유형과, 쓰기 전에 필요한 전처리를 씁니다.
+| 조건 | 까닭 | 하는 일 |
+| --- | --- | --- |
+| 결측이 없어야 함 | 빈 값이 있으면 학습이 멈춤 | 결측을 채우거나 뺌. [[missing-values]] |
+| 범주형 변수는 숫자로 | 글자를 계산할 수 없음 | 명목형은 원-핫 인코딩. 순서형은 순서대로 숫자를 주거나 원-핫 인코딩 |
+| 수치형 변수는 척도를 맞춤 | 규제는 계수의 크기에 벌점을 주므로, 단위가 다르면 벌점도 달라짐 | 표준화(평균 0, 표준편차 1) |
+
+어떤 변수가 명목형이고 순서형인지 헷갈리면 [[data-types]]를 봅니다. 크게 벗어난 값은 계수를 끌어당기므로 먼저 확인합니다([[outlier-detection]]).
 
 ## 주요 파라미터
 
@@ -49,22 +104,66 @@ params의 예: { name: n_neighbors, label: 이웃 수, type: int, default: 5, ra
 
 | 파라미터 | 뜻 | 기본값 | 맥락별 권장 |
 | --- | --- | --- | --- |
-| | | | |
+| `alpha` | 규제의 세기. 클수록 계수를 0 쪽으로 당겨 과적합을 줄임 | 1.0 | 표본 적음: 0.1부터 100까지 열 배씩 바꿔 교차검증으로 견줌 |
+| `l1_ratio` | 규제의 종류. 0이면 계수를 고르게 줄이고, 1이면 일부를 아예 0으로 만듦 | 0.0 | 변수 많음: 1로 두어 변수를 추림 |
+| `class_weight` | 범주마다 틀렸을 때의 무게 | 없음 | 범주 불균형: `balanced` |
+| `max_iter` | 계산을 되풀이하는 최대 횟수 | 100 | 수렴하지 않았다는 경고가 나오면 척도부터 맞추고, 그래도 나오면 늘림 |
 
 </Block>
+
+scikit-learn 1.10부터 규제의 세기는 `alpha`로 정합니다. 예전 코드의 `C`는 폐기가 예고됐고, `alpha = 1 / C`로 바꿔 씁니다. `C`는 작을수록, `alpha`는 클수록 규제가 셉니다.
+
+실습 데이터에서 값을 바꿔 보면 차이가 보입니다. 앞에서 실행할 코드(데이터 준비와 `make_model`)는 아래 "코드" 절에 있습니다.
+
+<NotebookCell src="notebooks/sklearn/logistic-regression.ipynb#logreg-params" />
+
+- `class_weight='balanced'`는 재현율을 0.53에서 0.68로 올리는 대신 정밀도를 0.60에서 0.54로 낮춥니다. ROC-AUC는 거의 그대로입니다. 모델이 똑똑해진 것이 아니라 이탈이라고 답하는 기준이 느슨해진 것입니다.
+- `alpha=100`은 ROC-AUC가 조금 높지만 재현율이 0.17로 뚝 떨어집니다. 확률이 모두 평균 쪽으로 모여 0.5를 넘는 고객이 거의 없어진 탓입니다. 점수 하나만 보고 고르면 안 되는 까닭입니다.
 
 ## 결과 해석
 
 <Block id="interpret">
 
-비즈니스 맥락 두 가지 이상에 대해 판단 기준을 씁니다. 맥락 이름은 어휘의 이름 그대로 씁니다(예: 미탐 비용이 큼, 범주 불균형).
+- **계수**: 양수면 그 변수가 커질수록 확률이 올라가고, 음수면 내려갑니다. 지수로 바꾼 **오즈비**가 2면 오즈(일어날 확률 ÷ 일어나지 않을 확률)가 두 배, 0.5면 절반입니다. 확률이 두 배라는 뜻은 아닙니다.
+- **확률과 임계값**: `predict()`는 확률 0.5를 기준으로 나눕니다. 기준을 옮기면 같은 모델로 재현율과 정밀도를 바꿀 수 있습니다.
+
+| 맥락 | 먼저 볼 것 | 판단 기준 |
+| --- | --- | --- |
+| 미탐 비용이 큼 | 재현율, 놓친 건수 | 임계값을 0.5보다 낮춰 놓치는 수를 줄임. 늘어난 확인 비용을 감당할 수 있는 데까지 |
+| 오탐 비용이 큼 | 정밀도 | 임계값을 올려 확실한 것만 고름 |
+| 범주 불균형 | 재현율, 정밀도, PR 곡선 | 정확도만으로 판단하지 않음. 모두 많은 쪽으로 답해도 정확도는 높게 나옴 |
+| 설명 의무 | 계수와 오즈비 | 척도를 맞춘 뒤 크기를 견줌. 기준으로 뺀 범주가 무엇인지 함께 적음 |
 
 </Block>
 
+### 실습 데이터로 읽어 보기
+
+<NotebookCell src="notebooks/sklearn/logistic-regression.ipynb#logreg-coef" />
+
+- `visits_30d`의 오즈비 0.33은 최근 30일 방문 수가 표준편차 하나(약 3.7회)만큼 많으면 이탈 오즈가 3분의 1쯤이 된다는 뜻입니다.
+- `plan_standard`의 0.64는 **basic 요금제에 견준** 값입니다. `drop='first'`로 뺀 범주가 기준이라, 요금제는 basic, 지역은 경기, 성별은 F와 견줍니다.
+- `region_인천`의 1.79는 그대로 믿으면 안 됩니다. 이 합성 데이터는 방문 수와 basic 요금제만 이탈에 영향을 주게 만들었으므로, 지역의 차이는 우연입니다. 인원이 적은 범주의 계수는 이렇게 우연히 커질 수 있습니다.
+
 ## 흔한 실수
 
-- 자주 하는 실수와 피하는 법
+- **전처리를 나누기 전에 하기**: 평균과 표준편차를 전체 데이터로 구하면 평가 데이터의 정보가 학습에 섞입니다. 아래 코드처럼 전처리와 모델을 파이프라인 하나로 묶습니다.
+- **평가 데이터를 보고 임계값 고르기**: 점수가 실제보다 좋게 나옵니다. 학습 데이터의 교차검증 확률로 고르고, 평가 데이터는 마지막에 한 번만 씁니다.
+- **척도가 다른 계수의 크기를 견주기**: 원 단위와 회 단위의 계수는 견줄 수 없습니다.
+- **계수를 원인으로 읽기**: 방문 수의 계수가 음수라고 해서 방문을 늘리면 이탈이 준다고 말할 수는 없습니다. 함께 움직인다는 뜻입니다.
+- **`class_weight`를 준 모델의 확률을 그대로 쓰기**: 적은 쪽의 확률이 실제보다 높게 나옵니다. 확률 자체가 필요하면 무게를 주지 말고 임계값을 옮깁니다.
 
 ## 코드
 
-노트북 셀을 인용합니다. 셀이 아직 없으면 30줄 이하의 짧은 코드를 씁니다.
+고객 데이터([[guide-customer-churn-eda]]에서 쓴 것)로 이탈을 맞힙니다. 먼저 중복과 있을 수 없는 값을 정리하고, 학습용과 평가용으로 나눕니다.
+
+<NotebookCell src="notebooks/sklearn/logistic-regression.ipynb#logreg-prepare" />
+
+결측 대체, 척도 맞춤, 인코딩, 모델을 파이프라인 하나로 묶어 학습합니다.
+
+<NotebookCell src="notebooks/sklearn/logistic-regression.ipynb#logreg-fit" />
+
+모두 "유지"라고만 답해도 정확도는 61%입니다. 이 모델의 73%는 그보다 낫지만, 이탈한 49명 가운데 31명만 찾았습니다. 이탈을 놓치는 비용이 크다면 임계값을 낮춥니다.
+
+<NotebookCell src="notebooks/sklearn/logistic-regression.ipynb#logreg-threshold" />
+
+학습용 375명의 교차검증 결과입니다. 임계값을 0.5에서 0.3으로 낮추면 놓친 이탈이 70명에서 26명으로 줄고, 연락할 고객은 123명에서 228명으로 늘어납니다. 어디에서 멈출지는 연락 한 번의 비용과 고객 한 명을 잃는 손실을 견줘 정합니다.

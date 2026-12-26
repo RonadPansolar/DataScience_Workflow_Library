@@ -2,6 +2,7 @@
   "icon": "Shapes",
   "pages": [
     "machine-learning",
+    "preprocessing",
     "..."
   ]
 }
