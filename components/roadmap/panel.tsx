@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Bug, Code2, EyeOff, Pencil, Spline, Trash2, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Bug, Code2, EyeOff, ListChecks, Pencil, Spline, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useProgress } from '@/lib/progress';
 import { LEVEL_LABEL, PHASE_INFO } from '@/lib/kb-schema';
@@ -49,12 +49,15 @@ export function PreviewPanel({
   onClose,
   className,
   editing,
+  methodCounts,
 }: {
   node: ViewNode;
   view: RoadmapView;
   onClose: () => void;
   className?: string;
   editing?: PanelEditing;
+  /** 작업 id → 고를 수 있는 공개 방법의 수 */
+  methodCounts: Record<string, number>;
 }) {
   const { isDone, toggle, completed } = useProgress();
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
@@ -94,7 +97,7 @@ export function PreviewPanel({
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3 text-sm">
         <p className="leading-relaxed text-fd-muted-foreground">{node.description}</p>
 
-        {node.type === 'task' && <TaskDetails node={node} />}
+        {node.type === 'task' && <TaskDetails node={node} methods={methodCounts[node.id] ?? 0} />}
 
         {node.type === 'decision' && (
           <div>
@@ -230,7 +233,7 @@ export function PreviewPanel({
   );
 }
 
-function TaskDetails({ node }: { node: ViewTaskNode }) {
+function TaskDetails({ node, methods }: { node: ViewTaskNode; methods: number }) {
   return (
     <>
       <div className="flex flex-wrap gap-1.5 text-xs">
@@ -248,6 +251,13 @@ function TaskDetails({ node }: { node: ViewTaskNode }) {
           ))}
         </ul>
       </div>
+      {methods > 0 && node.url && (
+        <Link href={`${node.url}#methods`} className="flex items-center gap-1.5 rounded-lg border border-fd-border px-3 py-2 font-medium hover:bg-fd-accent">
+          <ListChecks className="size-4" aria-hidden />
+          고를 수 있는 방법 {methods}개
+          <ArrowRight className="ms-auto size-4" aria-hidden />
+        </Link>
+      )}
       <LinkList icon={<BookOpen className="size-3.5" />} title="관련 이론" items={node.theories} />
       <LinkList icon={<Code2 className="size-3.5" />} title="관련 코드" items={node.code} />
       {node.errorsTotal > 0 && (

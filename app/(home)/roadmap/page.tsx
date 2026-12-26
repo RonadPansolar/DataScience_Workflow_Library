@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getRoadmapView } from '@/lib/roadmap-data';
+import { methodCounts } from '@/lib/catalog';
 import { RoadmapApp } from '@/components/roadmap/roadmap-app';
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function RoadmapPage() {
         <span className="text-xs text-fd-muted-foreground">로드맵 버전 {view.version}</span>
       </header>
       <Suspense fallback={<div className="h-[560px] animate-pulse rounded-2xl border border-fd-border bg-fd-muted/40" />}>
-        <RoadmapApp view={view} sourceJson={sourceJson} />
+        <RoadmapApp view={view} sourceJson={sourceJson} methodCounts={methodCounts()} />
       </Suspense>
     </div>
   );
