@@ -102,7 +102,7 @@ CRISP-DM을 기초로, 데이터 분석을 처음 하는 사람도 순서대로 
 ```text
 작성하는 파일(Git 저장소)
   content/kb/**/*.mdx|md (페이지 64개)  ·  …/_assets/<id>/ (이미지, 아직 없음)
-  content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 27개)
+  content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 32개)
         │
         ▼
 scripts/build-index.ts (pnpm index [--report 파일]) — 스키마·링크·앵커·인용·이미지·마크다운 링크·메뉴·로드맵 검사
@@ -131,7 +131,7 @@ out/ 정적 사이트 ──▶ GitHub Pages https://ronadpansolar.github.io/Dat
 | 화면 | Tailwind CSS, Pretendard(로컬 파일), next-themes, lucide | Tailwind 4 |
 | 수식·흐름도·검색 | KaTeX(수식을 HTML로 바꾸는 rehype-katex와 스타일시트가 같은 판을 쓰도록 `package.json`의 `pnpm.overrides`로 맞춤. 0.18부터 클래스 이름이 바뀌어 판이 다르면 위·아래 첨자 크기가 깨짐), Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | katex 0.19.1, mermaid 12.4.1 |
 | 검사 스크립트 | tsx, unified/remark, gray-matter, github-slugger, image-size | image-size 2.3.0 |
-| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, nbclient 0.11 | `requirements.txt` |
+| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, scikit-learn 1.10.0, nbclient 0.11 | `requirements.txt` |
 | 도구 | Node.js 24.24.0, pnpm 10 | GitHub Actions와 Claude 작업 환경에서만 |
 | CI/CD | GitHub Actions: checkout v6, setup-node v6, pnpm/action-setup v4, setup-python v6, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5, github-script v8 | `.github/workflows/` |
 
@@ -240,7 +240,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 태그 30개(라이브러리 5, 주제 21, 문제 유형 4). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
 
-### 노트북 7개 (라벨 셀 27개)
+### 노트북 8개 (라벨 셀 32개)
 
 | 노트북 | 라벨 셀 |
 | --- | --- |
@@ -251,6 +251,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | `notebooks/pandas/pandas-duplicated.ipynb` | dup-exact, dup-key |
 | `notebooks/pandas/pandas-outlier-iqr.ipynb` | korean-font, iqr-function, iqr-boxplot, rule-check |
 | `notebooks/matplotlib/matplotlib-distribution-plots.ipynb` | korean-font, hist-age, box-spent-by-plan, churn-by-plan, font-warning |
+| `notebooks/sklearn/logistic-regression.ipynb` | logreg-prepare, logreg-fit, logreg-coef, logreg-threshold, logreg-params |
 
 에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
 
@@ -388,7 +389,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
   - 꺾임 수가 나오는 면·들어가는 면과 맞지 않으면 저장소 검사가 E-10 오류로 막습니다.
   - 로드맵 편집기 판 `ROADMAP_EDITOR_VERSION`은 1.2.0(선택 필드만 더해 작업자 편집 파일의 `schemaVersion`은 2 그대로).
 - **6-1 확장 스키마와 검사**(2026-12-25, 브랜치 `feature/roadmap-extension-schema`, 정책안 7~10절·12.5):
-  - 스키마 `@dsl/schema/extension`: 슬롯(`slots.ts`, 로드맵 스키마의 작업 노드에 들어감), 어휘(`vocab.ts`), 방법·방법군 구조 속성(`methods.ts`), 레시피·시퀀스(`sequence.ts`). 지식 베이스 유형에 `method`·`family`, 컬렉션 폴더 `content/kb/methods/`(아직 비어 있음), 템플릿 `templates/method.mdx`·`family.mdx`, `pnpm new method|family`.
+  - 스키마 `@dsl/schema/extension`: 슬롯(`slots.ts`, 로드맵 스키마의 작업 노드에 들어감), 어휘(`vocab.ts`), 방법·방법군 구조 속성(`methods.ts`), 레시피·시퀀스(`sequence.ts`). 지식 베이스 유형에 `method`·`family`, 컬렉션 폴더 `content/kb/methods/`(공개 방법은 `logistic-regression` 하나, 2026-12-27), 템플릿 `templates/method.mdx`·`family.mdx`, `pnpm new method|family`.
   - 규칙 `@dsl/validate/extension`의 `checkExtension`(S·M·K·Q)과 `@dsl/validate/fitness`(적합성 8.7). `pnpm index`가 부르고 결과 문장 앞에 `[S-3]`처럼 번호를 붙입니다. `--base <폴더>`를 주면 지운 어휘 값·id·슬롯까지 봅니다(Pull Request 검사가 씀). 알림 등급은 편집기만 보입니다.
   - `.generated/catalog.json`: 방법군·방법·슬롯 색인(6-2 커버리지 표, 6-3 작업 상세 보기가 씀).
   - `pnpm index:sample`: 견본 방법 3개(시험 자료 `packages/validate/test/fixtures/extension`)를 얹어 검사. CI에도 있음.
