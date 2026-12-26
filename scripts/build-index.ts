@@ -47,6 +47,7 @@ import { buildRoadmapView } from '@dsl/validate';
 import { checkExtension, type ExtensionBase, type ExtensionPage } from '@dsl/validate/extension';
 import { roadmapSchema } from '@dsl/schema';
 import { roadmapEditJsonSchema } from '@dsl/schema/roadmap-edit-json';
+import { sequenceJsonSchema } from '@dsl/schema/sequence-json';
 import type { IndexPage, KbIndex } from '../lib/kb-index';
 import { visit } from 'unist-util-visit';
 import { imageSize } from 'image-size';
@@ -787,12 +788,14 @@ fs.writeFileSync(path.join(OUT_DIR, 'kb-index.json'), JSON.stringify(index, null
 fs.writeFileSync(path.join(OUT_DIR, 'notebook-cells.json'), JSON.stringify(notebookCells));
 if (roadmapView) fs.writeFileSync(path.join(OUT_DIR, 'roadmap-view.json'), JSON.stringify(roadmapView, null, 2));
 if (catalog) fs.writeFileSync(path.join(OUT_DIR, 'catalog.json'), JSON.stringify(catalog, null, 2));
-// 작업자 편집 파일의 공개 JSON Schema(로드맵 편집기 정책안 24.10의 12). 사이트에서는 /schemas/로 받습니다.
-{
-  const schemaText = JSON.stringify(roadmapEditJsonSchema(), null, 2) + '\n';
+// 작업자 편집 파일과 실험 시퀀스 파일의 공개 JSON Schema(로드맵 편집기 정책안 24.10의 12). 사이트에서는 /schemas/로 받습니다.
+for (const [name, schema] of [
+  ['dsl-roadmap-edit', roadmapEditJsonSchema()],
+  ['dsl-sequence', sequenceJsonSchema()],
+] as const) {
   for (const dir of [path.join(OUT_DIR, 'schemas'), path.join(ROOT, 'public', 'schemas')]) {
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'dsl-roadmap-edit.schema.json'), schemaText);
+    fs.writeFileSync(path.join(dir, `${name}.schema.json`), JSON.stringify(schema, null, 2) + '\n');
   }
 }
 

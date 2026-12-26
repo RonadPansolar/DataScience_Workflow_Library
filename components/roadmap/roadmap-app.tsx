@@ -271,15 +271,15 @@ function ConfirmAction({ label, question, onConfirm, icon }: { label: string; qu
 /* 로드맵                                                               */
 /* ------------------------------------------------------------------ */
 
-export function RoadmapApp({ view, sourceJson }: { view: RoadmapView; sourceJson: string }) {
+export function RoadmapApp({ view, sourceJson, methodCounts }: { view: RoadmapView; sourceJson: string; methodCounts: Record<string, number> }) {
   return (
     <ReactFlowProvider>
-      <RoadmapCanvas view={view} sourceJson={sourceJson} />
+      <RoadmapCanvas view={view} sourceJson={sourceJson} methodCounts={methodCounts} />
     </ReactFlowProvider>
   );
 }
 
-function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: string }) {
+function RoadmapCanvas({ view, sourceJson, methodCounts }: { view: RoadmapView; sourceJson: string; methodCounts: Record<string, number> }) {
   const router = useRouter();
   const params = useSearchParams();
   const editMode = params.get('edit') === '1';
@@ -1099,6 +1099,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
           )}
           {selectedNode && (
             <PreviewPanel
+              methodCounts={methodCounts}
               node={selectedNode}
               view={mergedView}
               onClose={() => setSelected(null)}
@@ -1137,6 +1138,7 @@ function RoadmapCanvas({ view, sourceJson }: { view: RoadmapView; sourceJson: st
           <ListView view={view} onSelect={(id) => setSelected(id)} />
           {selectedNode && (
             <PreviewPanel
+              methodCounts={methodCounts}
               node={selectedNode}
               view={view}
               onClose={() => setSelected(null)}

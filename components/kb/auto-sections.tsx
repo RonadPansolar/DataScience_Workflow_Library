@@ -3,7 +3,9 @@ import { ArrowRight, CornerDownRight } from 'lucide-react';
 import { getIndex, resolveIds, type IndexPage } from '@/lib/kb-index';
 import { nextSteps, prevSteps, type StepLink } from '@/lib/roadmap-data';
 import { PHASE_INFO, type Phase } from '@/lib/kb-schema';
+import { familyTitles, familyTree, publishedIn, taskSlots, tasksOfMethod, vocabNames, type FamilyBranch } from '@/lib/catalog';
 import { PageCard, SectionTitle, Badge } from './ui';
+import { TaskMethods } from './task-methods';
 
 /**
  * 템플릿의 "(자동)" 섹션들. 작성자가 쓰지 않고 속성·역참조·로드맵에서 만듭니다.
@@ -102,6 +104,35 @@ export function Prerequisites({ id }: { id: string }) {
   );
 }
 
+/** 방법 개요 페이지. 방법군 나무를 붙입니다. */
+const METHODS_URL = '/kb/methods';
+
+/** 방법군과 그 아래 공개 방법(로드맵 편집기 정책안 8.4: 목록은 빌드가 붙임) */
+function FamilyTree({ branches }: { branches: FamilyBranch[] }) {
+  return (
+    <ul className="m-0 list-none space-y-3 p-0 text-sm">
+      {branches.map((branch) => (
+        <li key={branch.id} className="border-l-2 border-fd-border ps-4">
+          <Link href={branch.url} className="font-semibold hover:underline">
+            {branch.title}
+          </Link>
+          <p className="m-0 text-fd-muted-foreground">{branch.description}</p>
+          {branch.methods.length > 0 && (
+            <div className="mt-2">
+              <Cards ids={branch.methods} />
+            </div>
+          )}
+          {branch.families.length > 0 && (
+            <div className="mt-3">
+              <FamilyTree branches={branch.families} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Backlinks({ page }: { page: IndexPage }) {
   // 관계로 이미 보여 준 페이지는 빼고, 본문에서 언급한 곳만
   const shown = new Set([
@@ -142,8 +173,15 @@ export function AutoSections({ page }: { page: IndexPage }) {
   switch (page.type) {
     case 'step': {
       const next = nextSteps(page.id);
+      const slots = taskSlots(page.id);
       return (
         <div className="not-prose">
+          {slots.length > 0 && (
+            <section id="methods" className="scroll-mt-20">
+              <SectionTitle hint="로드맵의 슬롯 · 자동">이 작업에서 고를 방법</SectionTitle>
+              <TaskMethods slots={slots} names={vocabNames()} families={familyTitles()} />
+            </section>
+          )}
           <Section
             title="관련 이론 · 코드"
             hint="속성 theories, code · 자동"
@@ -177,6 +215,7 @@ export function AutoSections({ page }: { page: IndexPage }) {
     case 'method':
       return (
         <div className="not-prose">
+          <Section title="이 방법을 고를 수 있는 작업" hint="로드맵의 슬롯 · 자동" ids={tasksOfMethod(page.id)} />
           <Section title="관련 이론" hint="속성 theories" ids={rel.theories} />
           <Backlinks page={page} />
           <Sources page={page} />
@@ -233,7 +272,33 @@ export function AutoSections({ page }: { page: IndexPage }) {
         </div>
       );
     }
+    case 'family': {
+      const branches = familyTree(page.id);
+      const methods = publishedIn(page.id);
+      return (
+        <div className="not-prose">
+          {branches.length > 0 && (
+            <section>
+              <SectionTitle hint="자동">이 방법군의 방법</SectionTitle>
+              <FamilyTree branches={branches} />
+            </section>
+          )}
+          <Section title={branches.length ? '바로 아래의 방법' : '이 방법군의 방법'} hint="자동" ids={methods} empty={branches.length ? undefined : '아직 공개한 방법이 없습니다.'} />
+          <Backlinks page={page} />
+        </div>
+      );
+    }
     default:
-      return pages[page.id] ? <Backlinks page={page} /> : null;
+      return pages[page.id] ? (
+        <div className="not-prose">
+          {page.url === METHODS_URL && (
+            <section>
+              <SectionTitle hint="자동">방법 지도</SectionTitle>
+              <FamilyTree branches={familyTree(null)} />
+            </section>
+          )}
+          <Backlinks page={page} />
+        </div>
+      ) : null;
   }
 }

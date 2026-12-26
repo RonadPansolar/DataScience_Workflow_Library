@@ -20,7 +20,10 @@ on:
       - 'packages/**'
       - 'components/roadmap/**'
       - 'components/home/**'
+      - 'components/kb/**'
       - 'lib/roadmap-*.ts'
+      - 'lib/catalog.ts'
+      - 'lib/data-profile.ts'
       - 'lib/kb-schema.ts'
       - 'lib/progress.ts'
       - 'scripts/build-index.ts'
@@ -136,9 +139,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm exec tsx scripts/compare-first-load.ts "$WORK/observe-base/first-load.json" "$WORK/observe-head/first-load.json"
 
-      - name: 작업자 모드 시험 (24.9, 바꾼 빌드만)
+      - name: 작업자 모드와 작업 상세 보기 시험 (24.9, 바꾼 빌드만)
         if: ${{ !cancelled() }}
-        run: pnpm e2e roadmap-worker
+        run: pnpm e2e roadmap-worker task-methods
         env:
           SITE_DIR: ${{ env.WORK }}/site-head
 
