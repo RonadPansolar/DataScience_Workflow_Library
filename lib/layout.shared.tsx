@@ -2,8 +2,8 @@ import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { defineTranslations } from 'fumadocs-core/i18n';
 import { uiTranslations } from 'fumadocs-ui/i18n';
 import { ko } from '@fumadocs/language/ko';
-import { Map, BookOpen } from 'lucide-react';
-import { appShortName, kbRoute, roadmapRoute } from './shared';
+import { Map, BookOpen, ListOrdered } from 'lucide-react';
+import { appShortName, kbRoute, roadmapRoute, sequencesRoute } from './shared';
 
 export const translations = defineTranslations().extend(uiTranslations()).preset(ko());
 
@@ -24,6 +24,7 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: '로드맵', url: roadmapRoute, icon: <Map />, active: 'nested-url' },
       { text: '지식 베이스', url: kbRoute, icon: <BookOpen />, active: 'nested-url' },
+      { text: '실험 시퀀스', url: sequencesRoute, icon: <ListOrdered />, active: 'nested-url' },
     ],
   };
 }
