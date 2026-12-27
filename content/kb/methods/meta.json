@@ -1,6 +1,7 @@
 {
   "icon": "Shapes",
   "pages": [
+    "statistical-test",
     "machine-learning",
     "preprocessing",
     "..."

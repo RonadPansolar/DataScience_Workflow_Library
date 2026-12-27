@@ -1,0 +1,135 @@
+---
+id: chi-square-test
+title: 비율과 범주 비교(카이제곱 검정)
+type: method
+description: 교차표의 개수를 보고 두 범주형 변수가 서로 관련이 있는지 봅니다
+status: published
+level: beginner
+role: analysis
+problem: group-comparison
+target: [binary, multiclass, ordinal]
+features:
+  native: [nominal, ordinal]
+requires: []
+params:
+  - name: correction
+    label: 연속성 보정(2×2 표)
+    type: bool
+    default: true
+    advice:
+      small-data: { value: true, reason: 표본이 적은 2×2 표에서 헛경보를 줄입니다. 기대빈도가 5보다 작으면 피셔의 정확검정을 씁니다 }
+      large-data: { value: false, reason: 표본이 많으면 보정이 거의 바꾸는 것이 없고 두 비율의 z검정과 결과가 같아집니다 }
+contexts:
+  explainability-required: prefer
+impl:
+  python: scipy.stats.chi2_contingency
+theories:
+  - hypothesis-testing
+  - effect-size
+sources:
+  - title: SciPy 문서 — scipy.stats.chi2_contingency
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html
+  - title: SciPy 문서 — Statistical functions (scipy.stats)
+    url: https://docs.scipy.org/doc/scipy/reference/stats.html
+tags:
+  - scipy
+  - 추론통계
+aliases:
+  - 카이제곱
+  - 카이제곱 독립성 검정
+  - 비율 비교
+  - 전환율 비교
+  - chi-square
+  - chi2_contingency
+created: 2026-12-27
+---
+
+## 한눈에 보기
+
+<Block id="summary">
+
+값이 "이탈/유지", "샀다/안 샀다"처럼 **범주**일 때 씁니다. 두 변수가 아무 관련이 없다면 나왔을 개수(**기대빈도**)를 구하고, 실제 개수가 거기서 얼마나 벗어났는지 잽니다. A/B 테스트의 전환율 비교에도 그대로 씁니다. 넣는 것은 비율이 아니라 **사람 수가 든 표**입니다.
+
+</Block>
+
+## 언제 쓰고, 언제 쓰지 말아야 하나
+
+쓰면 좋은 때
+
+- 두 집단의 비율을 견줄 때(A안과 B안의 재방문율)
+- 범주가 여럿인 두 변수의 관련을 볼 때(요금제와 이탈)
+
+다른 방법을 볼 때
+
+| 상황 | 대신 쓸 것 |
+| --- | --- |
+| 값이 숫자 | [[welch-t-test]], [[one-way-anova]] |
+| 기대빈도가 5보다 작은 칸이 있음 | 범주를 합치거나 피셔의 정확검정(`scipy.stats.fisher_exact`) |
+| 같은 사람이 두 번 답함(전과 후) | 맥니마 검정 |
+| 실제 비율이 정한 비율과 같은지(5:5 배정) | 적합도 검정(`scipy.stats.chisquare`). [[ab-test-design#결과를 보기 전에: 배정비 확인]] |
+
+## 데이터 조건
+
+- **한 사람은 한 칸에만** 들어갑니다. 한 사람을 두 번 세면 표본이 부풀려집니다.
+- **기대빈도가 5 이상**이어야 어림 계산이 잘 맞습니다. 실제 개수가 아니라 `expected_freq`를 봅니다.
+- 결측은 `pd.crosstab`이 말없이 뺍니다. 표의 합계가 데이터의 줄 수와 같은지 확인합니다.
+
+## 주요 파라미터
+
+<Block id="params">
+
+| 파라미터 | 뜻 | 기본값 | 맥락별 권장 |
+| --- | --- | --- | --- |
+| `correction` | 2×2 표에서 p를 조금 크게 고치는 보정. 더 큰 표에는 쓰이지 않음 | `True` | 표본 적음: `True`. 표본 많음: `False`도 거의 같음 |
+| `observed` | 개수가 든 표 | 필수 | 비율이나 퍼센트를 넣지 않음 |
+
+</Block>
+
+구현에 결과를 바꾸는 값이 이것뿐입니다. 성별과 이탈로 보정이 있을 때와 없을 때를 견줍니다.
+
+<NotebookCell src="notebooks/scipy/chi-square-test.ipynb#chi2-params" />
+
+마지막 줄은 비율을 넣은 결과입니다. 사람이 500명이라는 정보가 사라져 p가 0.07에서 0.91로 바뀌었습니다. **에러가 나지 않으므로 더 위험합니다.**
+
+## 결과 해석
+
+<Block id="interpret">
+
+- **비율의 차이**를 먼저 적습니다. "basic은 55.6%, premium은 18.9%가 이탈했습니다."
+- **p-value**는 두 변수가 관련이 없다고 했을 때 이만큼 벗어날 확률입니다.
+- **크래머 V**(0\~1)는 관련의 세기입니다. 카이제곱 값은 사람 수에 따라 커지므로 세기로 쓰지 않습니다.
+- **어느 칸이 특별한지**는 표준화 잔차로 봅니다. 절댓값이 2를 넘으면 눈여겨봅니다.
+
+| 맥락 | 먼저 볼 것 | 판단 기준 |
+| --- | --- | --- |
+| 표본 많음 | 비율 차이(%p), 크래머 V | p는 쉽게 작아집니다. 차이가 정한 기준을 넘는지로 판단합니다 |
+| 표본 적음 | 기대빈도 | 5보다 작은 칸이 있으면 이 검정의 p를 그대로 쓰지 않습니다 |
+| 비교가 많음 | 보정한 p | 요금제, 지역, 성별을 차례로 봤다면 세 번 견준 것입니다 |
+| 범주 불균형 | 칸마다의 개수 | 드문 범주는 비율이 크게 출렁입니다. 사람 수를 함께 적습니다 |
+
+</Block>
+
+## 흔한 실수
+
+- **비율이 든 표를 넣기**: 위에서 본 것처럼 조용히 틀립니다.
+- **`normalize`의 방향을 헷갈리기**: "B 가운데 재방문한 비율"과 "재방문한 사람 가운데 B의 비율"은 다릅니다. [[pandas-crosstab]]에서 견줍니다.
+- **유의하면 원인이라고 적기**: 요금제가 이탈을 만들었다는 뜻이 아닙니다.
+- **비율만 보고 놀라기**: 아래에서 인천은 51.3%로 가장 높지만 우연입니다.
+
+## 코드
+
+개수가 든 표와 비율이 든 표를 나란히 봅니다. 검정에 넣을 것은 왼쪽입니다.
+
+<NotebookCell src="notebooks/scipy/chi-square-test.ipynb#chi2-table" />
+
+<NotebookCell src="notebooks/scipy/chi-square-test.ipynb#chi2-run" />
+
+관련이 없었다면 basic에서 96.7명이 이탈했을 텐데 실제로는 138명입니다. 관련의 세기와 특별한 칸을 봅니다.
+
+<NotebookCell src="notebooks/scipy/chi-square-test.ipynb#chi2-effect" />
+
+이번에는 이탈에 아무 영향도 주지 않게 만든 지역입니다.
+
+<NotebookCell src="notebooks/scipy/chi-square-test.ipynb#chi2-null" />
+
+대구 28.6%, 인천 51.3%로 꽤 달라 보이지만 p는 0.56입니다. 지역마다 사람이 적으면 우연만으로도 이 정도는 벌어집니다. **비율 표만 보고 "인천이 위험하다"고 보고했다면 틀렸을 것입니다.**

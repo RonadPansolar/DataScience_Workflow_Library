@@ -1,0 +1,149 @@
+---
+id: guide-onboarding-ab-test
+title: A/B 테스트를 계획부터 권고까지
+type: guide
+description: 가입 첫 화면의 안내가 재방문을 늘리는지 실험하고 도입할지 권고합니다
+status: published
+level: intermediate
+dataset: notebooks/data/onboarding_ab_test.csv
+duration_min: 120
+steps:
+  - bu-determine-business-objectives
+  - bu-determine-data-mining-goals
+  - mo-generate-test-design
+  - du-verify-data-quality
+  - mo-select-modeling-techniques
+  - ev-evaluate-results
+  - de-produce-final-report
+tags:
+  - 추론통계
+  - 실험-설계
+  - scipy
+aliases:
+  - AB 테스트 실습
+  - 실험 분석
+  - 온보딩 실험
+created: 2026-12-27
+---
+
+## 만들 결과물
+
+1. 결과를 보기 전에 쓴 **실험 계획서** 한 장
+2. 배정과 데이터가 믿을 만한지 확인한 **점검표**
+3. 핵심 지표와 가드레일을 견준 **결과표와 그림**
+4. 현업이 읽고 바로 결정할 수 있는 **권고문** 한 쪽
+
+이 튜토리얼의 결과는 일부러 애매하게 만들었습니다. "유의하니 도입"으로 끝나지 않는 실제 상황을 연습하기 위해서입니다.
+
+## 데이터셋
+
+| 항목 | 내용 |
+| --- | --- |
+| 파일 | `notebooks/data/onboarding_ab_test.csv` (12,000행 × 5열, 합성 데이터) |
+| 행 하나 | 새로 가입한 사용자 한 명 |
+| `group` | A는 지금 화면, B는 사용법 안내를 더한 화면 |
+| `returned_7d` | 가입하고 7일 안에 다시 왔으면 1 |
+| `contacted_support` | 7일 안에 고객센터에 문의했으면 1 |
+| `visits_7d` | 7일 동안의 방문 수 |
+
+## 단계별 진행
+
+### 1. 무엇을 정하려는 실험인가 — 약 20분
+
+작업 페이지: [[bu-determine-business-objectives]], [[bu-determine-data-mining-goals]]
+
+분석보다 먼저 **결정**을 적습니다. "사용법 안내를 모든 가입자에게 보일지 정한다." 이 한 문장이 나머지를 모두 정합니다.
+
+| 묻는 것 | 이 사례의 답 |
+| --- | --- |
+| 누가 결정하나 | 서비스 기획 담당 |
+| 얼마나 좋아져야 하나 | 7일 재방문율 +2.0%p. 안내를 만들고 고치는 비용을 생각하면 이보다 작으면 하지 않음 |
+| 무엇이 나빠지면 안 되나 | 안내가 헷갈려 문의가 늘면 안 됨. 문의율 +1.0%p까지 |
+
+### 2. 계획서 쓰기 — 약 25분
+
+작업 페이지: [[mo-generate-test-design]]
+
+![[ab-test-design#plan]]
+
+판단 기준을 코드에도 적어 둡니다. 결과를 본 뒤에 바꾸지 않겠다는 약속입니다.
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-plan" />
+
+재방문율이 지금 20%일 때 2%p를 80% 확률로 잡아내려면 그룹당 6,507명이 필요합니다([[sample-size-and-power]]).
+
+### 3. 결과를 읽기 전에 점검하기 — 약 15분
+
+작업 페이지: [[du-verify-data-quality]]
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-check" />
+
+두 가지가 눈에 띕니다.
+
+- A의 최댓값이 **9,841회**입니다. 일주일에 한 사람이 할 수 있는 횟수가 아닙니다.
+- 그룹마다 6,000명쯤이라 계획한 6,507명보다 적습니다. 계획보다 놓칠 확률이 조금 높다고 적어 둡니다.
+
+배정이 5:5로 됐는지 봅니다.
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-srm" />
+
+p가 0.52이므로 배정에 이상이 있다고 볼 근거가 없습니다. 이제 결과를 읽어도 됩니다.
+
+### 4. 핵심 지표와 가드레일 견주기 — 약 25분
+
+작업 페이지: [[mo-select-modeling-techniques]]
+
+지표가 모두 "했다/안 했다"이므로 [[chi-square-test]]를 씁니다.
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-compare" />
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-plot" hideCode />
+
+그림을 읽어 봅니다.
+
+- **재방문율**: 구간이 0의 오른쪽에 있으니 효과가 있다고 볼 수 있습니다. 가운데 점(+2.09%p)은 기준(파란 점선)을 살짝 넘었지만 구간은 0.63%p부터입니다. **기준을 넘었는지는 확실하지 않습니다.**
+- **문의율**: 구간의 오른쪽 끝(0.69%p)이 한계(빨간 점선)에 닿지 않습니다. 정한 한계보다 나빠졌을 가능성은 낮습니다.
+
+### 5. 평균 방문 수도 보고하면 안 될까 — 약 10분
+
+"재방문율 말고 방문 수는 어때요?"라는 질문을 받았습니다.
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-extreme" />
+
+모두 넣으면 A(4.82회)가 B(3.25회)보다 훨씬 많아 보입니다. 실제로는 자동 접속으로 보이는 **한 명**이 만든 차이입니다. 이 사람을 빼면 순서가 바뀝니다. 재방문율에서는 이 사람도 한 명으로만 세므로 결과가 흔들리지 않습니다. 핵심 지표를 비율로 정한 덕을 본 것입니다.
+
+### 6. 권고하기 — 약 25분
+
+작업 페이지: [[ev-evaluate-results]], [[de-produce-final-report]]
+
+먼저 직접 써 봅니다. 다음 넷 가운데 무엇을 권하겠습니까? 전면 도입, 조건부 도입, 실험 더 하기, 도입하지 않기.
+
+<Accordions>
+<Accordion title="예시 권고문 보기">
+
+**권고: 조건부 도입.** 새 가입자의 절반에게 안내를 계속 보이며 2주 더 모은 뒤 전면 도입을 정합니다.
+
+- **근거**: 안내를 본 그룹의 7일 재방문율이 19.88%에서 21.97%로 2.09%p 높았습니다(95% 신뢰구간 0.63\~3.54%p, p = 0.005). 우연으로 보기 어렵습니다.
+- **조건을 붙인 까닭**: 정한 기준은 +2.0%p인데 실제 효과는 0.63%p까지 작을 수도 있습니다. 인원도 계획(그룹당 6,507명)보다 적었습니다.
+- **부작용**: 문의율은 0.03%p 줄었고(−0.76\~0.69%p), 정한 한계 1.0%p를 넘지 않았습니다.
+- **한계**: 가입 뒤 7일만 봤습니다. 결제로 이어지는지는 아직 모릅니다.
+- **다음에 할 일**: 두 그룹을 그대로 2주 더 모아, 전체 인원으로 한 번만 다시 판단합니다. 두 번째로 보는 것이므로 "유의한가"를 다시 묻지 않고, 구간의 아래쪽이 기준에 얼마나 다가갔는지 봅니다. 보고서에는 두 번 봤다고 적습니다([[multiple-comparisons]]).
+
+다른 권고도 틀린 것이 아닙니다. 안내를 되돌리기 쉽고 비용이 이미 들었다면 전면 도입도 말이 됩니다. **어떤 근거와 비용으로 골랐는지**가 적혀 있으면 됩니다.
+
+</Accordion>
+</Accordions>
+
+## 마무리
+
+만들 때 넣은 참값은 재방문율 차이 **+2.0%p**, 문의율 차이 **0**이었습니다. 신뢰구간 0.63\~3.54%p가 참값을 담고 있고, 가드레일도 "차이 없음"과 어긋나지 않습니다. 현실에서는 참값을 볼 수 없으므로 구간과 기준으로 판단합니다.
+
+이렇게 기준을 살짝 넘은 결과가 가장 어렵습니다. 구간을 좁히려면 얼마나 더 필요할까요?
+
+<NotebookCell src="notebooks/scipy/ab-test-onboarding.ipynb#ab-next" />
+
+| 이번에 배운 것 | 다음에 해 볼 것 |
+| --- | --- |
+| 계획서, 배정 확인, 비율 비교, 가드레일, 권고문 | [[sample-size-and-power]]의 식으로 내 서비스의 실험 인원 계산하기 |
+
+로드맵에서는 이 흐름을 레시피 "가입 첫 화면 안내 A/B 테스트"로 볼 수 있습니다. 복제해서 내 실험에 맞게 고쳐 쓰세요.

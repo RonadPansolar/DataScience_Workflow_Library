@@ -1,0 +1,143 @@
+---
+id: one-way-anova
+title: 세 집단 이상 평균 비교(일원 분산분석)
+type: method
+description: 집단이 셋 이상일 때 평균이 모두 같은지 묻고, 어느 짝이 다른지 찾습니다
+status: published
+level: beginner
+role: analysis
+problem: group-comparison
+target: [continuous, count]
+features:
+  native: [nominal, ordinal]
+requires: [no-missing]
+params:
+  - name: equal_var
+    label: 등분산 가정
+    type: bool
+    default: true
+    advice:
+      small-data: { value: false, reason: 집단마다 인원이 적거나 서로 다르면 분산이 다를 때 p가 크게 틀릴 수 있습니다 }
+      many-comparisons: { value: false, reason: 사후검정도 같은 설정(Games-Howell)으로 맞춥니다 }
+  - name: nan_policy
+    label: 결측을 만났을 때
+    type: enum
+    default: propagate
+    options: [propagate, omit, raise]
+contexts:
+  many-comparisons: prefer
+impl:
+  python: scipy.stats.f_oneway
+theories:
+  - hypothesis-testing
+  - multiple-comparisons
+  - test-assumptions
+sources:
+  - title: SciPy 문서 — scipy.stats.f_oneway
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html
+  - title: NIST/SEMATECH e-Handbook — Product and Process Comparisons (7.4)
+    url: https://www.itl.nist.gov/div898/handbook/toolaids/pff/prc.pdf
+tags:
+  - scipy
+  - 추론통계
+aliases:
+  - ANOVA
+  - 분산분석
+  - 일원배치 분산분석
+  - 사후검정
+  - Tukey HSD
+  - Games-Howell
+  - f_oneway
+created: 2026-12-27
+---
+
+## 한눈에 보기
+
+<Block id="summary">
+
+집단이 셋 이상일 때 "평균이 모두 같은가"를 **한 번에** 묻습니다. 집단 **사이**의 차이가 집단 **안**의 흩어짐보다 얼마나 큰지(F값)로 판단합니다. 유의하면 "적어도 하나는 다르다"까지만 알 수 있으므로, 어느 짝이 다른지는 **사후검정**(Tukey HSD, 분산이 다르면 Games-Howell)으로 찾습니다. t검정을 여러 번 하지 않는 까닭은 헛경보가 쌓이기 때문입니다.
+
+</Block>
+
+## 언제 쓰고, 언제 쓰지 말아야 하나
+
+쓰면 좋은 때
+
+- 견줄 값이 숫자이고 집단이 셋 이상일 때(요금제 세 가지, 지역 일곱 곳)
+- 집단에 든 사람이 서로 다를 때
+
+다른 방법을 볼 때
+
+| 상황 | 대신 쓸 것 |
+| --- | --- |
+| 집단이 둘 | [[welch-t-test]] |
+| 값이 범주(예/아니오) | [[chi-square-test]] |
+| 두 가지 기준으로 나눔(요금제와 지역) | 이원 분산분석이나 회귀 |
+| 많이 치우치고 표본이 적음 | Kruskal-Wallis 검정(`scipy.stats.kruskal`) |
+
+## 데이터 조건
+
+집단마다 관측이 서로 독립이고, 집단 안에서 종 모양에 가까워야 합니다. 분산이 다르면 `equal_var=False`(Welch)를 씁니다. 가장 큰 표준편차가 가장 작은 것의 두 배를 넘거나 집단의 인원이 많이 다르면 특히 그렇습니다. 확인하는 법은 [[test-assumptions]]에 있습니다.
+
+## 주요 파라미터
+
+<Block id="params">
+
+| 파라미터 | 뜻 | 기본값 | 맥락별 권장 |
+| --- | --- | --- | --- |
+| `f_oneway`의 `equal_var` | 분산이 같다고 볼지. `False`면 Welch ANOVA(SciPy 1.16부터) | `True` | 표본 적음: `False` |
+| `tukey_hsd`의 `equal_var` | `False`면 Games-Howell | `True` | 비교가 많음: ANOVA와 같은 값으로 맞춤 |
+| `nan_policy` | 결측을 만났을 때 | `propagate` | 결측을 센 뒤 `omit` |
+
+</Block>
+
+## 결과 해석
+
+<Block id="interpret">
+
+- **F값**은 집단 사이의 차이가 집단 안의 흩어짐의 몇 배인지입니다. 1에 가까우면 우연과 비슷합니다.
+- **에타 제곱**은 전체 흩어짐 가운데 집단이 설명하는 비율입니다. 0.376이면 방문 수가 흩어진 정도의 37.6%를 요금제로 설명합니다.
+- **사후검정**은 짝마다 평균 차이, 신뢰구간, 보정한 p를 줍니다. 결정에는 이 표를 씁니다.
+
+| 맥락 | 먼저 볼 것 | 판단 기준 |
+| --- | --- | --- |
+| 비교가 많음 | 사후검정의 보정한 p와 신뢰구간 | 보정하지 않은 t검정 결과를 섞지 않습니다 |
+| 표본 많음 | 에타 제곱, 평균 차이 | F가 커도 짝마다의 차이가 쓸모 있는 크기인지 봅니다 |
+| 표본 적음 | 신뢰구간의 폭 | 유의하지 않은 짝을 "같다"고 적지 않습니다 |
+
+</Block>
+
+### 실습 데이터로 읽어 보기
+
+> 요금제에 따라 최근 30일 방문 수의 평균이 다릅니다(Welch F = 132.1, p는 0.001보다 작음, 에타 제곱 0.38). 모든 짝에서 차이가 있습니다. standard는 basic보다 3.38회(95% 신뢰구간 2.70\~4.05), premium은 standard보다 2.83회(1.63\~4.03) 더 많습니다.
+
+## 흔한 실수
+
+- **ANOVA만 하고 "premium이 가장 많다"고 쓰기**: 어느 짝이 다른지는 사후검정이 답합니다.
+- **유의하지 않은데 사후검정을 뒤지기**: 원하는 답이 나올 때까지 찾는 일이 됩니다.
+- **귀무가설을 "적어도 하나가 다르다"로 적기**: 거꾸로입니다. 귀무가설은 "모두 같다"입니다.
+- **집단을 하나의 리스트로 넣기**: `f_oneway(groups)`가 아니라 `f_oneway(*groups)`입니다. `*`가 리스트를 풀어 집단마다 하나씩 넣어 줍니다.
+
+## 코드
+
+요금제마다 방문 수를 하나씩 꺼내 리스트에 담습니다. `groups`는 `Series` 세 개가 든 리스트입니다.
+
+<NotebookCell src="notebooks/scipy/one-way-anova.ipynb#anova-prepare" />
+
+<NotebookCell src="notebooks/scipy/one-way-anova.ipynb#anova-check" />
+
+표준편차가 1.55배 차이 나고 Levene의 p도 작습니다. 두 방식을 모두 해 보면 결론은 같습니다.
+
+<NotebookCell src="notebooks/scipy/one-way-anova.ipynb#anova-run" />
+
+어느 짝이 다른지 봅니다. `post.pvalue`는 집단 수만큼의 줄과 열을 가진 표라서, 짝마다 하나씩 꺼내 읽기 좋은 표로 바꿉니다.
+
+<NotebookCell src="notebooks/scipy/one-way-anova.ipynb#anova-tukey" />
+
+<NotebookCell src="notebooks/scipy/one-way-anova.ipynb#anova-eta" />
+
+견줄 겸 지역으로도 해 봅니다. 이 합성 데이터에서 지역은 방문 수에 아무 영향도 주지 않게 만들었습니다.
+
+<NotebookCell src="notebooks/scipy/one-way-anova.ipynb#anova-null" />
+
+p가 0.65입니다. "지역마다 방문 수가 다르다고 볼 근거가 없다"가 결론이고, 사후검정은 하지 않습니다.

@@ -1,0 +1,162 @@
+{
+  "kind": "dsl.recipe",
+  "id": "recipe-onboarding-ab-test",
+  "schemaVersion": 1,
+  "title": "가입 첫 화면 안내 A/B 테스트",
+  "description": "새 화면이 재방문을 늘리는지 무작위로 나눠 견주고, 도입할지 권고합니다. 모델은 학습시키지 않습니다.",
+  "basedOn": {
+    "roadmap": "crisp-dm",
+    "roadmapVersion": 5
+  },
+  "guide": "guide-onboarding-ab-test",
+  "contexts": [
+    "large-data",
+    "many-comparisons"
+  ],
+  "dataProfile": {
+    "rows": 12000,
+    "target": {
+      "name": "returned_7d",
+      "kind": "binary",
+      "positiveRate": 0.209
+    },
+    "features": {
+      "nominal": 1,
+      "ordinal": 0,
+      "discrete": 0,
+      "continuous": 0
+    },
+    "missingRate": 0
+  },
+  "steps": [
+    {
+      "key": "s1",
+      "task": "bu-determine-business-objectives",
+      "choices": {},
+      "note": "누가 무엇을 정할지, 얼마나 좋아져야 도입할지(+2.0%p), 무엇이 나빠지면 안 되는지(문의율 +1.0%p까지) 적습니다"
+    },
+    {
+      "key": "s2",
+      "task": "bu-assess-situation",
+      "choices": {}
+    },
+    {
+      "key": "s3",
+      "task": "bu-determine-data-mining-goals",
+      "choices": {}
+    },
+    {
+      "key": "s4",
+      "task": "bu-produce-project-plan",
+      "choices": {}
+    },
+    {
+      "key": "s5",
+      "task": "du-collect-initial-data",
+      "choices": {}
+    },
+    {
+      "key": "s6",
+      "task": "du-describe-data",
+      "choices": {}
+    },
+    {
+      "key": "s7",
+      "task": "du-explore-data",
+      "choices": {}
+    },
+    {
+      "key": "s8",
+      "task": "du-verify-data-quality",
+      "choices": {},
+      "note": "겹친 사용자, 결측, 극단값과 함께 배정비가 5:5와 어긋나지 않는지 봅니다"
+    },
+    {
+      "key": "s9",
+      "task": "dp-select-data",
+      "choices": {}
+    },
+    {
+      "key": "s10",
+      "task": "dp-clean-data",
+      "choices": {}
+    },
+    {
+      "key": "s11",
+      "task": "dp-construct-data",
+      "choices": {}
+    },
+    {
+      "key": "s12",
+      "task": "mo-select-modeling-techniques",
+      "choices": {
+        "statistical-test": {
+          "mode": "single",
+          "options": [
+            {
+              "method": "chi-square-test"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "s13",
+      "task": "mo-generate-test-design",
+      "choices": {},
+      "note": "배정 단위, 핵심 지표 하나, 그룹당 인원, 끝낼 날, 판단 규칙을 결과를 보기 전에 적습니다"
+    },
+    {
+      "key": "s16",
+      "task": "ev-evaluate-results",
+      "choices": {},
+      "note": "비율 차이의 신뢰구간을 도입 기준, 가드레일 한계와 차례로 견줍니다"
+    },
+    {
+      "key": "s17",
+      "task": "ev-review-process",
+      "choices": {}
+    },
+    {
+      "key": "s18",
+      "task": "ev-determine-next-steps",
+      "choices": {}
+    },
+    {
+      "key": "s19",
+      "task": "de-plan-deployment",
+      "choices": {}
+    },
+    {
+      "key": "s20",
+      "task": "de-plan-monitoring-maintenance",
+      "choices": {}
+    },
+    {
+      "key": "s21",
+      "task": "de-produce-final-report",
+      "choices": {}
+    },
+    {
+      "key": "s22",
+      "task": "de-review-project",
+      "choices": {}
+    }
+  ],
+  "omitted": [
+    {
+      "task": "mo-build-model",
+      "reason": "예측 모델을 학습시키지 않습니다. 앞에서 고른 검정으로 답합니다"
+    },
+    {
+      "task": "mo-assess-model",
+      "reason": "견줄 모델이 없습니다. 배정비와 가정 확인은 데이터 품질 검증과 결과 평가에서 합니다"
+    }
+  ],
+  "comparison": {
+    "strategy": "full",
+    "seeds": [
+      42
+    ]
+  }
+}

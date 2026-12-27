@@ -103,7 +103,10 @@ test('확장이 비어 있으면 아무것도 알리지 않습니다(어휘 파�
 test('저장소의 어휘 파일이 정책안 9.1의 묶음과 차례를 따릅니다', () => {
   assert.equal(vocabSchema.safeParse(VOCAB).success, true);
   assert.deepEqual(Object.keys(VOCAB), ['var_types', 'target_kinds', 'problems', 'roles', 'data_conditions', 'contexts', 'artifacts']);
-  assert.equal(VOCAB.contexts.length, 8);
+  // 처음 정한 맥락 여덟은 지우거나 차례를 바꾸지 않습니다(9.3, K-2). 뒤에 더하는 것은 콘텐츠의 일이라 수를 고정하지 않습니다.
+  assert.deepEqual(VOCAB.contexts.slice(0, 8).map((c: { key: string }) => c.key), [
+    'fn-costly', 'fp-costly', 'imbalanced', 'explainability-required', 'realtime-inference', 'small-data', 'high-dimensional', 'concept-drift',
+  ]);
 });
 
 test('S-1: 슬롯의 모르는 필드와 틀린 모양은 로드맵 검사에서 S-1로 나옵니다', () => {

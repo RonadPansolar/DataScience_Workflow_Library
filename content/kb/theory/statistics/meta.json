@@ -3,6 +3,17 @@
   "pages": [
     "data-types",
     "descriptive-statistics",
+    "variance-and-standard-deviation",
+    "sampling-distribution",
+    "hypothesis-testing",
+    "confidence-interval",
+    "effect-size",
+    "test-assumptions",
+    "multiple-comparisons",
+    "sample-size-and-power",
+    "correlation-and-causation",
+    "simple-linear-regression",
+    "residual-diagnostics",
     "..."
   ]
 }

@@ -1,0 +1,74 @@
+---
+id: pandas-group-summary
+title: 집단별 요약표 만들기
+type: code
+description: 집단마다 인원, 평균, 표준편차, 신뢰구간을 한 표로 만들어 견줍니다
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-group-summary.ipynb#group-summary
+browser_runnable: true
+theories:
+  - descriptive-statistics
+  - sampling-distribution
+  - confidence-interval
+tags:
+  - pandas
+  - scipy
+  - 기술-통계
+  - 추론통계
+aliases:
+  - groupby
+  - agg
+  - 집단별 평균
+  - 그룹별 요약
+created: 2026-12-27
+---
+
+## 목적
+
+검정을 하기 전에 "누가 몇 명이고, 평균과 퍼진 정도가 어떤가"를 한 표로 봅니다. 이 표에서 차이가 보이지 않으면 검정 결과를 읽을 때도 조심하게 됩니다.
+
+## 언제 쓰나
+
+- 집단의 평균을 견주기 전에([[welch-t-test]], [[one-way-anova]])
+- 집단마다 인원이 크게 다른지 확인할 때
+- 보고서에 넣을 비교표가 필요할 때
+
+## 코드
+
+<Block id="code">
+
+`agg`에 `새 이름='함수 이름'`을 적으면 열 이름까지 한 번에 정해집니다.
+
+<NotebookCell src="notebooks/pandas/pandas-group-summary.ipynb#group-summary" />
+
+</Block>
+
+**무엇이 나오나**: 집단이 줄, 요약값이 열인 `DataFrame`입니다. 모양은 (집단 수, 요약값 수)입니다. `.loc[[…]]`로 줄의 순서를 정하지 않으면 가나다·알파벳 순서(basic, premium, standard)로 나옵니다.
+
+## 입력·출력 예시
+
+<Block id="output">
+
+표준오차와 95% 신뢰구간을 더합니다.
+
+<NotebookCell src="notebooks/pandas/pandas-group-summary.ipynb#group-ci" />
+
+</Block>
+
+premium은 74명으로 가장 적어서 구간이 가장 넓습니다. 세 구간이 서로 겹치지 않지만, 집단끼리의 차이는 눈으로 판단하지 말고 검정과 **차이의 신뢰구간**으로 봅니다.
+
+## 파라미터
+
+| 쓰는 것 | 기본값 | 설명 |
+| --- | --- | --- |
+| `'count'` | | 결측을 **뺀** 개수. 결측까지 세려면 `'size'` |
+| `'std'` | `ddof=1` | 표본 표준편차($n-1$로 나눔) |
+| `groupby(…, dropna=)` | `True` | `False`면 집단 이름이 결측인 줄도 한 집단으로 보임 |
+| `groupby(…, observed=)` | `True` | 범주형 열에서 데이터에 있는 범주만 보임 |
+
+## 버전 메모
+
+- pandas 3.0부터 `observed`의 기본값이 `True`입니다. 2.x에서 범주형 열로 묶으면 비어 있는 범주도 줄로 나올 수 있습니다.

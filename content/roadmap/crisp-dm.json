@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "id": "crisp-dm",
   "title": "CRISP-DM 데이터 분석 로드맵",
   "grid": 20,
@@ -34,7 +34,25 @@
     { "id": "dp-integrate-data", "type": "task", "parent": "phase-dp", "optional": true },
     { "id": "dp-format-data", "type": "task", "parent": "phase-dp", "optional": true },
 
-    { "id": "mo-select-modeling-techniques", "type": "task", "parent": "phase-mo" },
+    {
+      "id": "mo-select-modeling-techniques",
+      "type": "task",
+      "parent": "phase-mo",
+      "slots": [
+        {
+          "id": "statistical-test",
+          "title": "통계 검정",
+          "description": "집단의 차이나 변수의 관련이 우연인지 확인할 검정을 고릅니다. 예측 모델만 만들 때는 비워 둡니다.",
+          "role": "analysis",
+          "accepts": ["fam-statistical-test"],
+          "modes": ["single", "set"],
+          "min": 0,
+          "max": 5,
+          "consumes": ["dataset"],
+          "produces": ["scores"]
+        }
+      ]
+    },
     { "id": "mo-generate-test-design", "type": "task", "parent": "phase-mo" },
     {
       "id": "mo-build-model",

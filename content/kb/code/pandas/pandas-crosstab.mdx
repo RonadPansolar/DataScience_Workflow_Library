@@ -1,0 +1,74 @@
+---
+id: pandas-crosstab
+title: 교차표로 개수와 비율 보기
+type: code
+description: 두 범주형 열의 조합마다 몇 명인지 세고, 줄마다 비율을 구합니다
+status: published
+level: beginner
+library: pandas
+library_version: '3.0'
+notebook: notebooks/pandas/pandas-crosstab.ipynb#crosstab-count
+browser_runnable: true
+theories:
+  - effect-size
+tags:
+  - pandas
+  - 기술-통계
+  - 추론통계
+aliases:
+  - crosstab
+  - 교차표
+  - 분할표
+  - 전환율 표
+  - contingency table
+created: 2026-12-27
+---
+
+## 목적
+
+"어느 집단에서 몇 명이 어떻게 됐나"를 표로 만듭니다. 비율을 견주는 [[chi-square-test]]에 넣는 표이기도 합니다.
+
+## 언제 쓰나
+
+- A/B 테스트에서 그룹마다 전환한 사람 수를 셀 때
+- 요금제와 이탈처럼 두 범주의 관련을 볼 때
+
+## 코드
+
+<Block id="code">
+
+0과 1은 표에서 뜻을 알기 어렵습니다. 먼저 **이름으로 바꾸고** 셉니다.
+
+<NotebookCell src="notebooks/pandas/pandas-crosstab.ipynb#crosstab-count" />
+
+</Block>
+
+**무엇이 나오나**: 첫 인수(그룹)가 줄, 둘째 인수(결과)가 열인 `DataFrame`이고 값은 사람 수입니다.
+
+## 입력·출력 예시
+
+<Block id="output">
+
+`normalize='index'`는 **줄마다** 합이 100%가 되게 나눕니다. "A 가운데 몇 퍼센트가 돌아왔나"에 답합니다.
+
+<NotebookCell src="notebooks/pandas/pandas-crosstab.ipynb#crosstab-rate" />
+
+</Block>
+
+방향을 바꾸면 전혀 다른 질문이 됩니다.
+
+<NotebookCell src="notebooks/pandas/pandas-crosstab.ipynb#crosstab-wrong-axis" />
+
+"재방문한 사람 가운데 B가 52.79%"는 B의 재방문율이 아닙니다. **합이 100%가 되는 방향**을 먼저 확인합니다.
+
+## 파라미터
+
+| 파라미터 | 기본값 | 설명 |
+| --- | --- | --- |
+| `normalize` | `False` | `'index'`는 줄마다, `'columns'`는 열마다, `'all'`은 전체에서의 비율 |
+| `margins` | `False` | `True`면 합계 줄과 열(`All`)을 더함. **검정에 넣을 표에는 쓰지 않음** |
+| `dropna` | `True` | 결측이 든 줄을 뺌. 합계가 데이터 줄 수와 같은지 확인 |
+
+## 버전 메모
+
+- `True`와 `False`가 열 이름인 표에서 `.loc[:, [True, False]]`로 순서를 바꾸면 엉뚱한 열만 남습니다. [[pandas-loc-boolean-mask-columns]]

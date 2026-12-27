@@ -8,6 +8,7 @@
 | 2 | 2026-12-25 | 판단 dec-deploy-ok 추가, sequence 1개 추가, branch 2개 추가 |
 | 3 | 2026-12-25 | 판단 dec-deploy-ok의 "아니오" 갈래(b-deploy-ok-no) 삭제. 같은 곳으로 가는 되돌아가기 f-ev-bu("목표 재검토")가 대신함 |
 | 4 | 2026-12-27 | 슬롯 mo-build-model.algorithm 추가 |
+| 5 | 2026-12-27 | 슬롯 mo-select-modeling-techniques.statistical-test 추가 |
 
 ## 어휘·레시피 변경
 
@@ -15,3 +16,4 @@
 | --- | --- |
 | 2026-12-27 | 레시피 recipe-churn-baseline 추가 |
 | 2026-12-27 | 레시피 recipe-churn-model-comparison 추가 |
+| 2026-12-27 | 문제 유형 group-comparison 추가, 비즈니스 맥락 large-data 추가, 비즈니스 맥락 many-comparisons 추가, 레시피 recipe-onboarding-ab-test 추가, 레시피 recipe-spend-linear-baseline 추가 |

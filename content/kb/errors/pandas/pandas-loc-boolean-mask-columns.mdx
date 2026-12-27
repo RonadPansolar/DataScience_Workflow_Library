@@ -1,0 +1,73 @@
+---
+id: pandas-loc-boolean-mask-columns
+title: loc에 True, False를 넣었더니 열이 사라지는 문제
+type: error
+description: 열 이름이 True·False인 표에서 순서를 바꾸다 나는 Length mismatch와 해결법
+status: published
+level: beginner
+library: pandas
+error_type: ValueError
+error_message: 'ValueError: Length mismatch: Expected axis has 1 elements, new values have 2 elements'
+environment: Python 3.13, pandas 3.0.5, Jupyter 커널(ipykernel 7.4)
+occurred: 2026-12-27
+resolved: true
+steps:
+  - ev-evaluate-results
+code:
+  - pandas-crosstab
+tags:
+  - pandas
+  - 열-이름
+aliases:
+  - Length mismatch
+  - 불리언 마스크
+  - boolean mask
+  - loc True False
+created: 2026-12-27
+---
+
+## 증상
+
+A/B 테스트의 교차표에서 "재방문"을 앞에 두려고 열 순서를 `[True, False]`로 정하고 이름을 붙였습니다.
+
+```text
+ValueError: Length mismatch: Expected axis has 1 elements, new values have 2 elements
+```
+
+<NotebookCell src="notebooks/pandas/pandas-crosstab.ipynb#mask-error" />
+
+**예상한 것**: `True` 열, `False` 열 순서로 두 개가 나온다.
+**일어난 일**: 이름을 두 개 붙이려는데 열이 하나뿐이라고 한다.
+
+## 환경
+
+- Python 3.13, pandas 3.0.5
+- 파일: `notebooks/data/onboarding_ab_test.csv`
+
+## 원인
+
+에러가 난 줄은 마지막 줄이지만 **원인은 바로 앞줄**입니다. 앞줄에서 무엇이 남았는지 찍어 봅니다.
+
+<NotebookCell src="notebooks/pandas/pandas-crosstab.ipynb#mask-look" />
+
+`loc`은 `True`와 `False`로만 된 리스트를 받으면 **이름이 아니라 "고를지 말지"의 표시**(불리언 마스크)로 읽습니다. `[True, False]`는 "첫 열은 남기고 둘째 열은 버려라"가 됩니다. 이 표의 첫 열은 `False`(이탈)입니다.
+
+이름을 붙이는 줄이 없었다면 **에러 없이 이탈한 사람 수를 재방문한 사람 수로 읽었을 것**입니다. 길이가 달라 멈춘 것이 다행입니다.
+
+## 해결
+
+<Block id="fix">
+
+참과 거짓을 먼저 **이름으로 바꾼 뒤** 셉니다. 그러면 열 이름이 글자라서 헷갈릴 일이 없습니다.
+
+<NotebookCell src="notebooks/pandas/pandas-crosstab.ipynb#mask-fixed" />
+
+</Block>
+
+**확인**: 열이 두 개이고 줄의 합이 그룹 인원(5,965명과 6,035명)과 같습니다.
+
+## 재발 방지
+
+- **0/1이나 참/거짓은 표로 만들기 전에 이름으로 바꿉니다.** 읽기도 쉽고 순서를 정하기도 안전합니다.
+- **표를 만든 뒤 합계를 확인합니다.** `table.sum().sum()`이 데이터의 줄 수와 같아야 합니다.
+- **에러가 난 줄의 앞줄을 의심합니다.** 길이나 모양이 맞지 않는다는 에러는 대개 그 전에 무언가가 빠진 것입니다. `print(table.shape)`로 한 줄씩 확인합니다.

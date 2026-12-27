@@ -1,0 +1,109 @@
+---
+type: hub
+title: 통계
+description: 데이터를 요약하는 법부터 우연과 진짜 차이를 가려 결정하는 법까지 차례로 봅니다
+---
+
+"왜 이렇게 계산하나요?"보다 "**내 질문에 답하려면 무엇을 봐야 하나요?**"에서 시작할 수 있게 정리했습니다. 처음이라면 아래 차례대로, 막힌 것이 있다면 질문 지도에서 바로 찾아갑니다.
+
+## 처음 배우는 차례
+
+```mermaid
+flowchart LR
+  A[데이터 종류] --> B[기술 통계]
+  B --> C[표본분포와 표준오차]
+  C --> D[가설검정]
+  C --> E[신뢰구간]
+  D --> F[효과 크기]
+  E --> F
+  F --> G[검정 고르기]
+  F --> H[A/B 테스트]
+  B --> I[단순 선형 회귀]
+  I --> J[잔차 진단]
+```
+
+| 차례 | 페이지 | 이것을 할 수 있으면 다음으로 |
+| --- | --- | --- |
+| 1 | [[data-types]], [[descriptive-statistics]] | 평균과 표준편차를 말로 설명한다 |
+| 2 | [[sampling-distribution]] | 표준편차와 표준오차의 차이를 말한다 |
+| 3 | [[hypothesis-testing]], [[confidence-interval]] | p-value와 신뢰구간을 틀리지 않게 읽는다 |
+| 4 | [[effect-size]] | "유의하다"와 "중요하다"를 나눠 말한다 |
+| 5 | [[guide-inference-four-questions]] | 질문을 보고 검정을 고른다 |
+| 6 | [[test-assumptions]], [[multiple-comparisons]] | 결과를 얼마나 믿을지 말한다 |
+| 7 | [[simple-linear-regression]], [[residual-diagnostics]] | 직선을 긋고 어디까지 쓸 수 있는지 말한다 |
+| 8 | [[ab-test-design]], [[sample-size-and-power]], [[guide-onboarding-ab-test]] | 실험을 계획하고 권고를 쓴다 |
+
+## 질문 지도
+
+### 무엇을 써야 할지 모르겠어요
+
+| 질문 | 답이 있는 곳 |
+| --- | --- |
+| 두 집단의 평균을 견주려면? | [[welch-t-test]] |
+| 세 집단 이상이면? | [[one-way-anova]] |
+| 같은 사람의 전과 후를 견주려면? | [[paired-t-test]] |
+| 비율이나 범주를 견주려면? | [[chi-square-test]] |
+| 숫자로 숫자를 설명하려면? | [[linear-regression]] |
+| 어떤 검정인지 한눈에 고르려면? | [[mo-select-modeling-techniques#2. 질문과 변수의 종류로 고르기]] |
+
+### 숫자의 뜻이 궁금해요
+
+| 질문 | 답이 있는 곳 |
+| --- | --- |
+| 표준편차와 표준오차는 무엇이 다른가요? | [[sampling-distribution#방법 비교]] |
+| 자유도가 무엇인가요? | [[sampling-distribution#자유도는 무엇인가요?]] |
+| 표준오차가 작으면 왜 t값이 크게 흔들리나요? | [[sampling-distribution#표준오차가 작으면 t값이 크게 흔들린다는 말은 무슨 뜻인가요?]] |
+| p-value는 정확히 무슨 확률인가요? | [[hypothesis-testing#눈으로 확인하기: 이름표를 섞어 봅니다]] |
+| 왜 하필 0.05인가요? | [[hypothesis-testing#왜 하필 0.05인가요?]] |
+| SST, SSR, SSE를 말로 하면? | [[simple-linear-regression#SST, SSR, SSE를 말로 하면]] |
+| 회귀 결과표의 `std err`와 `t`는? | [[simple-linear-regression#방법 비교]] |
+| 도입 기준과 MDE는 같은가요? | [[effect-size#도입 기준과 MDE는 같은 것인가요?]] |
+
+### 결과를 어떻게 읽나요?
+
+| 질문 | 답이 있는 곳 |
+| --- | --- |
+| 유의하지 않으면 차이가 없는 건가요? | [[hypothesis-testing#흔한 오해]] |
+| 유의한데 왜 도입하지 않나요? | [[effect-size#유의한데도 왜 도입하지 않나요?]] |
+| 신뢰구간을 결정에 어떻게 쓰나요? | [[confidence-interval#방법 비교]] |
+| Q-Q 그림은 어떻게 읽나요? | [[test-assumptions#Q-Q 그림 읽는 법]] |
+| 잔차 그림의 부채꼴은 무슨 뜻인가요? | [[residual-diagnostics#방법 비교]] |
+| 절편이 음수인데 괜찮나요? | [[simple-linear-regression#절편이 음수면 잘못된 건가요?]] |
+
+### 실수를 막고 싶어요
+
+| 질문 | 답이 있는 곳 |
+| --- | --- |
+| 정규성 검정을 통과하지 못하면? | [[test-assumptions#흔한 오해]] |
+| 집단이 셋인데 t검정을 세 번 하면 안 되나요? | [[multiple-comparisons#흔한 오해]] |
+| 상관이 있으면 원인 아닌가요? | [[correlation-and-causation]] |
+| 외부 변수와 교란변수는 어떻게 다른가요? | [[correlation-and-causation#외부 변수와 교란변수는 어떻게 다른가요?]] |
+| 검정 결과가 `nan`으로 나와요 | [[scipy-ttest-nan-result]] |
+
+### 실험을 해야 해요
+
+| 질문 | 답이 있는 곳 |
+| --- | --- |
+| 무엇부터 정해야 하나요? | [[ab-test-design#한 장짜리 실험 계획서]] |
+| 가드레일 지표가 무엇인가요? | [[ab-test-design#방법 비교]] |
+| 선행 지표와 후행 지표는? | [[ab-test-design#방법 비교]] |
+| 몇 명이 필요한가요? | [[sample-size-and-power]] |
+| 중간에 유의해지면 끝내도 되나요? | [[multiple-comparisons#날마다 들여다보기도 다중비교입니다]] |
+
+### 낱말 뜻만 빨리 볼래요
+
+| 묶음 | 용어 |
+| --- | --- |
+| 검정 | [[term-p-value]], [[term-significance-level]], [[term-null-hypothesis]], [[term-statistical-power]] |
+| 흔들림 | [[term-standard-error]], [[term-confidence-interval]], [[term-degrees-of-freedom]] |
+| 크기 | [[term-effect-size]], [[term-mde]], [[term-r-squared]], [[term-residual]] |
+| 실험 | [[term-guardrail-metric]], [[term-srm]], [[term-confounder]] |
+
+## 통계 이론 전체
+
+<CollectionView
+  collection="theory"
+  layout="table"
+  filter={{ domain: "statistics" }}
+  columns={["title", "level", "description"]}
+/>

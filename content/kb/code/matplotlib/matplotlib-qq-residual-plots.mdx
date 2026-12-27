@@ -1,0 +1,70 @@
+---
+id: matplotlib-qq-residual-plots
+title: Q-Q 그림과 잔차 그림 그리기
+type: code
+description: 정규분포에 가까운지, 회귀가 놓친 무늬가 있는지를 그림 두 가지로 봅니다
+status: published
+level: intermediate
+library: matplotlib
+library_version: '3.11'
+notebook: notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-shapes
+browser_runnable: true
+theories:
+  - test-assumptions
+  - residual-diagnostics
+tags:
+  - matplotlib
+  - scipy
+  - 시각화
+  - 추론통계
+aliases:
+  - Q-Q plot
+  - probplot
+  - 잔차 그림
+  - residual plot
+  - 정규성 그림
+created: 2026-12-27
+---
+
+## 목적
+
+검정과 회귀의 가정을 눈으로 확인하는 그림 두 가지를 그립니다. 읽는 법은 [[test-assumptions#Q-Q 그림 읽는 법]]과 [[residual-diagnostics#방법 비교]]에 있습니다.
+
+## 언제 쓰나
+
+- t검정이나 ANOVA를 하기 전에 집단마다 분포를 볼 때
+- 회귀 모델을 만든 뒤 남은 무늬가 있는지 볼 때
+
+## 코드
+
+<Block id="code">
+
+`stats.probplot(값, plot=축)`이 점과 직선을 함께 그려 줍니다. 비교할 수 있게 위에는 히스토그램을 둡니다.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-shapes" />
+
+</Block>
+
+**무엇이 나오나**: `axes`는 2행 3열짜리 축의 배열입니다. `axes[1, col]`은 아랫줄의 `col`번째 칸이고, `probplot`이 그린 첫 번째 선이 점, 두 번째 선이 직선이라 `get_lines()[0]`과 `[1]`로 색을 바꿉니다.
+
+## 입력·출력 예시
+
+<Block id="output">
+
+잔차 그림은 가로에 예측값, 세로에 잔차를 놓고 0에 가로선을 긋습니다.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#residual-shapes" />
+
+</Block>
+
+## 파라미터
+
+| 함수 | 파라미터 | 설명 |
+| --- | --- | --- |
+| `stats.probplot` | `plot` | 그릴 축. 넣지 않으면 그리지 않고 숫자만 돌려줌 |
+| `stats.probplot` | `dist` | 견줄 분포. 기본은 정규분포 |
+| `ax.axhline` | `0` | 잔차 0의 기준선. 없으면 치우침을 알아보기 어려움 |
+
+## 버전 메모
+
+- 축 이름을 우리말로 쓰려면 한글 글꼴을 먼저 정합니다. [[matplotlib-glyph-missing-korean-font]]
