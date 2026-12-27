@@ -1,0 +1,30 @@
+---
+id: term-srm
+title: 표본 비율 불일치
+type: term
+description: 실험에서 나뉜 인원의 비율이 계획과 우연 이상으로 다른 상태
+status: published
+term_en: sample ratio mismatch
+theory: ab-test-design
+tags:
+  - 추론통계
+aliases:
+  - SRM
+  - 배정비 불일치
+created: 2026-12-27
+---
+
+<Block id="definition">
+
+**표본 비율 불일치**(SRM)는 5:5로 나누기로 했는데 실제 비율이 우연으로 보기 어려울 만큼 다른 것입니다. 기록이 빠졌거나 배정이 잘못됐다는 신호이므로, 효과를 읽기 전에 원인부터 찾습니다.
+
+</Block>
+
+## 예시
+
+- 5,965명 대 6,035명 → p = 0.52, 문제없음
+- 비율은 거의 같아 보여도 사람이 많으면 문제일 수 있음
+
+## 자세히
+
+확인하는 코드는 [[ab-test-design#결과를 보기 전에: 배정비 확인]]에 있습니다.

@@ -1,0 +1,105 @@
+---
+id: multiple-comparisons
+title: 다중비교 문제
+type: theory
+description: 비교를 여러 번 하면 헛경보가 쌓이는 까닭과 바로잡는 방법입니다
+status: published
+level: intermediate
+domain: statistics
+prerequisites:
+  - hypothesis-testing
+sources:
+  - title: NIST/SEMATECH e-Handbook — Product and Process Comparisons (7.4.7 Multiple comparisons)
+    url: https://www.itl.nist.gov/div898/handbook/toolaids/pff/prc.pdf
+  - title: SciPy 문서 — Statistical functions (scipy.stats)
+    url: https://docs.scipy.org/doc/scipy/reference/stats.html
+tags:
+  - 추론통계
+aliases:
+  - multiple comparisons
+  - 사후검정
+  - post hoc
+  - 본페로니
+  - Bonferroni
+  - Tukey HSD
+  - Holm
+  - 엿보기
+  - peeking
+created: 2026-12-27
+---
+
+## 핵심 요약
+
+<Block id="summary">
+
+유의수준 5%는 차이가 없는 비교를 **한 번** 할 때 헛경보가 날 확률입니다. 스무 번 하면 적어도 한 번은 헛경보가 날 확률이 약 64%로 올라갑니다. 집단이 셋 이상이거나 지표가 여럿이면 이 문제가 생깁니다. 먼저 ANOVA처럼 한꺼번에 묻고, 짝마다 견줄 때는 Tukey나 Holm처럼 횟수를 고려해 보정한 p를 씁니다. 핵심 지표를 하나만 정해 두는 것이 가장 좋은 예방입니다.
+
+</Block>
+
+## 왜 필요한가
+
+실험 하나에서 지표 스무 개를 보고 그 가운데 유의한 하나를 보고하면, 아무 효과가 없는 기능도 "성공"이 됩니다. 일부러 속이지 않아도 생기는 일입니다.
+
+## 원리
+
+<Block id="formula">
+
+서로 독립인 비교를 $m$번 할 때 헛경보가 한 번이라도 날 확률:
+
+$$
+1 - (1-\alpha)^m
+$$
+
+$\alpha=0.05$일 때 $m=3$이면 14%, $m=10$이면 40%, $m=20$이면 64%입니다.
+
+</Block>
+
+정말로 아무 차이가 없는 데이터로 확인합니다.
+
+<NotebookCell src="notebooks/scipy/inference-simulations.ipynb#false-alarm" />
+
+### 날마다 들여다보기도 다중비교입니다
+
+실험이 끝나기 전에 날마다 p를 보고 "0.05보다 작아졌으니 끝내자"고 하면, 비교를 열네 번 한 셈입니다.
+
+<NotebookCell src="notebooks/scipy/inference-simulations.ipynb#peeking" />
+
+효과가 전혀 없는 실험인데 다섯 번에 한 번꼴(22%)로 "성공"이 나왔습니다. 그래서 끝낼 날과 인원을 미리 정하고, 그때 한 번 판단합니다([[ab-test-design]]).
+
+## 방법 비교
+
+<Block id="compare">
+
+| 방법 | 언제 쓰나 | 특징 |
+| --- | --- | --- |
+| 핵심 지표 하나만 정하기 | 실험을 설계할 때 | 보정이 필요 없음. 가장 먼저 할 일 |
+| Tukey HSD | 세 집단 이상의 평균을 **모든 짝**으로 견줄 때 | 신뢰구간도 함께 보정됨 |
+| Games-Howell | 위와 같은데 분산이 다를 때 | `tukey_hsd(…, equal_var=False)` |
+| 본페로니 | 비교 수가 적을 때 | 기준을 $\alpha/m$으로 낮춤. 쉽지만 지나치게 엄격함 |
+| Holm | 비교 수가 많거나 검정 종류가 섞였을 때 | 본페로니만큼 안전하면서 덜 놓침 |
+
+</Block>
+
+## 흔한 오해
+
+| 이렇게 알기 쉽지만 | 실제로는 |
+| --- | --- |
+| 세 집단이면 t검정을 세 번 하면 된다 | 헛경보가 14%까지 올라갑니다. ANOVA로 묻고 사후검정으로 짝을 봅니다 |
+| ANOVA가 유의하면 모든 짝이 다르다 | "적어도 하나가 다르다"까지만 알 수 있습니다. 어느 짝인지는 사후검정이 답합니다 |
+| ANOVA가 유의하지 않아도 사후검정에서 유의한 짝을 보고하면 된다 | 원하는 답을 찾을 때까지 견준 것이 됩니다. 처음 정한 차례를 지킵니다 |
+| 보정하면 효과가 작아진다 | 차이는 그대로입니다. "유의하다"고 말하는 기준만 엄격해집니다 |
+
+## 자주 하는 질문
+
+### 지표를 여러 개 보면 안 되나요?
+
+봐도 됩니다. 역할을 나눠 두면 됩니다. 결정은 **핵심 지표 하나**로 하고, 나머지는 까닭을 이해하는 보조 지표나 나빠지면 멈추는 가드레일로 씁니다. 보조 지표에서 발견한 것은 "다음 실험에서 확인할 가설"로 적습니다.
+
+### 언제 보정하지 않아도 되나요?
+
+핵심 지표가 하나이고 견줄 집단이 둘이면 필요 없습니다. 탐색 단계에서 가설을 찾는 중이라면 보정하지 않는 대신 "탐색 결과이고 확인이 필요하다"고 밝힙니다.
+
+## 주의점
+
+- **몇 번 견줬는지 모두 적습니다.** 유의한 것만 보이면 읽는 사람이 보정할 수도, 의심할 수도 없습니다.
+- **나이·지역·요금제로 잘게 나눠 보는 것도 비교입니다.** 전체에서 효과가 없는데 "30대 여성에게는 효과가 있었다"를 발견했다면 헛경보를 먼저 의심합니다.
