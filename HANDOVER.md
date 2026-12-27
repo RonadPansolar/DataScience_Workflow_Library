@@ -101,7 +101,7 @@ CRISP-DM을 기초로, 데이터 분석을 처음 하는 사람도 순서대로 
 
 ```text
 작성하는 파일(Git 저장소)
-  content/kb/**/*.mdx|md (페이지 64개)  ·  …/_assets/<id>/ (이미지, 아직 없음)
+  content/kb/**/*.mdx|md (페이지 115개)  ·  …/_assets/<id>/ (이미지, 아직 없음)
   content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 37개)
         │
         ▼
@@ -131,7 +131,7 @@ out/ 정적 사이트 ──▶ GitHub Pages https://ronadpansolar.github.io/Dat
 | 화면 | Tailwind CSS, Pretendard(로컬 파일), next-themes, lucide | Tailwind 4 |
 | 수식·흐름도·검색 | KaTeX(수식을 HTML로 바꾸는 rehype-katex와 스타일시트가 같은 판을 쓰도록 `package.json`의 `pnpm.overrides`로 맞춤. 0.18부터 클래스 이름이 바뀌어 판이 다르면 위·아래 첨자 크기가 깨짐), Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | katex 0.19.1, mermaid 12.4.1 |
 | 검사 스크립트 | tsx, unified/remark, gray-matter, github-slugger, image-size | image-size 2.3.0 |
-| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, scikit-learn 1.10.0, nbclient 0.11 | `requirements.txt` |
+| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, scikit-learn 1.10.0, scipy 1.18.1, nbclient 0.11 | `requirements.txt` |
 | 도구 | Node.js 24.24.0, pnpm 10 | GitHub Actions와 Claude 작업 환경에서만 |
 | CI/CD | GitHub Actions: checkout v6, setup-node v6, pnpm/action-setup v4, setup-python v6, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5, github-script v8 | `.github/workflows/` |
 
@@ -147,7 +147,7 @@ content/
     steps/ theory/ code/ errors/ glossary/ guides/
     …/_assets/<id>/    이미지
   roadmap/crisp-dm.json, CHANGELOG.md
-  tags.json            태그 30개 (공백 없음)
+  tags.json            태그 35개 (공백 없음)
 notebooks/             실습 노트북(출력 포함), data/ 합성 데이터
 templates/             페이지 유형별 템플릿 6개 (1.1 표기 안내 주석 포함)
 scripts/
@@ -186,7 +186,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 ### 로드맵
 
-`content/roadmap/crisp-dm.json`(version 1) 노드 34개(phase 6, task 24, decision 2, deliverable 2)와 엣지 33개(sequence 25, branch 4, feedback 4). 작업 노드 id = 작업 단계 페이지 id.
+`content/roadmap/crisp-dm.json`(version 5) 노드 35개(phase 6, task 24, decision 3, deliverable 2)와 엣지 35개. 슬롯 2개(`mo-select-modeling-techniques.statistical-test`, `mo-build-model.algorithm`), 레시피 4개. 작업 노드 id = 작업 단계 페이지 id.
 
 | 단계 | 작업 id (순서대로) |
 | --- | --- |
@@ -227,21 +227,25 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 ## 콘텐츠 현황
 
-페이지 64개 중 공개 31개, 작성 중 20개, 개요 13개입니다. 데이터 이해 단계는 작업부터 이론·코드·에러·용어·튜토리얼까지 완성했고, 나머지 다섯 단계는 작업 페이지의 속성·한눈에 보기·목표·다룰 내용 목록만 있습니다. 본문 이미지는 아직 없습니다.
+페이지 115개 중 공개 83개, 작성 중 17개, 개요 15개입니다(2026-12-27). 데이터 이해 단계와 추론통계(가설검정, 회귀, A/B 테스트) 묶음은 작업부터 이론·방법·코드·에러·용어·튜토리얼까지 이어져 있습니다. 데이터 준비 5개, 배포 3개 등 작성 중인 작업은 속성·한눈에 보기·목표·다룰 내용 목록만 있습니다.
 
 | 유형 | 공개 | 작성 중 | 페이지 id |
 | --- | --- | --- | --- |
-| 작업 단계 | 4 | 20 | 공개: `du-collect-initial-data`, `du-describe-data`, `du-explore-data`, `du-verify-data-quality` |
-| 이론 | 9 | 0 | `crisp-dm-overview`, `data-types`, `descriptive-statistics`, `tidy-data`, `data-quality-dimensions`, `missing-values`, `duplicate-records`, `outlier-detection`, `exploratory-data-analysis` |
-| 코드 레시피 | 7 | 0 | `pandas-read-csv`, `pandas-data-overview`, `pandas-describe`, `pandas-missing-summary`, `pandas-duplicated`, `pandas-outlier-iqr`, `matplotlib-distribution-plots` |
-| 에러 복기 | 4 | 0 | `pandas-unicodedecodeerror-csv-encoding`, `pandas-valueerror-astype-comma-number`, `pandas-keyerror-column-name`, `matplotlib-glyph-missing-korean-font` |
-| 용어 | 6 | 0 | `term-crisp-dm`, `term-dataframe`, `term-dtype`, `term-eda`, `term-missing-value`, `term-outlier` |
-| 튜토리얼 | 1 | 0 | `guide-customer-churn-eda` |
-| 개요 | 13 | 해당 없음 | 지식 베이스 첫 화면, 컬렉션 목록 6개, 단계 개요 6개 |
+| 작업 단계 | 10 | 14 | 공개: `du-*` 4개, `bu-determine-business-objectives`, `bu-determine-data-mining-goals`, `mo-select-modeling-techniques`, `mo-generate-test-design`, `ev-evaluate-results`, `de-produce-final-report` |
+| 이론 | 20 | 1 | 1.1의 9개, 통계 10개(`sampling-distribution`, `hypothesis-testing`, `confidence-interval`, `effect-size`, `test-assumptions`, `multiple-comparisons`, `sample-size-and-power`, `correlation-and-causation`, `simple-linear-regression`, `residual-diagnostics`), 평가 1개(`ab-test-design`). 작성 중: `variance-and-standard-deviation` |
+| 방법 | 7 | 0 | `logistic-regression`, `random-forest-classifier`, `linear-regression`, `welch-t-test`, `paired-t-test`, `one-way-anova`, `chi-square-test` |
+| 방법군 | 5 | 2 | 작성 중: `fam-preprocessing`, `fam-encoding`(공개 방법이 아직 없음) |
+| 코드 레시피 | 11 | 0 | 1.1의 7개, `pandas-group-summary`, `pandas-crosstab`, `numpy-linear-regression`, `matplotlib-qq-residual-plots` |
+| 에러 복기 | 7 | 0 | 1.1의 4개, `pandas-loc-boolean-mask-columns`, `scipy-ttest-nan-result`, `sklearn-valueerror-1d-input` |
+| 용어 | 20 | 0 | 1.1의 6개, 추론통계 14개(`term-p-value` 등) |
+| 튜토리얼 | 3 | 0 | `guide-customer-churn-eda`, `guide-inference-four-questions`, `guide-onboarding-ab-test` |
+| 개요 | 15 | 해당 없음 | 지식 베이스 첫 화면, 컬렉션 목록 7개, 단계 개요 6개, 통계(`theory/statistics/index.mdx`, 배우는 차례와 질문 지도) |
 
-태그 30개(라이브러리 5, 주제 21, 문제 유형 4). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
+이론 페이지에는 "흔한 오해" 표와 "자주 하는 질문" 절을 둡니다. 새 질문의 답을 쓰면 `theory/statistics/index.mdx`의 질문 지도에도 한 줄을 더합니다. 입문자의 필기에서 뽑은 질문을 뜻, 고르기, 읽기, 실수 막기, 실험으로 나눈 지도입니다.
 
-### 노트북 9개 (라벨 셀 37개)
+태그 35개(라이브러리 6, 주제 24, 문제 유형 5). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
+
+### 노트북 20개 (라벨 셀 104개)
 
 | 노트북 | 라벨 셀 |
 | --- | --- |
@@ -254,8 +258,19 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | `notebooks/matplotlib/matplotlib-distribution-plots.ipynb` | korean-font, hist-age, box-spent-by-plan, churn-by-plan, font-warning |
 | `notebooks/sklearn/logistic-regression.ipynb` | logreg-prepare, logreg-fit, logreg-coef, logreg-threshold, logreg-params |
 | `notebooks/sklearn/random-forest-classifier.ipynb` | rf-prepare, rf-fit, rf-params, rf-importance, rf-compare |
+| `notebooks/sklearn/linear-regression.ipynb` | korean-font, linreg-prepare, -fit, -residual, -improve, -outlier, -params, -1d-error, -1d-fixed |
+| `notebooks/scipy/welch-t-test.ipynb` | welch-prepare, -check, -run, -effect, -params, -nan, -nan-fixed, -by-plan |
+| `notebooks/scipy/paired-t-test.ipynb` | paired-data, -run, -wrong, -params |
+| `notebooks/scipy/one-way-anova.ipynb` | anova-prepare, -check, -run, -tukey, -eta, -null |
+| `notebooks/scipy/chi-square-test.ipynb` | chi2-table, -run, -effect, -null, -params |
+| `notebooks/scipy/inference-simulations.ipynb` | korean-font, clt-plot, se-table, shuffle-test, shuffle-region, ci-coverage, z-sample-size, false-alarm, sample-size, power-check, peeking |
+| `notebooks/scipy/ab-test-onboarding.ipynb` | korean-font, ab-plan, -check, -srm, -compare, -plot, -extreme, -next |
+| `notebooks/numpy/numpy-linear-regression.ipynb` | npreg-coef, -r2, -compare, -rounding |
+| `notebooks/pandas/pandas-group-summary.ipynb` | group-summary, group-ci |
+| `notebooks/pandas/pandas-crosstab.ipynb` | crosstab-count, -rate, -wrong-axis, mask-error, mask-look, mask-fixed |
+| `notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb` | korean-font, qq-shapes, qq-shapiro, residual-shapes |
 
-에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
+에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. `onboarding_ab_test.csv`는 `make_ab_test_data.py`(seed 2026) 합성 데이터(12,000행 × 5열, 재방문율 참 차이 +2.0%p)입니다. `customers.csv`에 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
 
 실제 실행에서 확인한 에러: `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb1 in position 123`, `ValueError: invalid literal for int() with base 10: '9,900'`, `KeyError: 'Region'`. matplotlib 3.11.2는 한글 폰트가 없어도 경고 없이 자모가 흩어져 그려집니다(3.10 이하는 □와 Glyph 경고).
 
