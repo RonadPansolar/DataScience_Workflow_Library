@@ -1,0 +1,151 @@
+---
+id: linear-regression
+title: 선형 회귀
+type: method
+description: 변수에 계수를 곱해 더한 값으로 숫자를 맞히고, 계수로 까닭을 설명합니다
+status: published
+level: beginner
+role: model
+problem: regression
+target: [continuous]
+features:
+  native: [discrete, continuous]
+  with_prep:
+    nominal: fam-encoding
+    ordinal: fam-encoding
+requires: [no-missing]
+fit: true
+params:
+  - name: fit_intercept
+    label: 절편을 둘지
+    type: bool
+    default: true
+  - name: positive
+    label: 계수를 0 이상으로 묶을지
+    type: bool
+    default: false
+    advice:
+      explainability-required: { value: true, reason: 늘어서 줄 수 없는 관계만 넣었을 때 설명할 수 없는 음수 계수를 막습니다 }
+params_note: 결과를 바꾸는 값이 둘뿐입니다. copy_X, tol, n_jobs는 계산 방식의 설정입니다
+contexts:
+  explainability-required: prefer
+  small-data: prefer
+  realtime-inference: prefer
+  high-dimensional: caution
+impl:
+  python: sklearn.linear_model.LinearRegression
+theories:
+  - simple-linear-regression
+  - residual-diagnostics
+sources:
+  - title: scikit-learn 문서 — Linear Models
+    url: https://scikit-learn.org/stable/modules/linear_model.html
+  - title: NIST/SEMATECH e-Handbook — How can I tell if a model fits my data?
+    url: https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm
+tags:
+  - scikit-learn
+  - 모델링
+  - 회귀
+aliases:
+  - linear regression
+  - 회귀 모델
+  - 최소제곱 회귀
+  - LinearRegression
+  - OLS
+created: 2026-12-27
+---
+
+## 한눈에 보기
+
+<Block id="summary">
+
+변수마다 계수를 곱해 더한 값으로 **숫자**를 맞힙니다. 계산이 빠르고 "이 변수가 1 늘면 평균 얼마가 달라진다"고 설명할 수 있어서, 숫자를 맞히는 문제에서 가장 먼저 만드는 기준 모델입니다. 굽은 관계나 변수끼리 얽힌 효과는 직접 변수로 만들어 넣어야 합니다. R²만 보지 말고 **평균보다 나은지**, **얼마나 빗나가는지**, **잔차에 무늬가 없는지**를 함께 봅니다.
+
+</Block>
+
+## 언제 쓰고, 언제 쓰지 말아야 하나
+
+쓰면 좋은 때
+
+- 매출, 금액, 시간처럼 답이 숫자일 때
+- 왜 그렇게 예측했는지 설명해야 할 때
+- 더 복잡한 모델과 견줄 기준이 필요할 때
+
+다른 방법을 볼 때
+
+- 답이 예/아니오일 때. [[logistic-regression]]
+- 잔차 그림이 굽었거나 갈래로 나뉠 때. 변수를 먼저 고치고, 그래도 남으면 트리 계열 모델과 견줍니다.
+- 고객에게 정확한 금액을 안내해야 하는데 오차가 클 때. 기준선으로만 쓰고 안내에는 쓰지 않습니다.
+
+## 데이터 조건
+
+| 조건 | 까닭 | 하는 일 |
+| --- | --- | --- |
+| 결측이 없어야 함 | 빈 값이 있으면 학습이 멈춤 | 채우거나 뺌. [[missing-values]] |
+| 범주형 변수는 숫자로 | 글자를 계산할 수 없음 | 원-핫 인코딩 |
+| 크게 벗어난 값 확인 | 제곱한 오차를 줄이므로 직선이 끌려감 | 오류인지 먼저 확인. [[outlier-detection]] |
+
+척도를 맞추지 않아도 예측은 같습니다. 다만 계수의 크기로 변수의 중요도를 견주려면 척도를 맞춰야 합니다.
+
+극단값 4명이 얼마나 끌어당기는지 봅니다.
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-outlier" />
+
+500명 가운데 4명을 뺐을 뿐인데 R²가 0.228에서 0.75로 바뀌었습니다. 이 4명은 가입 기간에 낼 수 있는 돈보다 훨씬 많이 낸 것으로 적혀 있어 오류로 보고 뺐습니다. **R²를 올리려고 뺀 것이 아니라, 있을 수 없는 값이라는 규칙으로 뺐습니다.** 보고서에는 규칙과 뺀 수를 적습니다.
+
+## 주요 파라미터
+
+<Block id="params">
+
+| 파라미터 | 뜻 | 기본값 | 맥락별 권장 |
+| --- | --- | --- | --- |
+| `fit_intercept` | 절편을 둘지. `False`면 직선이 원점을 지남 | `True` | 그대로 둠. $x$가 0이면 $y$도 반드시 0일 때만 끔 |
+| `positive` | 모든 계수를 0 이상으로 묶을지 | `False` | 설명 의무: 늘려서 줄 수 없는 변수만 있으면 `True` |
+
+</Block>
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-params" />
+
+## 결과 해석
+
+<Block id="interpret">
+
+- **기울기**는 단위를 붙여 읽습니다. "가입하고 한 달이 지날 때마다 누적 결제액이 평균 13,139원 많습니다."
+- **R²**는 평균만 부를 때보다 틀림을 얼마나 줄였는지입니다. 배우지 않은 데이터로 잰 값을 적습니다.
+- **평균 절대 오차**는 평균적으로 얼마나 빗나가는지입니다. 현업은 이 숫자로 쓸지 말지를 정합니다.
+
+| 맥락 | 먼저 볼 것 | 판단 기준 |
+| --- | --- | --- |
+| 설명 의무 | 계수와 단위 | 다른 변수가 같을 때의 변화라고 적습니다. 원인이라고 적지 않습니다 |
+| 표본 적음 | 계수의 신뢰구간 | 변수를 욕심껏 넣지 않습니다. 변수 하나에 관측이 열 개도 안 되면 계수가 크게 흔들립니다 |
+| 변수 많음 | 평가 데이터의 오차 | 학습 데이터의 R²는 변수를 더하면 언제나 오릅니다. 규제가 있는 회귀(Ridge, Lasso)를 함께 봅니다 |
+| 분포 변화 | 최근 데이터의 잔차 | 잔차의 평균이 0에서 멀어지면 다시 학습합니다 |
+
+</Block>
+
+## 흔한 실수
+
+- **대괄호를 하나만 쓰기**: `train['months']`는 1차원이라 에러가 납니다. `train[['months']]`로 씁니다. [[sklearn-valueerror-1d-input]]
+- **학습에 쓴 데이터로 점수를 내기**: 실제보다 좋게 나옵니다. 먼저 나눕니다.
+- **R²가 높다고 바로 쓰기**: 잔차 그림을 그립니다. [[residual-diagnostics]]
+- **데이터에 없는 범위를 예측하기**: 이 데이터의 가입 기간은 1\~31달입니다. 60달의 예측은 근거가 없습니다.
+
+## 코드
+
+가입한 달 수를 만들고, 있을 수 없는 값을 규칙으로 찾아 뺍니다.
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-prepare" />
+
+나누고, 학습하고, 언제나 평균만 답하는 것과 견줍니다.
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-fit" />
+
+평균만 답하면 10만 원쯤 빗나가고, 이 모델은 4만 2천 원쯤 빗나갑니다. 나아졌지만 요금제를 모르는 모델입니다. 잔차를 그리면 부채꼴이 보입니다.
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-residual" />
+
+요금제마다 갈래가 나뉘어 있습니다. 월 요금을 그냥 더하는 것보다, 달 수와 **곱한** 변수를 넣는 쪽이 훨씬 낫습니다.
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-improve" />
+
+모델을 바꾸지 않고 변수 하나를 바꿔 오차를 3분의 1로 줄였습니다.

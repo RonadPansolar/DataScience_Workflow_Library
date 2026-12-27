@@ -1,0 +1,128 @@
+---
+id: paired-t-test
+title: 전과 후 비교(대응표본 t검정)
+type: method
+description: 같은 사람의 두 값을 짝지어, 평균적으로 달라졌는지 봅니다
+status: published
+level: beginner
+role: analysis
+problem: group-comparison
+target: [continuous, count]
+features:
+  native: [nominal]
+requires: [no-missing]
+params:
+  - name: alternative
+    label: 대립가설의 방향
+    type: enum
+    default: two-sided
+    options: [two-sided, less, greater]
+    advice:
+      small-data: { value: two-sided, reason: 표본이 적다고 단측으로 바꾸면 헛경보가 늘어납니다. 방향은 결과를 보기 전에 정합니다 }
+  - name: nan_policy
+    label: 결측을 만났을 때
+    type: enum
+    default: propagate
+    options: [propagate, omit, raise]
+contexts:
+  small-data: prefer
+impl:
+  python: scipy.stats.ttest_rel
+theories:
+  - hypothesis-testing
+  - test-assumptions
+sources:
+  - title: SciPy 문서 — scipy.stats.ttest_rel
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html
+tags:
+  - scipy
+  - 추론통계
+aliases:
+  - 대응표본 t검정
+  - 쌍체 t검정
+  - 전후 비교
+  - paired t-test
+  - ttest_rel
+created: 2026-12-27
+---
+
+## 한눈에 보기
+
+<Block id="summary">
+
+같은 사람(같은 가게, 같은 기계)을 **두 번 잰 값**을 견줍니다. 사람마다 차이를 하나씩 구한 뒤, 그 차이의 평균이 0과 다른지 봅니다. 원래 사람마다 다른 정도가 지워지므로, 적은 인원으로도 작은 변화를 잡아낼 수 있습니다. 대신 짝이 맞아야 하고, 그사이에 저절로 달라진 것과 바꾼 것의 효과를 가르지는 못합니다.
+
+</Block>
+
+## 언제 쓰고, 언제 쓰지 말아야 하나
+
+쓰면 좋은 때
+
+- 같은 사람의 교육 전과 후, 화면을 바꾸기 전과 후
+- 한 사람이 두 가지를 모두 써 봤을 때(제품 가와 나의 만족도)
+- 인원이 적고 사람마다 차이가 클 때
+
+쓰지 않는 때
+
+- 두 집단의 사람이 서로 다를 때. [[welch-t-test]]를 씁니다.
+- 전후 말고도 달라진 것이 많을 때. 계절이나 광고의 영향과 섞입니다. 견줄 집단을 두거나 [[ab-test-design|A/B 테스트]]를 합니다.
+
+## 데이터 조건
+
+| 조건 | 까닭 | 확인하는 법 |
+| --- | --- | --- |
+| 두 배열의 길이와 **순서**가 같음 | 첫째끼리, 둘째끼리 짝을 지음 | 한 표에 사람마다 한 줄로 두고 두 열을 꺼냄 |
+| 한쪽만 잰 사람이 없음 | 차이를 구할 수 없음 | 결측을 세고, 뺐다면 몇 명인지 적음 |
+| **차이**의 분포가 크게 치우치지 않음 | 정규성은 전후 값이 아니라 차이에서 봄 | 차이의 히스토그램, Q-Q 그림 |
+
+## 주요 파라미터
+
+<Block id="params">
+
+| 파라미터 | 뜻 | 기본값 | 맥락별 권장 |
+| --- | --- | --- | --- |
+| `alternative` | `greater`면 "첫째가 더 큰가"만 물음 | `two-sided` | 표본 적음: 그대로 둠. 단측은 결과를 보기 전에 정했을 때만 |
+| `nan_policy` | 결측을 만났을 때 | `propagate` | 짝 가운데 하나라도 없으면 그 사람을 빼고, 뺀 수를 적음 |
+
+</Block>
+
+<NotebookCell src="notebooks/scipy/paired-t-test.ipynb#paired-params" />
+
+한쪽만 정렬했더니 p가 0.0007에서 0.47로 바뀌었습니다. **순서가 곧 짝**이기 때문입니다.
+
+## 결과 해석
+
+<Block id="interpret">
+
+- **차이의 평균과 신뢰구간**을 원래 단위로 적습니다. "평균 4.4분 줄었습니다(95% 신뢰구간 2.4\~6.4분)."
+- 자유도는 **사람 수 − 1**입니다. 값이 20개여도 사람이 10명이면 9입니다.
+
+| 맥락 | 먼저 볼 것 | 판단 기준 |
+| --- | --- | --- |
+| 표본 적음 | 사람마다의 차이 | 한두 명이 평균을 끌고 가지 않는지 표로 직접 봅니다 |
+| 설명 의무 | 줄어든 사람과 늘어난 사람의 수 | "10명 모두 줄었다"는 문장이 t값보다 잘 전해집니다 |
+| 비교가 많음 | 보정한 p | 항목 여럿을 전후로 견줬다면 횟수를 밝힙니다 |
+
+</Block>
+
+## 흔한 실수
+
+- **짝을 무시하고 독립표본으로 검정하기**: 아래에서 p가 0.0007에서 0.52로 바뀝니다.
+- **전후 차이를 모두 새 도구 덕분으로 적기**: 익숙해져서 빨라졌을 수도 있습니다. 바꾸지 않은 집단과 함께 견줘야 가릴 수 있습니다.
+- **두 번째에 남은 사람만 견주기**: 중간에 그만둔 사람이 특별한 사람일 수 있습니다. 몇 명이 왜 빠졌는지 적습니다.
+
+## 코드
+
+직원 10명이 보고서를 만드는 데 걸린 시간입니다. 사람마다 한 줄, 전과 후가 두 열입니다.
+
+<NotebookCell src="notebooks/scipy/paired-t-test.ipynb#paired-data" />
+
+<NotebookCell src="notebooks/scipy/paired-t-test.ipynb#paired-run" />
+
+두 줄의 결과가 같습니다. 대응표본 t검정은 "차이"라는 값 하나로 하는 **단일표본 t검정**과 같은 계산입니다.
+
+짝을 무시하면 어떻게 될까요?
+
+<NotebookCell src="notebooks/scipy/paired-t-test.ipynb#paired-wrong" />
+
+사람마다 원래 걸리는 시간이 38분부터 90분까지 크게 다릅니다(표준편차 16.3분). 짝을 무시하면 4.4분의 변화가 이 흩어짐에 묻힙니다. 짝을 지으면 사람마다의 차이가 지워지고, 줄어든 시간의 흩어짐 2.8분만 남습니다.

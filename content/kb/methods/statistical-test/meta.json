@@ -1,0 +1,9 @@
+{
+  "pages": [
+    "welch-t-test",
+    "paired-t-test",
+    "one-way-anova",
+    "chi-square-test",
+    "..."
+  ]
+}
