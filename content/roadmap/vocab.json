@@ -18,7 +18,8 @@
     { "key": "regression", "label": "회귀", "description": "숫자 값을 예측합니다" },
     { "key": "clustering", "label": "군집화", "description": "비슷한 관측치끼리 묶습니다" },
     { "key": "dimensionality-reduction", "label": "차원 축소", "description": "정보를 되도록 지키면서 변수 수를 줄입니다" },
-    { "key": "association", "label": "연관성 규칙", "description": "함께 나타나는 항목의 규칙을 찾습니다" }
+    { "key": "association", "label": "연관성 규칙", "description": "함께 나타나는 항목의 규칙을 찾습니다" },
+    { "key": "group-comparison", "label": "집단 비교", "description": "집단 사이의 차이가 우연으로 설명되는지 확인합니다. 예: 두 화면의 재방문율" }
   ],
   "roles": [
     { "key": "procedure", "label": "절차", "description": "사람이 메모와 체크리스트로 채우는 일입니다" },
@@ -45,7 +46,9 @@
     { "key": "realtime-inference", "label": "실시간 응답", "description": "예측을 바로 돌려줘야 합니다" },
     { "key": "small-data", "label": "표본 적음", "description": "행 수가 적습니다" },
     { "key": "high-dimensional", "label": "변수 많음", "description": "변수 수가 많습니다" },
-    { "key": "concept-drift", "label": "분포 변화", "description": "시간이 지나며 데이터의 분포가 바뀝니다" }
+    { "key": "concept-drift", "label": "분포 변화", "description": "시간이 지나며 데이터의 분포가 바뀝니다" },
+    { "key": "large-data", "label": "표본 많음", "description": "행 수가 아주 많아, 쓸모없이 작은 차이도 유의하게 나오기 쉽습니다" },
+    { "key": "many-comparisons", "label": "비교가 많음", "description": "집단이나 지표를 여러 개 견줘 헛경보가 쌓이기 쉽습니다" }
   ],
   "artifacts": [
     { "key": "dataset", "label": "데이터셋", "description": "분석에 쓰는 표 데이터입니다" },

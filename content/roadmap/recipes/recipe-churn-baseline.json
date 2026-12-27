@@ -5,7 +5,7 @@
   "title": "고객 이탈 예측 기본 실험",
   "basedOn": {
     "roadmap": "crisp-dm",
-    "roadmapVersion": 4
+    "roadmapVersion": 5
   },
   "contexts": [],
   "dataProfile": {

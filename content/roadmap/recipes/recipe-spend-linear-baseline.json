@@ -1,0 +1,159 @@
+{
+  "kind": "dsl.recipe",
+  "id": "recipe-spend-linear-baseline",
+  "schemaVersion": 1,
+  "title": "누적 결제액을 설명하는 선형 회귀 기준선",
+  "description": "가입 기간으로 누적 결제액을 설명하는 가장 단순한 모델을 만들고, 잔차 그림으로 다음에 바꿀 것 하나를 찾습니다.",
+  "basedOn": {
+    "roadmap": "crisp-dm",
+    "roadmapVersion": 5
+  },
+  "guide": "guide-inference-four-questions",
+  "contexts": [
+    "explainability-required"
+  ],
+  "dataProfile": {
+    "rows": 496,
+    "target": {
+      "name": "total_spent",
+      "kind": "continuous"
+    },
+    "features": {
+      "nominal": 0,
+      "ordinal": 0,
+      "discrete": 0,
+      "continuous": 2
+    },
+    "missingRate": 0
+  },
+  "steps": [
+    {
+      "key": "s1",
+      "task": "bu-determine-business-objectives",
+      "choices": {}
+    },
+    {
+      "key": "s2",
+      "task": "bu-assess-situation",
+      "choices": {}
+    },
+    {
+      "key": "s3",
+      "task": "bu-determine-data-mining-goals",
+      "choices": {}
+    },
+    {
+      "key": "s4",
+      "task": "bu-produce-project-plan",
+      "choices": {}
+    },
+    {
+      "key": "s5",
+      "task": "du-collect-initial-data",
+      "choices": {}
+    },
+    {
+      "key": "s6",
+      "task": "du-describe-data",
+      "choices": {}
+    },
+    {
+      "key": "s7",
+      "task": "du-explore-data",
+      "choices": {}
+    },
+    {
+      "key": "s8",
+      "task": "du-verify-data-quality",
+      "choices": {}
+    },
+    {
+      "key": "s9",
+      "task": "dp-select-data",
+      "choices": {}
+    },
+    {
+      "key": "s10",
+      "task": "dp-clean-data",
+      "choices": {},
+      "note": "가입 기간에 낼 수 있는 돈보다 훨씬 많이 낸 고객(4명)을 규칙으로 찾아 빼고, 뺀 수를 적습니다"
+    },
+    {
+      "key": "s11",
+      "task": "dp-construct-data",
+      "choices": {},
+      "note": "달 수 × 월 요금 변수를 만듭니다. 처음에는 달 수만으로 시작해 하나씩 더합니다"
+    },
+    {
+      "key": "s12",
+      "task": "mo-select-modeling-techniques",
+      "choices": {}
+    },
+    {
+      "key": "s13",
+      "task": "mo-generate-test-design",
+      "choices": {}
+    },
+    {
+      "key": "s14",
+      "task": "mo-build-model",
+      "choices": {
+        "algorithm": {
+          "mode": "single",
+          "options": [
+            {
+              "method": "linear-regression"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "s15",
+      "task": "mo-assess-model",
+      "choices": {},
+      "note": "언제나 평균만 답할 때와 견주고, 잔차 그림에서 부채꼴이나 갈래를 찾습니다"
+    },
+    {
+      "key": "s16",
+      "task": "ev-evaluate-results",
+      "choices": {}
+    },
+    {
+      "key": "s17",
+      "task": "ev-review-process",
+      "choices": {}
+    },
+    {
+      "key": "s18",
+      "task": "ev-determine-next-steps",
+      "choices": {}
+    },
+    {
+      "key": "s19",
+      "task": "de-plan-deployment",
+      "choices": {}
+    },
+    {
+      "key": "s20",
+      "task": "de-plan-monitoring-maintenance",
+      "choices": {}
+    },
+    {
+      "key": "s21",
+      "task": "de-produce-final-report",
+      "choices": {}
+    },
+    {
+      "key": "s22",
+      "task": "de-review-project",
+      "choices": {}
+    }
+  ],
+  "comparison": {
+    "strategy": "full",
+    "seeds": [
+      42
+    ]
+  }
+}
