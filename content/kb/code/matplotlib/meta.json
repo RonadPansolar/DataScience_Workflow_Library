@@ -2,6 +2,7 @@
   "title": "matplotlib",
   "pages": [
     "matplotlib-distribution-plots",
+    "matplotlib-qq-residual-plots",
     "..."
   ]
 }

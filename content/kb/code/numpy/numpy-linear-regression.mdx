@@ -1,0 +1,72 @@
+---
+id: numpy-linear-regression
+title: 회귀선과 R²를 직접 계산하기
+type: code
+description: NumPy로 기울기, 절편, 잔차, R²를 식 그대로 계산해 뜻을 확인합니다
+status: published
+level: beginner
+library: numpy
+library_version: '2.5'
+notebook: notebooks/numpy/numpy-linear-regression.ipynb#npreg-coef
+browser_runnable: true
+theories:
+  - simple-linear-regression
+tags:
+  - numpy
+  - scipy
+  - 회귀
+aliases:
+  - 최소제곱
+  - 회귀 직접 계산
+  - polyfit
+  - linregress
+  - 결정계수 계산
+created: 2026-12-27
+---
+
+## 목적
+
+라이브러리가 한 줄로 해 주는 일을 식 그대로 풀어 봅니다. 기울기와 R²가 어디에서 나온 숫자인지 알면 결과표가 무섭지 않습니다.
+
+## 언제 쓰나
+
+- 회귀를 처음 배우며 식과 코드를 맞춰 볼 때
+- 라이브러리의 결과가 맞는지 검산할 때
+
+## 코드
+
+<Block id="code">
+
+점 다섯 개로 합니다. `dx`는 $x$가 평균에서 떨어진 만큼, `dy`는 $y$가 평균에서 떨어진 만큼이 든 배열입니다.
+
+<NotebookCell src="notebooks/numpy/numpy-linear-regression.ipynb#npreg-coef" />
+
+</Block>
+
+**무엇이 나오나**: `dx * dy`는 같은 자리끼리 곱한 배열(모양 `(5,)`)이고, `.sum()`을 거치면 숫자 하나가 됩니다. 기울기 10.90은 "한 달이 지날 때마다 평균 10.9천 원"입니다.
+
+## 입력·출력 예시
+
+<Block id="output">
+
+예측값과 잔차를 구하고, 틀림을 세 조각으로 나눕니다.
+
+<NotebookCell src="notebooks/numpy/numpy-linear-regression.ipynb#npreg-r2" />
+
+</Block>
+
+잔차의 합이 0인 것은 우연이 아닙니다. 절편이 있는 직선은 언제나 그렇습니다. 도구로 구한 값과 견줍니다.
+
+<NotebookCell src="notebooks/numpy/numpy-linear-regression.ipynb#npreg-compare" />
+
+## 파라미터
+
+| 도구 | 넣는 것 | 돌려주는 것 |
+| --- | --- | --- |
+| `np.polyfit(x, y, 1)` | 1차원 배열 둘, 차수 | `[기울기, 절편]` 배열. **기울기가 먼저** |
+| `scipy.stats.linregress(x, y)` | 1차원 배열 둘 | `slope`, `intercept`, `rvalue`, `pvalue`, `stderr`를 가진 결과. R²는 `rvalue ** 2` |
+| `sklearn`의 `LinearRegression` | **2차원** X, 1차원 y | 학습한 모델. `coef_`, `intercept_` ([[linear-regression]]) |
+
+## 버전 메모
+
+- `stderr`는 기울기의 **표준오차**입니다. 이름에 std가 있지만 데이터의 표준편차가 아닙니다.

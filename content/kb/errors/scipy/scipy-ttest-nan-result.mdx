@@ -1,0 +1,65 @@
+---
+id: scipy-ttest-nan-result
+title: 검정 결과가 nan으로 나오는 문제
+type: error
+description: 결측이 하나라도 있으면 에러 없이 p-value가 nan이 됩니다. 찾고 고치는 법
+status: published
+level: beginner
+library: scipy
+error_type: 에러 없이 nan
+error_message: TtestResult(statistic=np.float64(nan), pvalue=np.float64(nan), df=np.float64(nan))
+environment: Python 3.13, SciPy 1.18.1, pandas 3.0.5
+occurred: 2026-12-27
+resolved: true
+steps:
+  - du-verify-data-quality
+  - mo-select-modeling-techniques
+code:
+  - pandas-missing-summary
+tags:
+  - scipy
+  - 결측치
+  - 추론통계
+aliases:
+  - pvalue nan
+  - ttest nan
+  - nan_policy
+  - p값이 nan
+created: 2026-12-27
+---
+
+## 증상
+
+유지한 고객과 이탈한 고객의 나이를 견줬더니 숫자 대신 `nan`이 나왔습니다. 에러 메시지는 없습니다.
+
+<NotebookCell src="notebooks/scipy/welch-t-test.ipynb#welch-nan" />
+
+**예상한 것**: t와 p가 숫자로 나온다.
+**일어난 일**: 모두 `nan`이다. 이 값을 0.05와 견주면 언제나 `False`라서, 코드가 조용히 "유의하지 않음"으로 넘어갈 수 있다.
+
+## 환경
+
+- Python 3.13, SciPy 1.18.1
+- 파일: `notebooks/data/customers.csv`의 `age`(결측이 있음)
+
+## 원인
+
+pandas의 `mean()`은 결측을 알아서 빼지만 SciPy의 검정은 그러지 않습니다. 기본 설정(`nan_policy='propagate'`)은 **결측이 하나라도 있으면 결과도 결측**으로 돌려줍니다. 결측이 있다는 것을 알려 주는 표시입니다.
+
+## 해결
+
+<Block id="fix">
+
+결측이 몇 개인지 센 뒤 `nan_policy='omit'`으로 빼고 계산합니다.
+
+<NotebookCell src="notebooks/scipy/welch-t-test.ipynb#welch-nan-fixed" />
+
+</Block>
+
+**확인**: 평균 나이가 37.9세와 37.7세로 거의 같고 p는 0.84입니다. 나이가 다르다고 볼 근거는 없습니다.
+
+## 재발 방지
+
+- **검정하기 전에 결측을 셉니다.** 한쪽 집단에만 결측이 몰려 있다면, 빼는 것만으로 결과가 치우칠 수 있습니다([[missing-values]]).
+- **뺀 수를 보고서에 적습니다.** "나이를 모르는 37명을 뺐다"처럼 적습니다.
+- 결측이 있으면 반드시 멈추게 하고 싶으면 `nan_policy='raise'`를 씁니다. 자동으로 도는 코드에서는 이쪽이 안전합니다.

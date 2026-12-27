@@ -1,0 +1,72 @@
+---
+id: sklearn-valueerror-1d-input
+title: 대괄호를 하나만 써서 나는 2차원 입력 에러
+type: error
+description: 모델에 열 하나를 넣을 때 나는 ValueError와 대괄호 두 개의 뜻
+status: published
+level: beginner
+library: scikit-learn
+error_type: ValueError
+error_message: 'ValueError: Expected a 2-dimensional container but got <class ''pandas.Series''> instead.'
+environment: Python 3.13, scikit-learn 1.10.0, pandas 3.0.5
+occurred: 2026-12-27
+resolved: true
+steps:
+  - mo-build-model
+code:
+  - numpy-linear-regression
+tags:
+  - scikit-learn
+  - pandas
+  - 배열-모양
+aliases:
+  - Expected 2D array, got 1D array instead
+  - Expected a 2-dimensional container
+  - reshape
+  - 대괄호 두 개
+created: 2026-12-27
+---
+
+## 증상
+
+가입한 달 수 하나로 회귀 모델을 학습시키려다 멈췄습니다.
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-1d-error" />
+
+**예상한 것**: 변수가 하나이니 열 하나를 넣으면 된다.
+**일어난 일**: 2차원을 넣으라고 한다.
+
+NumPy 배열을 넣었거나 scikit-learn의 판이 낮으면 `Expected 2D array, got 1D array instead`라고 나옵니다. 같은 까닭입니다.
+
+## 환경
+
+- Python 3.13, scikit-learn 1.10.0, pandas 3.0.5
+
+## 원인
+
+scikit-learn의 모델은 X를 언제나 **표**(줄 = 관측, 열 = 변수)로 받습니다. 변수가 하나여도 열이 하나인 표여야 합니다. 대괄호의 수가 그것을 정합니다.
+
+<Block id="fix">
+
+<NotebookCell src="notebooks/sklearn/linear-regression.ipynb#linreg-1d-fixed" />
+
+| 쓰는 법 | 나오는 것 | 모양 |
+| --- | --- | --- |
+| `df['months']` | `Series`(한 줄로 늘어선 값) | `(372,)` |
+| `df[['months']]` | `DataFrame`(열이 하나인 표) | `(372, 1)` |
+
+바깥 대괄호는 "고른다", 안쪽 대괄호는 "열 이름의 **목록**"입니다. 목록에 이름이 하나 들었을 뿐입니다.
+
+</Block>
+
+## 해결
+
+X에는 대괄호를 두 개 쓰고, y에는 하나만 씁니다. NumPy 배열이면 `x.reshape(-1, 1)`로 바꿉니다. `-1`은 "줄 수는 알아서 맞춰라"라는 뜻입니다.
+
+**확인**: `X.shape`가 `(줄 수, 변수 수)`로 숫자 두 개인지 봅니다.
+
+## 재발 방지
+
+- **쓸 변수를 리스트로 먼저 적습니다.** `X = ['months']`처럼 두고 `train[X]`로 쓰면, 나중에 변수를 더해도 코드가 바뀌지 않습니다.
+- **학습하기 전에 `X.shape`와 `y.shape`를 찍어 봅니다.**
+- `scipy.stats.linregress`는 거꾸로 1차원을 받습니다. 도구마다 받는 모양이 다릅니다.
