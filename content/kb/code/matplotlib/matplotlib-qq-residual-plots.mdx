@@ -7,19 +7,18 @@ status: published
 level: intermediate
 library: matplotlib
 library_version: '3.11'
-notebook: notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-shapes
+notebook: notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-matplotlib
 browser_runnable: true
 theories:
   - test-assumptions
   - residual-diagnostics
 tags:
   - matplotlib
-  - scipy
+  - seaborn
   - 시각화
   - 추론통계
 aliases:
   - Q-Q plot
-  - probplot
   - 잔차 그림
   - residual plot
   - 정규성 그림
@@ -39,13 +38,44 @@ created: 2026-12-27
 
 <Block id="code">
 
-`stats.probplot(값, plot=축)`이 점과 직선을 함께 그려 줍니다. 비교할 수 있게 위에는 히스토그램을 둡니다.
+Q-Q 그림은 점 그림(산점도)과 직선 하나입니다. 그래서 **가로와 세로에 놓을 숫자만 만들면** 늘 쓰던 함수로 그릴 수 있습니다.
 
-<NotebookCell src="notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-shapes" />
+1. 데이터를 작은 값부터 정렬합니다. 이것이 세로(`y`)입니다.
+2. 순위를 0과 1 사이의 비율로 바꿉니다(`p`). 150개라면 첫 값은 0.5/150, 마지막 값은 149.5/150입니다.
+3. "정규분포에서 아래쪽 비율이 `p`인 자리"를 찾습니다. 이것이 가로(`x`)입니다.
+4. 기준 직선은 `평균 + 표준편차 × x`입니다.
+
+**방법 1. matplotlib**
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-matplotlib" />
+
+**방법 2. seaborn**. 숫자는 방법 1에서 만든 것을 그대로 쓰고, 그리는 함수만 바꿉니다.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-seaborn" />
 
 </Block>
 
-**무엇이 나오나**: `axes`는 2행 3열짜리 축의 배열입니다. `axes[1, col]`은 아랫줄의 `col`번째 칸이고, `probplot`이 그린 첫 번째 선이 점, 두 번째 선이 직선이라 `get_lines()[0]`과 `[1]`로 색을 바꿉니다.
+**무엇이 나오나**: 앞 코드가 만드는 값은 네 가지이고, 모두 길이가 150입니다.
+
+| 값 | 뜻 |
+| --- | --- |
+| `y` | 작은 값부터 정렬한 실제 데이터 |
+| `p` | 순위를 비율로 바꾼 값. 0.5를 빼서 0과 1이 나오지 않게 함(0과 1의 자리는 무한대라 그릴 수 없음) |
+| `x` | 정규분포라면 있을 자리(이론적 분위수). 평균은 0이고 대부분 -3과 3 사이 |
+| `line` | 데이터가 정규분포를 따른다면 `y`가 있을 높이 |
+
+`plt.subplot(1, 2, 1)`은 "1줄 2칸으로 나눈 것 중 첫 번째 칸"입니다. 그 아래에 쓴 `plt.` 명령과 seaborn 그림은 다음 `plt.subplot()`이 나올 때까지 모두 그 칸에 그려집니다.
+
+정규분포에서 뽑은 데이터인데도 오른쪽 끝의 세 점은 직선에서 조금 떨어져 있습니다. 끝의 점 몇 개보다 전체 흐름을 봅니다.
+
+- **결측은 먼저 뺍니다.** `df['열 이름'].dropna()`를 넣습니다.
+- **집단마다 따로 그립니다.** 회귀에서는 원래 값이 아니라 잔차로 그립니다.
+
+### 데이터 여러 개를 한 번에 그리기
+
+2줄 3칸으로 나누면 칸 번호는 윗줄이 1, 2, 3이고 아랫줄이 4, 5, 6입니다. 그래서 `i`번째 데이터의 히스토그램은 `i`번 칸, Q-Q 그림은 `i + 3`번 칸에 놓습니다.
+
+<NotebookCell src="notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb#qq-shapes" />
 
 ## 입력·출력 예시
 
@@ -61,9 +91,9 @@ created: 2026-12-27
 
 | 함수 | 파라미터 | 설명 |
 | --- | --- | --- |
-| `stats.probplot` | `plot` | 그릴 축. 넣지 않으면 그리지 않고 숫자만 돌려줌 |
-| `stats.probplot` | `dist` | 견줄 분포. 기본은 정규분포 |
-| `ax.axhline` | `0` | 잔차 0의 기준선. 없으면 치우침을 알아보기 어려움 |
+| `plt.subplot` | `줄 수, 칸 수, 번호` | 그림을 나누고 그릴 칸을 고름. 번호는 1부터, 왼쪽 위에서 오른쪽으로 |
+| `NormalDist().inv_cdf` | `q` | 아래쪽 비율이 `q`인 자리를 돌려줌. 한 번에 값 하나만 받음 |
+| `plt.axhline` | `0` | 잔차 0의 기준선. 없으면 치우침을 알아보기 어려움 |
 
 ## 버전 메모
 

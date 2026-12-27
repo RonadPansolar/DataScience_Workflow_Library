@@ -131,7 +131,7 @@ out/ 정적 사이트 ──▶ GitHub Pages https://ronadpansolar.github.io/Dat
 | 화면 | Tailwind CSS, Pretendard(로컬 파일), next-themes, lucide | Tailwind 4 |
 | 수식·흐름도·검색 | KaTeX(수식을 HTML로 바꾸는 rehype-katex와 스타일시트가 같은 판을 쓰도록 `package.json`의 `pnpm.overrides`로 맞춤. 0.18부터 클래스 이름이 바뀌어 판이 다르면 위·아래 첨자 크기가 깨짐), Mermaid(필요한 페이지에서만 불러옴), Fumadocs 정적 검색(`/api/search.json`) | katex 0.19.1, mermaid 12.4.1 |
 | 검사 스크립트 | tsx, unified/remark, gray-matter, github-slugger, image-size | image-size 2.3.0 |
-| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, scikit-learn 1.10.0, scipy 1.18.1, nbclient 0.11 | `requirements.txt` |
+| 노트북 | Python 3.13, pandas 3.0.5, matplotlib 3.11.2, numpy 2.5.3, scikit-learn 1.10.0, scipy 1.18.1, seaborn 0.13.2, nbclient 0.11 | `requirements.txt` |
 | 도구 | Node.js 24.24.0, pnpm 10 | GitHub Actions와 Claude 작업 환경에서만 |
 | CI/CD | GitHub Actions: checkout v6, setup-node v6, pnpm/action-setup v4, setup-python v6, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5, github-script v8 | `.github/workflows/` |
 
@@ -245,7 +245,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 태그 35개(라이브러리 6, 주제 24, 문제 유형 5). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
 
-### 노트북 20개 (라벨 셀 104개)
+### 노트북 20개 (라벨 셀 106개)
 
 | 노트북 | 라벨 셀 |
 | --- | --- |
@@ -268,7 +268,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | `notebooks/numpy/numpy-linear-regression.ipynb` | npreg-coef, -r2, -compare, -rounding |
 | `notebooks/pandas/pandas-group-summary.ipynb` | group-summary, group-ci |
 | `notebooks/pandas/pandas-crosstab.ipynb` | crosstab-count, -rate, -wrong-axis, mask-error, mask-look, mask-fixed |
-| `notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb` | korean-font, qq-shapes, qq-shapiro, residual-shapes |
+| `notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb` | qq-matplotlib, qq-seaborn, korean-font, qq-shapes, qq-shapiro, residual-shapes |
 
 에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. `onboarding_ab_test.csv`는 `make_ab_test_data.py`(seed 2026) 합성 데이터(12,000행 × 5열, 재방문율 참 차이 +2.0%p)입니다. `customers.csv`에 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
 
