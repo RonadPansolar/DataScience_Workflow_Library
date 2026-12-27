@@ -245,7 +245,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 태그 35개(라이브러리 6, 주제 24, 문제 유형 5). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
 
-### 노트북 20개 (라벨 셀 104개)
+### 노트북 20개 (라벨 셀 105개)
 
 | 노트북 | 라벨 셀 |
 | --- | --- |
@@ -268,7 +268,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | `notebooks/numpy/numpy-linear-regression.ipynb` | npreg-coef, -r2, -compare, -rounding |
 | `notebooks/pandas/pandas-group-summary.ipynb` | group-summary, group-ci |
 | `notebooks/pandas/pandas-crosstab.ipynb` | crosstab-count, -rate, -wrong-axis, mask-error, mask-look, mask-fixed |
-| `notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb` | korean-font, qq-shapes, qq-shapiro, residual-shapes |
+| `notebooks/matplotlib/matplotlib-qq-residual-plots.ipynb` | qq-matplotlib, korean-font, qq-shapes, qq-shapiro, residual-shapes |
 
 에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. `onboarding_ab_test.csv`는 `make_ab_test_data.py`(seed 2026) 합성 데이터(12,000행 × 5열, 재방문율 참 차이 +2.0%p)입니다. `customers.csv`에 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
 
@@ -414,6 +414,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - **작업 상세 보기**(구축 6-3, 2026-12-27): 슬롯이 있는 작업 페이지에 "이 작업에서 고를 방법"(`#methods`)이 붙습니다(`lib/catalog.ts`, `components/kb/task-methods.tsx`). "내 데이터"(맞힐 값, 변수 유형, 결측, 중요한 조건)를 고르면 맞음·준비 필요·부적합과 까닭을 보이고, 고른 것은 이 브라우저의 localStorage `dsl:data-profile`에만 둡니다. 방법군 페이지와 `/kb/methods`에는 방법 목록이, 방법 페이지에는 "이 방법을 고를 수 있는 작업"이 저절로 붙습니다. 로드맵 미리보기에는 "고를 수 있는 방법 n개" 링크가 있습니다(`roadmap-view.json`은 그대로).
 - **레시피·시퀀스 계산**: 편집기의 레시피 작성기가 쓰던 계산을 `@dsl/validate/sequence`로 옮겼습니다. 사이트의 시퀀스 작성기와 편집기가 같은 함수를 씁니다. 시퀀스 파일의 공개 스키마는 `/schemas/dsl-sequence.schema.json`입니다.
 - **실험 시퀀스**(`/sequences`, 구축 6-3, 2026-12-27): 작업자가 레시피를 복제하거나 빈 시퀀스로 시작해 순서·방법·파라미터·견줄 조합을 정하고 파일로 내보내거나 가져옵니다. 화면은 `components/sequences/`(목록 `sequence-app.tsx`, 작성 `composer.tsx`, 작은 부품 `parts.tsx`), 자료는 빌드 때 `lib/sequence-data.ts`가 모으고, 저장은 `lib/sequences.ts`(이 브라우저), 파일과 검사는 `lib/sequence-file.ts`입니다. 배치와 칸 이름은 편집기의 레시피 작성기와 같고, "고칠 것 N"의 까닭과 할 일은 두 화면이 `@dsl/validate/sequence-problems`를 함께 씁니다. 할 일의 글이 칸 이름("순서·메모", "견줄 조합", "뺀 작업", "기본 정보와 데이터")을 부르므로 이름을 바꾸면 두 화면과 이 파일을 함께 고칩니다. 고칠 것이 있어도 저장과 내보내기는 됩니다. 어디로도 보내지 않습니다(`scripts/check-site-safety.ts`가 봄). 시험은 `e2e/sequences.spec.ts`입니다.
+- **펼치는 상자**(2026-12-28): 표·인용 상자처럼 넘치는 것을 자르는 칸 안에서 여는 상자는 `position: absolute`로 만들지 않고 `components/popover.ts`의 `usePopover`를 씁니다(창의 맨 위 층에 그려 잘리지 않음). 지금 쓰는 곳은 링크 미리보기(`components/kb/link-card.tsx`)와 시퀀스 작성기의 "더 보기" 목록·까닭 상자입니다. 시험은 `e2e/link-card.spec.ts`입니다.
   - `canvas:import`는 CHANGELOG의 판 표 끝에 줄을 넣습니다(파일 끝에 붙이면 "어휘·레시피 변경" 표로 들어가므로).
 - **편집기의 고정**: 편집기 웹앱은 이 저장소의 특정 커밋의 `packages/`를 사본으로 받아 씁니다. 부품을 바꾸면 편집기 쪽도 새 커밋으로 올려야 합니다.
 - **라이선스**: 공용 부품(`packages/`)은 MIT(`packages/LICENSE`). 2026-12-25에 관리자가 사이트 코드는 MIT(`LICENSE`), 콘텐츠(`content/`, `notebooks/`)는 CC BY 4.0(`LICENSE-CONTENT`)으로 정했습니다.
