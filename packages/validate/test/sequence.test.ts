@@ -12,9 +12,10 @@ import { buildRoadmapView, type RoadmapPage } from '../src/index.ts';
 import { checkExtension, type ExtensionPage } from '../src/extension.ts';
 import { fitnessReasons, methodFitness } from '../src/fitness.ts';
 import {
-  addBack, adviceFor, allCombos, backTasks, combinationCount, duplicateOption, executionPlan, fitnessStates, methodsFor, missingTasks, moveProblem, moveStep, paramFromText, parseSeeds, removeStep, restoreTask, sequenceTasks, setMode, setParam,
-  setStrategy, toggleCombo, toggleMethod, unfilledSlots, type MethodInfo,
+  addBack, adviceFor, allCombos, backTasks, combinationCount, duplicateOption, executionPlan, fitnessStates, methodsFor, missingTasks, moveProblem, moveStep, paramFromText, parseSeeds, refreshSequence, removeStep, restoreTask, sequenceId, sequenceTasks, setMode, setParam,
+  setStrategy, startSteps, toggleCombo, toggleMethod, unfilledSlots, type MethodInfo,
 } from '../src/sequence.ts';
+import { explainFinding, type ExplainContext } from '../src/sequence-problems.ts';
 
 const read = (file: string) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
 const PAGES = read('./fixtures/pages.json') as Record<string, ExtensionPage & RoadmapPage>;
@@ -136,4 +137,38 @@ test('시퀀스 파일의 공개 스키마는 kind를 dsl.sequence로 정합니�
   const schema = sequenceJsonSchema() as { $id: string; properties: { kind: { const: string } } };
   assert.equal(schema.$id, 'dsl-sequence.schema.json');
   assert.equal(schema.properties.kind.const, 'dsl.sequence');
+});
+
+test('시퀀스 id는 seq-와 ULID이고, 새 시퀀스는 필수 작업만 담습니다(10.5)', () => {
+  const id = sequenceId(Date.UTC(2026, 11, 27), Uint8Array.from({ length: 16 }, (_, i) => i * 17));
+  assert.match(id, /^seq-[0-9A-HJKMNP-TV-Z]{26}$/);
+  assert.equal(sequenceId(0, new Uint8Array(16)), `seq-${'0'.repeat(26)}`);
+  assert.ok(sequenceId(1000, new Uint8Array(16)) < sequenceId(2000, new Uint8Array(16)));
+  const steps = startSteps(TASKS);
+  assert.deepEqual(steps.map((step) => step.task), TASKS.filter((task) => !task.optional).map((task) => task.id));
+  assert.equal(new Set(steps.map((step) => step.key)).size, steps.length);
+});
+
+test('지금 라이브러리에 맞추면 이름이 바뀐 방법과 기준 판을 바꾸고, 바꿀 것이 없으면 그대로입니다(10.5)', () => {
+  const start = recipe();
+  const model = keyOf(start, 'mo-build-model');
+  const old = toggleMethod(start, model, SLOT, 'one');
+  const version = old.basedOn.roadmapVersion;
+  const same = refreshSequence(old, version, new Map());
+  assert.equal(same.body, old);
+  const next = refreshSequence(old, version + 1, new Map([['one', 'two']]));
+  assert.equal(next.body.basedOn.roadmapVersion, version + 1);
+  assert.deepEqual(next.renamed, [{ from: 'one', to: 'two' }]);
+  assert.equal(next.body.steps.find((step) => step.key === model)!.choices.algorithm!.options[0]!.method, 'two');
+});
+
+test('검사 문장을 까닭과 할 일로 바꿉니다(12.7, 13.5)', () => {
+  const start = recipe();
+  const key = keyOf(start, 'mo-build-model');
+  const task = TASKS.find((item) => item.id === 'mo-build-model')!;
+  const context: ExplainContext = { tasks: TASKS, methods: METHODS, phaseTitle: () => '모델링', noMethod: '기다리세요.', unpublished: '바꾸세요.' };
+  const empty = { rule: 'Q-3', message: `단계 ${key}(mo-build-model)의 슬롯 "mo-build-model.algorithm"에서 1개 이상 골라야 합니다` };
+  assert.deepEqual(explainFinding(empty, start, context), { what: '"학습 알고리즘"에 쓸 방법을 아직 고르지 않았습니다.', todo: `"모델링" 단계의 "${task.title}"에서 "학습 알고리즘" 아래의 방법을 1개 이상 켜세요.` });
+  assert.equal(explainFinding(empty, start, { ...context, methods: new Map() }).todo, '기다리세요.');
+  assert.match(explainFinding({ rule: 'Q-6', message: '조합이 너무 많습니다' }, start, context).todo!, /견줄 조합/);
 });

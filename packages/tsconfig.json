@@ -30,6 +30,7 @@
     "./validate/src/index.ts",
     "./validate/src/extension.ts",
     "./validate/src/sequence.ts",
+    "./validate/src/sequence-problems.ts",
     "./roadmap-ui/src/index.ts",
     "./roadmap-ui/src/edge-editor.tsx"
   ]

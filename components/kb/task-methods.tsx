@@ -135,6 +135,15 @@ export function TaskMethods({ slots, names, families }: { slots: TaskSlot[]; nam
           </section>
         );
       })}
+      {slots.some((slot) => slot.methods.length > 0) ? (
+        <p className="m-0 text-sm">
+          고른 방법으로 내 실험 계획을 짜려면{' '}
+          <Link href="/sequences" className="font-medium underline underline-offset-4">
+            실험 시퀀스
+          </Link>
+          에서 레시피를 복제해 시작하세요.
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -220,6 +220,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | --- | --- | --- | --- |
 | `dsl:roadmap:crisp-dm:session` | sessionStorage | `{schema 2, roadmapVersion, past[], present, future[]}`, 편집(겹침) = `{positions(부모 기준), hidden: {nodes, edges}, nodes[my-…], edges[{id: my-N, type, from, to, label?, fromSide?, toSide?, fromShift?, toShift?, bends?, labelAt?}]}`, 기록 100번. 5-4 전의 schema 1(`hidden[]`, 종류 없는 `edges`)은 읽을 때 바꿈(옛 연결선은 sequence, 5.1에 어긋나면 경고만) | 탭 닫기, 초기화, 로드맵 version 변경(그 전에 파일로 내보내기를 권함) |
 | `dsl:roadmap:crisp-dm` | localStorage | `{schema, roadmapVersion, completed, positions: {}(항상 빈 값), updatedAt}` | 진행 초기화 |
+| `dsl:sequences` | localStorage | `{schema 1, items[]}`. items는 `*.dsl-sequence.json` 파일과 같은 모양(`lib/sequences.ts`) | 실험 시퀀스 목록의 "더 보기" → 지우기… |
 | `dsl:roadmap:crisp-dm:viewport` | sessionStorage | 화면 위치 | 탭 닫기 |
 
 1.0에서 localStorage에 남아 있던 옮긴 배치는 읽지 않고, 다음 저장 때 지워집니다.
@@ -395,7 +396,8 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
   - `pnpm index:sample`: 견본 방법 3개(시험 자료 `packages/validate/test/fixtures/extension`)를 얹어 검사. CI에도 있음.
   - 사이트에서는 방법 페이지가 다른 페이지처럼 열리기만 합니다. 작업 카드의 방법 수는 6-3에서 더합니다(아래).
 - **작업 상세 보기**(구축 6-3, 2026-12-27): 슬롯이 있는 작업 페이지에 "이 작업에서 고를 방법"(`#methods`)이 붙습니다(`lib/catalog.ts`, `components/kb/task-methods.tsx`). "내 데이터"(맞힐 값, 변수 유형, 결측, 중요한 조건)를 고르면 맞음·준비 필요·부적합과 까닭을 보이고, 고른 것은 이 브라우저의 localStorage `dsl:data-profile`에만 둡니다. 방법군 페이지와 `/kb/methods`에는 방법 목록이, 방법 페이지에는 "이 방법을 고를 수 있는 작업"이 저절로 붙습니다. 로드맵 미리보기에는 "고를 수 있는 방법 n개" 링크가 있습니다(`roadmap-view.json`은 그대로).
-- **레시피·시퀀스 계산**: 편집기의 레시피 작성기가 쓰던 계산을 `@dsl/validate/sequence`로 옮겼습니다. 사이트의 시퀀스 작성기(다음 Pull Request)와 편집기가 같은 함수를 씁니다. 시퀀스 파일의 공개 스키마는 `/schemas/dsl-sequence.schema.json`입니다.
+- **레시피·시퀀스 계산**: 편집기의 레시피 작성기가 쓰던 계산을 `@dsl/validate/sequence`로 옮겼습니다. 사이트의 시퀀스 작성기와 편집기가 같은 함수를 씁니다. 시퀀스 파일의 공개 스키마는 `/schemas/dsl-sequence.schema.json`입니다.
+- **실험 시퀀스**(`/sequences`, 구축 6-3, 2026-12-27): 작업자가 레시피를 복제하거나 빈 시퀀스로 시작해 순서·방법·파라미터·견줄 조합을 정하고 파일로 내보내거나 가져옵니다. 화면은 `components/sequences/`(목록 `sequence-app.tsx`, 작성 `composer.tsx`, 작은 부품 `parts.tsx`), 자료는 빌드 때 `lib/sequence-data.ts`가 모으고, 저장은 `lib/sequences.ts`(이 브라우저), 파일과 검사는 `lib/sequence-file.ts`입니다. 배치와 칸 이름은 편집기의 레시피 작성기와 같고, "고칠 것 N"의 까닭과 할 일은 두 화면이 `@dsl/validate/sequence-problems`를 함께 씁니다. 할 일의 글이 칸 이름("순서·메모", "견줄 조합", "뺀 작업", "기본 정보와 데이터")을 부르므로 이름을 바꾸면 두 화면과 이 파일을 함께 고칩니다. 고칠 것이 있어도 저장과 내보내기는 됩니다. 어디로도 보내지 않습니다(`scripts/check-site-safety.ts`가 봄). 시험은 `e2e/sequences.spec.ts`입니다.
   - `canvas:import`는 CHANGELOG의 판 표 끝에 줄을 넣습니다(파일 끝에 붙이면 "어휘·레시피 변경" 표로 들어가므로).
 - **편집기의 고정**: 편집기 웹앱은 이 저장소의 특정 커밋의 `packages/`를 사본으로 받아 씁니다. 부품을 바꾸면 편집기 쪽도 새 커밋으로 올려야 합니다.
 - **라이선스**: 공용 부품(`packages/`)은 MIT(`packages/LICENSE`). 2026-12-25에 관리자가 사이트 코드는 MIT(`LICENSE`), 콘텐츠(`content/`, `notebooks/`)는 CC BY 4.0(`LICENSE-CONTENT`)으로 정했습니다.
@@ -423,7 +425,8 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 - [ ] **사용자:** 공용 부품 Pull Request #2(5-1) → #3(5-2) → #4(MIT) → #5(5-4 작업자 모드)를 차례로 합치기. 합친 뒤 편집기 웹앱이 그 커밋으로 부품을 받음
 - [x] 6-1 확장 스키마와 검사(2026-12-25, 로드맵 편집기 정책안 23.1의 1~3·6)
 - [x] 6-3 작업 상세 보기·적합성 배지·방법군의 방법 목록(2026-12-27)
-- [ ] 6-3 시퀀스 작성기(레시피를 복제해 내 순서로 바꾸고 파일로 내보내기), 작업 카드의 방법 수
+- [x] 6-3 시퀀스 작성기(레시피를 복제해 내 순서로 바꾸고 파일로 내보내기)(2026-12-27)
+- [ ] 로드맵 작업 카드의 방법 수(L6-22. 방법이 하나뿐이라 미룸)
 - [x] 화살표 모양 고치기와 파일 끌어 놓기(2026-12-25, 브랜치 `feature/edge-shape`)
 - [x] 5-4 작업자 모드(2026-12-20, 브랜치 `stage5/worker-mode`): 작업자 저장 어댑터와 schema 1 → 2 변환, 내 판단·산출물, 5.1 연결선, 파일 내보내기·가져오기와 다시 얹기, 같은 키, axe, 늦게 불러오기, 사이트 안전 검사
 - [x] 로드맵 화면에 원래 있던 axe 위반(글자 대비, `main` 랜드마크) 고치기(2026-12-25, 5-4 PR의 L5-1)

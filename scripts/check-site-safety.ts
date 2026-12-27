@@ -3,7 +3,8 @@
  *
  * 1. GitHub 토큰 모양의 글자(ghp_, github_pat_ 등)가 없습니다.
  * 2. 저장소에 쓰는 코드가 없습니다: GitHub API 주소(api.github.com)와 git 쓰기 경로(git-receive-pack)가 없습니다.
- * 3. 작업자 편집을 밖으로 보내는 코드가 없습니다: 작업자 편집 코드(작업자 편집 파일 kind "dsl.roadmap-edit"나
+ * 3. 작업자 편집과 실험 시퀀스를 밖으로 보내는 코드가 없습니다: 작업자 편집 코드(시퀀스 kind "dsl.sequence"와 저장 키 "dsl:sequences",
+ *    작업자 편집 파일 kind "dsl.roadmap-edit"나
  *    탭 저장 키, 파일 이름 끝 .dsl-roadmap-edit.json, 스키마 문장을 담은 묶음)에 네트워크로 보내는 함수(fetch, XMLHttpRequest, sendBeacon, WebSocket, EventSource)가 없습니다.
  *    작업자 편집 파일은 브라우저 안에서 Blob을 만들어 내려받기만 합니다.
  *
@@ -28,7 +29,7 @@ function* files(dir: string): Generator<string> {
 
 const TOKEN = /\b(?:ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|ghu_[A-Za-z0-9]{20,}|ghs_[A-Za-z0-9]{20,}|ghr_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/;
 const WRITE = /api\.github\.com|git-receive-pack|uploads\.github\.com/;
-const WORKER = /dsl\.roadmap-edit|dsl:roadmap:crisp-dm:session|\.dsl-roadmap-edit\.json|my-로 시작합니다/;
+const WORKER = /dsl\.sequence|dsl:sequences|dsl\.roadmap-edit|dsl:roadmap:crisp-dm:session|\.dsl-roadmap-edit\.json|my-로 시작합니다/;
 const SEND = /\bfetch\s*\(|XMLHttpRequest|sendBeacon|new\s+WebSocket|new\s+EventSource/;
 
 const problems: string[] = [];
