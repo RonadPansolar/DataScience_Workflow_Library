@@ -14,3 +14,4 @@
 | 날짜 | 바뀐 점 |
 | --- | --- |
 | 2026-12-27 | 레시피 recipe-churn-baseline 추가 |
+| 2026-12-27 | 레시피 recipe-churn-model-comparison 추가 |
