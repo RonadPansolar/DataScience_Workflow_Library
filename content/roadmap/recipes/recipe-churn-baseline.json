@@ -1,0 +1,150 @@
+{
+  "kind": "dsl.recipe",
+  "id": "recipe-churn-baseline",
+  "schemaVersion": 1,
+  "title": "고객 이탈 예측 기본 실험",
+  "basedOn": {
+    "roadmap": "crisp-dm",
+    "roadmapVersion": 4
+  },
+  "contexts": [],
+  "dataProfile": {
+    "target": {
+      "kind": "binary"
+    },
+    "features": {
+      "nominal": 4,
+      "ordinal": 1,
+      "discrete": 2,
+      "continuous": 3
+    },
+    "missingRate": 0.05
+  },
+  "steps": [
+    {
+      "key": "s1",
+      "task": "bu-determine-business-objectives",
+      "choices": {}
+    },
+    {
+      "key": "s2",
+      "task": "bu-assess-situation",
+      "choices": {}
+    },
+    {
+      "key": "s3",
+      "task": "bu-determine-data-mining-goals",
+      "choices": {}
+    },
+    {
+      "key": "s4",
+      "task": "bu-produce-project-plan",
+      "choices": {}
+    },
+    {
+      "key": "s5",
+      "task": "du-collect-initial-data",
+      "choices": {}
+    },
+    {
+      "key": "s6",
+      "task": "du-describe-data",
+      "choices": {}
+    },
+    {
+      "key": "s7",
+      "task": "du-explore-data",
+      "choices": {}
+    },
+    {
+      "key": "s8",
+      "task": "du-verify-data-quality",
+      "choices": {}
+    },
+    {
+      "key": "s9",
+      "task": "dp-select-data",
+      "choices": {}
+    },
+    {
+      "key": "s10",
+      "task": "dp-clean-data",
+      "choices": {}
+    },
+    {
+      "key": "s11",
+      "task": "dp-construct-data",
+      "choices": {}
+    },
+    {
+      "key": "s12",
+      "task": "mo-select-modeling-techniques",
+      "choices": {}
+    },
+    {
+      "key": "s13",
+      "task": "mo-generate-test-design",
+      "choices": {}
+    },
+    {
+      "key": "s14",
+      "task": "mo-build-model",
+      "choices": {
+        "algorithm": {
+          "mode": "single",
+          "options": [
+            {
+              "method": "logistic-regression"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "s15",
+      "task": "mo-assess-model",
+      "choices": {}
+    },
+    {
+      "key": "s16",
+      "task": "ev-evaluate-results",
+      "choices": {}
+    },
+    {
+      "key": "s17",
+      "task": "ev-review-process",
+      "choices": {}
+    },
+    {
+      "key": "s18",
+      "task": "ev-determine-next-steps",
+      "choices": {}
+    },
+    {
+      "key": "s19",
+      "task": "de-plan-deployment",
+      "choices": {}
+    },
+    {
+      "key": "s20",
+      "task": "de-plan-monitoring-maintenance",
+      "choices": {}
+    },
+    {
+      "key": "s21",
+      "task": "de-produce-final-report",
+      "choices": {}
+    },
+    {
+      "key": "s22",
+      "task": "de-review-project",
+      "choices": {}
+    }
+  ],
+  "comparison": {
+    "strategy": "full",
+    "seeds": [
+      42
+    ]
+  }
+}
