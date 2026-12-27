@@ -1,8 +1,9 @@
 'use client';
 /** 시퀀스 작성기의 작은 부품: 창, 접는 칸, "더 보기" 목록, 까닭 상자, 글 칸, 파일 칸 */
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, Upload } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { popoverBox, usePopover } from '@/components/popover';
 
 export const primary = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-fd-primary px-3 text-sm font-semibold text-fd-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50';
 export const secondary = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-fd-border px-3 text-sm hover:bg-fd-accent disabled:cursor-not-allowed disabled:opacity-50';
@@ -62,46 +63,6 @@ export function Fold({ title, note, defaultOpen = false, phase, children, id }: 
   );
 }
 
-/** 단추 바로 아래(자리가 없으면 위)에 놓습니다. 창의 맨 위 층(popover)에 그리므로 어떤 칸 안에서도 잘리지 않습니다. */
-function place(button: HTMLElement, panel: HTMLElement, align: 'left' | 'right') {
-  const at = button.getBoundingClientRect();
-  const { width, height } = panel.getBoundingClientRect();
-  const up = height > window.innerHeight - at.bottom - 12 && at.top > window.innerHeight - at.bottom;
-  const left = align === 'left' ? at.left : at.right - width;
-  panel.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
-  panel.style.top = `${up ? Math.max(8, at.top - 4 - height) : at.bottom + 4}px`;
-}
-
-function usePopover(open: boolean, close: () => void, align: 'left' | 'right') {
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(close);
-  useEffect(() => {
-    closeRef.current = close;
-  });
-  useLayoutEffect(() => {
-    const [from, box] = [button.current, panel.current];
-    if (!open || !from || !box) return;
-    box.showPopover();
-    place(from, box, align);
-    const follow = (event: Event) => {
-      if (event.target === box) return;
-      const at = from.getBoundingClientRect();
-      if (at.bottom < 0 || at.top > window.innerHeight) closeRef.current();
-      else place(from, box, align);
-    };
-    window.addEventListener('scroll', follow, true);
-    window.addEventListener('resize', follow);
-    return () => {
-      window.removeEventListener('scroll', follow, true);
-      window.removeEventListener('resize', follow);
-    };
-  }, [open, align]);
-  return { button, panel };
-}
-
-const popoverBox = 'fixed inset-auto m-0 rounded-lg border border-fd-border bg-fd-popover text-fd-popover-foreground shadow-xl';
-
 export interface MenuItem {
   readonly label: string;
   /** 화면 낭독기에 더 읽어 줄 대상 */
@@ -114,7 +75,7 @@ export function Menu({ label = '더 보기', of, items }: { label?: string; of?:
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
-  const { button, panel } = usePopover(open, () => setOpen(false), 'right');
+  const { button, panel } = usePopover<HTMLButtonElement, HTMLDivElement>(open, () => setOpen(false), 'right');
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -169,7 +130,7 @@ export function Why({ className, label, title, children }: { className?: string;
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const id = useId();
-  const { button, panel } = usePopover(open, () => setOpen(false), 'left');
+  const { button, panel } = usePopover<HTMLButtonElement, HTMLDivElement>(open, () => setOpen(false), 'left');
   const later = (next: boolean, wait: number) => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(next), wait);

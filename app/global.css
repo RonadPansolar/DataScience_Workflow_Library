@@ -99,42 +99,19 @@ html > body[data-scroll-locked] {
 }
 .dark .kb-status-badge[data-status='review'] { color: var(--color-amber-300); }
 
-/* 위키링크: 마우스를 올리면 설명 미리보기 */
-.wikilink-wrap {
-  position: relative;
-  display: inline;
-}
+/* 위키링크: 마우스를 올리면 설명 미리보기(components/kb/link-card.tsx) */
 .wikilink-wrap > a {
   text-decoration-style: dotted;
 }
 .wikilink-card {
-  position: absolute;
-  z-index: 40;
-  left: 0;
-  top: calc(100% + 6px);
   width: max-content;
-  max-width: min(320px, 80vw);
+  max-width: min(320px, calc(100vw - 32px));
   padding: 0.625rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--color-fd-border);
-  background: var(--color-fd-popover);
-  color: var(--color-fd-popover-foreground);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
   font-size: 0.8125rem;
   line-height: 1.45;
   font-weight: 400;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-2px);
-  transition: opacity 120ms ease, transform 120ms ease;
-  pointer-events: none;
+  text-align: start;
   white-space: normal;
-}
-.wikilink-wrap:hover > .wikilink-card,
-.wikilink-wrap:focus-within > .wikilink-card {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
 }
 
 /* 인용 가능한 블록 */
