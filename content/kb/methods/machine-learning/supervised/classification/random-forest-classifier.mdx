@@ -1,0 +1,169 @@
+---
+id: random-forest-classifier
+title: 랜덤 포레스트 분류
+type: method
+description: 조금씩 다른 의사결정나무 여러 그루의 확률을 평균 내 범주를 맞힙니다
+status: published
+level: intermediate
+role: model
+problem: classification
+target: [binary, multiclass]
+features:
+  native: [discrete, continuous]
+  with_prep:
+    nominal: fam-encoding
+    ordinal: fam-encoding
+requires: []
+fit: true
+params:
+  - name: n_estimators
+    label: 나무의 수
+    type: int
+    default: 100
+    range: [1, null]
+    advice:
+      realtime-inference: { value: 100, reason: 예측할 때 모든 나무를 거치므로 나무가 많을수록 답이 늦습니다. 점수가 더 오르지 않는 수까지만 늘립니다 }
+  - name: min_samples_leaf
+    label: 잎의 최소 표본 수
+    type: int
+    default: 1
+    range: [1, null]
+    advice:
+      small-data: { value: 10, reason: 기본값 1은 고객 한 명까지 외워 과적합하기 쉽습니다. 5부터 50까지 바꿔 교차검증으로 견줍니다 }
+  - name: max_features
+    label: 갈래마다 살필 변수의 수
+    type: enum
+    default: sqrt
+    options: [sqrt, log2, null]
+  - name: class_weight
+    label: 범주의 무게
+    type: enum
+    default: null
+    options: [null, balanced, balanced_subsample]
+    advice:
+      imbalanced: { value: balanced, reason: 적은 쪽 범주를 틀렸을 때 더 크게 세어 놓치는 일을 줄입니다 }
+contexts:
+  explainability-required: caution
+  realtime-inference: caution
+impl:
+  python: sklearn.ensemble.RandomForestClassifier
+theories: []
+sources:
+  - title: scikit-learn 1.10 문서 — Random forests and other randomized tree ensembles
+    url: https://scikit-learn.org/stable/modules/ensemble.html#random-forests-and-other-randomized-tree-ensembles
+  - title: scikit-learn 1.10 문서 — Permutation feature importance
+    url: https://scikit-learn.org/stable/modules/permutation_importance.html
+tags:
+  - scikit-learn
+  - 모델링
+aliases:
+  - random forest
+  - RandomForestClassifier
+  - 무작위 숲
+  - 배깅
+created: 2026-12-27
+---
+
+## 한눈에 보기
+
+<Block id="summary">
+
+질문을 이어 가며 데이터를 나누는 **의사결정나무**를 수백 그루 만들고, 나무마다 낸 확률을 평균 내어 범주를 맞힙니다. 나무 한 그루는 데이터가 조금만 바뀌어도 모양이 크게 달라지지만, 서로 다른 나무를 많이 모으면 그 흔들림이 줄어듭니다. 굽은 관계나 변수끼리 얽힌 효과를 따로 만들어 넣지 않아도 배우고, 수치형 변수의 척도를 맞출 필요도 없습니다. 대신 왜 그렇게 예측했는지 한눈에 설명하기 어렵고, 표본이 적으면 기본값 그대로는 과적합하기 쉽습니다.
+
+</Block>
+
+나무를 서로 다르게 만드는 방법은 두 가지입니다. 나무마다 학습 데이터를 다시 뽑아(같은 행이 여러 번 뽑힐 수 있음) 쓰고, 갈래를 나눌 때마다 변수 가운데 일부만 무작위로 살핍니다.
+
+## 언제 쓰고, 언제 쓰지 말아야 하나
+
+쓰면 좋은 때
+
+- 변수와 결과의 관계가 굽어 있거나, 두 변수가 함께 있을 때만 효과가 날 것 같을 때
+- [[logistic-regression]]로 기준 점수를 낸 뒤, 더 복잡한 모델이 정말 나은지 견줄 때
+- 척도가 제각각인 수치형 변수가 많고, 전처리에 시간을 많이 쓰기 어려울 때
+
+다른 방법을 함께 볼 때
+
+- 예측의 까닭을 사람에게 설명해야 할 때. 나무 수백 그루를 따라가며 설명할 수는 없습니다.
+- 표본이 적고 관계가 단순할 때. 아래 실습에서는 로지스틱 회귀가 조금 더 낫습니다.
+- 답을 아주 빨리 내야 할 때. 예측마다 모든 나무를 거칩니다.
+
+## 데이터 조건
+
+| 조건 | 까닭 | 하는 일 |
+| --- | --- | --- |
+| 범주형 변수는 숫자로 | 글자를 그대로 받지 못함 | 명목형은 원-핫 인코딩. 순서형은 순서대로 숫자를 줌 |
+| 수치형 변수의 결측은 그대로 둬도 됨 | 갈래마다 빈 값을 어느 쪽으로 보낼지 학습함 | 채우지 않고 넘김. 왜 비었는지는 따로 확인. [[missing-values]] |
+| 척도는 맞추지 않아도 됨 | "방문이 5회 이하인가"처럼 크기의 순서만 보고 나눔 | 하지 않음 |
+
+크게 벗어난 값의 영향도 작습니다. 순서만 보기 때문입니다. 그래도 999살처럼 있을 수 없는 값은 먼저 결측으로 바꿉니다([[outlier-detection]]).
+
+## 주요 파라미터
+
+<Block id="params">
+
+| 파라미터 | 뜻 | 기본값 | 맥락별 권장 |
+| --- | --- | --- | --- |
+| `n_estimators` | 나무의 수. 많을수록 결과가 덜 흔들리지만 느려짐 | 100 | 실시간 응답: 점수가 더 오르지 않는 수까지만 |
+| `min_samples_leaf` | 갈래 끝(잎)에 남아야 하는 최소 표본 수. 클수록 나무가 단순해짐 | 1 | 표본 적음: 10에서 시작해 5부터 50까지 교차검증으로 견줌 |
+| `max_features` | 갈래를 나눌 때마다 살필 변수의 수. 작을수록 나무끼리 더 달라짐 | `sqrt`(변수 수의 제곱근) | 먼저 기본값으로 |
+| `class_weight` | 범주마다 틀렸을 때의 무게 | 없음 | 범주 불균형: `balanced` |
+
+</Block>
+
+실습 데이터에서 값을 바꿔 보면 차이가 보입니다. 앞에서 실행할 코드(데이터 준비와 `make_model`)는 아래 "코드" 절에 있습니다. 나무는 모두 300그루이고, 마지막 줄만 30그루입니다.
+
+<NotebookCell src="notebooks/sklearn/random-forest-classifier.ipynb#rf-params" />
+
+- **기본값은 이 데이터를 외웁니다.** 학습 ROC-AUC는 1.000인데 검증은 0.653입니다. 잎에 10명 이상 남게 하면 학습 점수는 0.808로 내려가고 검증 점수는 0.725로 올라갑니다.
+- `min_samples_leaf=40`은 ROC-AUC가 조금 더 높지만 재현율이 0.263으로 떨어집니다. 확률이 평균 쪽으로 모여 0.5를 넘는 고객이 줄어든 탓입니다. 점수 하나만 보고 고르지 않습니다.
+- `class_weight='balanced'`는 재현율을 0.467에서 0.695로 올리는 대신 정밀도를 0.625에서 0.533으로 낮춥니다.
+- 나무를 30그루에서 300그루로 늘려도 ROC-AUC는 0.720에서 0.725로 조금 오를 뿐입니다. 나무의 수보다 잎의 크기를 먼저 고릅니다.
+
+## 결과 해석
+
+<Block id="interpret">
+
+- **확률**: 나무마다 "도착한 잎에 이탈한 고객이 몇 %였는지"를 내고, 그 값을 평균 냅니다. 평균이라 0이나 1에 아주 가까운 값은 드뭅니다.
+- **변수 중요도**: 어떤 변수를 많이 썼는지 알려 줄 뿐, 값이 커질 때 확률이 오르는지 내리는지는 알려 주지 않습니다.
+
+| 맥락 | 먼저 볼 것 | 판단 기준 |
+| --- | --- | --- |
+| 미탐 비용이 큼 | 재현율, 놓친 건수 | 임계값을 0.5보다 낮춤. 늘어난 확인 비용을 감당할 수 있는 데까지 |
+| 오탐 비용이 큼 | 정밀도 | 임계값을 올려 확실한 것만 고름 |
+| 범주 불균형 | 재현율, 정밀도, PR 곡선 | 정확도만으로 판단하지 않음 |
+| 설명 의무 | 순열 중요도, 로지스틱 회귀와의 점수 차이 | 점수 차이가 작으면 설명하기 쉬운 쪽을 고름 |
+
+</Block>
+
+### 실습 데이터로 읽어 보기
+
+<NotebookCell src="notebooks/sklearn/random-forest-classifier.ipynb#rf-importance" />
+
+- 두 가지 중요도를 견줍니다. **불순도 중요도**는 학습하면서 그 변수로 나눈 것이 얼마나 도움이 됐는지이고, **순열 중요도**는 평가 데이터에서 그 변수의 값을 뒤섞었을 때 ROC-AUC가 얼마나 떨어지는지입니다.
+- `age`는 불순도 중요도로는 셋째(0.132)이지만 순열 중요도는 0입니다. 나이는 값이 여러 가지라 나눌 자리가 많아 자주 쓰였을 뿐, 새 고객을 맞히는 데는 도움이 되지 않았습니다. 중요도를 보고할 때는 순열 중요도를 씁니다.
+- `visits_30d`와 `plan`이 앞에 오는 것은 맞습니다. 이 합성 데이터는 방문 수와 basic 요금제만 이탈에 영향을 주게 만들었습니다. `gender`의 0.018은 우연입니다.
+
+## 흔한 실수
+
+- **기본값 그대로 쓰고 학습 점수를 믿기**: 학습 점수는 거의 늘 1에 가깝습니다. 교차검증 점수로 판단합니다.
+- **`feature_importances_`만 보고 변수를 고르기**: 값의 가짓수가 많은 변수가 부풀려집니다. 평가 데이터에서 순열 중요도를 함께 봅니다.
+- **비슷한 변수를 여러 개 넣고 중요도를 읽기**: 하나를 뒤섞어도 다른 변수가 대신하므로 둘 다 중요하지 않은 것처럼 보입니다.
+- **더 복잡하니 더 나을 것이라고 믿기**: 같은 분할로 단순한 모델과 견줘 봅니다.
+- **`random_state`를 정하지 않기**: 실행할 때마다 나무가 달라져 점수가 조금씩 바뀝니다. 작은 차이는 시드를 바꿔 가며 확인합니다.
+
+## 코드
+
+[[logistic-regression]]와 같은 고객 데이터로 이탈을 맞힙니다. 정리하고 나누는 방법도 같아서 두 방법을 견줄 수 있습니다.
+
+<NotebookCell src="notebooks/sklearn/random-forest-classifier.ipynb#rf-prepare" />
+
+수치형 변수는 결측이 있는 채로 그대로 넘기고, 범주형 변수만 원-핫 인코딩합니다. 지역의 결측은 "결측"이라는 범주 하나가 됩니다.
+
+<NotebookCell src="notebooks/sklearn/random-forest-classifier.ipynb#rf-fit" />
+
+평가용 125명 가운데 75%를 맞혔고, 이탈한 49명 가운데 28명을 찾았습니다. 로지스틱 회귀는 73%와 31명이었습니다. 125명으로는 몇 명 차이가 우연인지 알기 어려우므로, 학습용 데이터를 25번 나눠 같은 분할에서 견줍니다.
+
+<NotebookCell src="notebooks/sklearn/random-forest-classifier.ipynb#rf-compare" />
+
+이 데이터에서는 로지스틱 회귀의 ROC-AUC가 0.740으로 랜덤 포레스트의 0.725보다 조금 높습니다. 방문 수와 요금제의 효과가 단순하고 학습용이 375명뿐이라, 복잡한 관계를 배우는 힘이 쓰일 곳이 없습니다. 이럴 때는 더 단순하고 설명하기 쉬운 로지스틱 회귀를 고릅니다. 관계가 복잡하고 표본이 많은 데이터에서는 결과가 달라질 수 있으니, 데이터가 바뀌면 다시 견줍니다.

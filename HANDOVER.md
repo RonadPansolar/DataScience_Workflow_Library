@@ -102,7 +102,7 @@ CRISP-DM을 기초로, 데이터 분석을 처음 하는 사람도 순서대로 
 ```text
 작성하는 파일(Git 저장소)
   content/kb/**/*.mdx|md (페이지 64개)  ·  …/_assets/<id>/ (이미지, 아직 없음)
-  content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 32개)
+  content/roadmap/crisp-dm.json (노드 34 · 엣지 33)  ·  notebooks/*.ipynb (라벨 셀 37개)
         │
         ▼
 scripts/build-index.ts (pnpm index [--report 파일]) — 스키마·링크·앵커·인용·이미지·마크다운 링크·메뉴·로드맵 검사
@@ -241,7 +241,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 
 태그 30개(라이브러리 5, 주제 21, 문제 유형 4). 1.1에서 띄어쓴 8개를 하이픈형(데이터-수집, 데이터-구조, 기술-통계, 데이터-품질, 특성-공학, 한글-폰트, 열-이름, 형-변환)으로 바꾸고 27곳을 고쳤습니다. `meta.json` 21개 중 `pages`가 있는 17개 끝에 `"..."`를 더했습니다.
 
-### 노트북 8개 (라벨 셀 32개)
+### 노트북 9개 (라벨 셀 37개)
 
 | 노트북 | 라벨 셀 |
 | --- | --- |
@@ -253,6 +253,7 @@ app/                   홈, /roadmap, /kb/[[...slug]], /api/search.json
 | `notebooks/pandas/pandas-outlier-iqr.ipynb` | korean-font, iqr-function, iqr-boxplot, rule-check |
 | `notebooks/matplotlib/matplotlib-distribution-plots.ipynb` | korean-font, hist-age, box-spent-by-plan, churn-by-plan, font-warning |
 | `notebooks/sklearn/logistic-regression.ipynb` | logreg-prepare, logreg-fit, logreg-coef, logreg-threshold, logreg-params |
+| `notebooks/sklearn/random-forest-classifier.ipynb` | rf-prepare, rf-fit, rf-params, rf-importance, rf-compare |
 
 에러를 일부러 내는 셀에는 `raises-exception` 태그가 있습니다. 실습 데이터 `notebooks/data/customers.csv`는 `make_sample_data.py`(seed 42) 합성 데이터(511행 × 11열, 고객 500명, 이탈률 38.7%)이고, CP949판 `customers_cp949.csv`도 있습니다. 일부러 넣은 문제: age 결측 34·이상값 3, region 결측 18·표기 불일치 10, monthly\_fee 천 단위 쉼표 문자열, total\_spent 극단값 4, 날짜 역전 10행, 완전 중복 8·고객 번호 중복 3명.
 

@@ -1,6 +1,7 @@
 {
   "pages": [
     "logistic-regression",
+    "random-forest-classifier",
     "..."
   ]
 }
